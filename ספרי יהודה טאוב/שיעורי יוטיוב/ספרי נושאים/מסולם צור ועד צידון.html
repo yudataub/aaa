@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 מסולם צור ועד צידון</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 מסולם צור ועד צידון</h1>
+  <p>סיור בתולדות לבנון מימי אברהם אבינו ועד ימינו, ובירור עד היכן מגיע הגבול הצפוני של ארץ ישראל לעניין מצוות ירושת הארץ</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ מסולם צור ועד צידון" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/VsnHKHCfGno?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/VsnHKHCfGno/hqdefault.jpg" alt="מסולם צור ועד צידון" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=VsnHKHCfGno" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · לבנון של התנ"ך</div>
+      <h3 class="story-title">🧭 לפני שמתחילים</h3>
+      <p><mark class="key">לבנון</mark>. לכל ישראלי המילה הזאת מעוררת זיכרונות: מבצעים, מלחמות, רצועת הביטחון, ושוב יציאה.</p>
+      <p>אבל <mark class="key">ללבנון יש היסטוריה ארוכה הרבה יותר</mark>. היא מתחילה בימי אברהם אבינו, עוברת דרך יהושע, שלמה ובית שני, ומגיעה עד ימינו.</p>
+      <p>הספר הזה הוא <mark class="key">סיור</mark>. נתחיל בתנ"ך, נעבור לתולדות לבנון בדורנו, ואחר כך נשאל את השאלה ההלכתית: <mark class="key">עד היכן מגיעה ארץ ישראל בצפון</mark>? מה הגבול שאותו עם ישראל מצווה לרשת?</p>
+      <p>ונסיים בעתיד, בנבואה של זכריה.</p>
+      <p>בדרך נפגוש את אברהם אבינו רודף אחרי המלכים עד דן, את אנשי "סולמה של צור" החרוצים, את הספינות שהפליגו מצור לצידון, ואת חיילי צה"ל שהגיעו שוב ושוב עד הליטני וחזרו.</p>
+      <p><b>ונגלה שהיסטוריה חוזרת על עצמה, כמעט מילה במילה.</b></p>
+      <p class="bold-para">הספר הוא סיור בלבנון מימי אברהם ועד ימינו, ובירור עד היכן מגיע הגבול הצפוני של ארץ ישראל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · לבנון של התנ"ך</div>
+      <h3 class="story-title">🏹 עד דן</h3>
+      <p><mark class="key">הפעם הראשונה שהאזור הזה מופיע</mark> בתנ"ך היא בתחילת האלף השלישי לבריאה.</p>
+      <p>ארבעה מלכים מן הצפון, ששלטו בארץ, יוצאים למלחמה ושובים את לוט. <mark class="key">אברהם אבינו רודף אחריהם</mark> כדי להציל אותו: "וירדף <mark class="key">עד דן</mark>" (בראשית יד, יד).</p>
+      <p>דן הזה נמצא, כפי שנראה בהמשך, <mark class="key">באמצע לבנון</mark>.</p>
+      <p>ולמה דווקא עד שם? <mark class="key">רש"י מביא</mark>: שם תשש כוחו, כי ראה שעתידים בניו להעמיד שם עגל. ירבעם בן נבט העמיד עגל זהב בדן, והמראה הזה החליש את אברהם.</p>
+      <p><mark class="key">ארבע מאות שנה אחר כך</mark> שוב מתאספים מלכי הצפון, הפעם נגד יהושע. זו הייתה מלחמה קשה מאוד. ויהושע מנצח וכובש עד צור וצידון.</p>
+      <p class="bold-para">אברהם רדף אחרי ארבעת המלכים עד דן, באמצע לבנון, ושם תשש כוחו כשראה ברוח הקודש את העגל שעתיד לעמוד שם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · לבנון של התנ"ך</div>
+      <h3 class="story-title">🔁 ההיסטוריה חוזרת</h3>
+      <p><mark class="key">בספר שופטים מודגש</mark> שבשני מקומות נשארו גויים, שעם ישראל לא גירש: <mark class="key">ארץ פלשתים</mark>, ו<mark class="key">צור וצידון</mark>.</p>
+      <p>זה פשוט מדהים לראות. ההיסטוריה חוזרת על עצמה. דווקא בשני המקומות האלה יש לנו צרות עד היום. ואפילו השם: הפלשתים של אז, ו<mark class="key">מי שנקראים על שמם היום</mark>.</p>
+      <p>אחר כך באה <mark class="key">מלכות שלמה</mark>, שהגיעה עד נהר פרת. קשה לדעת מבחינה היסטורית מה בדיוק היה שם. <mark class="key">האם גרו שם יהודים, או שרק שלטו?</mark> זו שאלה מעניינת.</p>
+      <p>ובצור עצמה, אפילו בימי שלמה, גרו גויים. חירם מלך צור היה שכנו וידידו. שלטון יהודי, ובתוכו עיר של גויים, כמו שהיום יש ערים ערביות תחת שלטון ישראל.</p>
+      <p class="bold-para">בספר שופטים נשארו גויים בשני מקומות: בארץ פלשתים ובצור וצידון; וכך גם היום.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · לבנון של התנ"ך</div>
+      <h3 class="story-title">⛵ מצור לצידון באונייה</h3>
+      <p><mark class="key">יש הלכה מעניינת</mark>: אין מפליגים בספינה בים הגדול פחות משלושה ימים לפני שבת. בשלושת הימים הראשונים גוף האדם מתקשה, ואולי יצטרכו לחלל עליו שבת.</p>
+      <p><mark class="key">אבל מצור לצידון מותר</mark>, אפילו בערב שבת. כי זו נסיעה קצרה. יוצאים בבוקר ומגיעים בצהריים.</p>
+      <p><mark class="key">מה זה מספר לנו?</mark> שבימי חז"ל יהודים הפליגו מצור לצידון כדבר רגיל. היו שם יהודים, והייתה תנועה ביניהם.</p>
+      <p>ולאורך כל הדורות היה <mark class="key">יישוב יהודי בצור ובצידון</mark>. היו שם תנאים ואמוראים, ואחריהם קהילות. בית הכנסת קיים עד היום, ובמלחמת לבנון הגיעו אליו חיילים והוציאו ממנו ספר תורה.</p>
+      <p><b>אברהם הגיע לשם, יהושע כבש, שלמה שלט, ובימי בית שני גרו שם יהודים. במשך כל ההיסטוריה היה שם יישוב יהודי.</b></p>
+      <p class="bold-para">בימי חז"ל הפליגו יהודים מצור לצידון אפילו בערב שבת, וקהילה יהודית חיה שם לאורך הדורות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · לבנון של התנ"ך</div>
+      <h3 class="story-title">🪜 סולמה של צור</h3>
+      <p><mark class="key">המדרש מספר</mark> (בראשית רבה לט): "אמר רבי לוי: בשעה שהיה אברהם מהלך בארם נהרים ובארם נחור, ראה אותם <mark class="key">אוכלים ושותים ופוחזים</mark>. אמר: הלוואי לא יהא לי חלק בארץ הזאת".</p>
+      <p>אברהם בא מעיראק, ממקום של הוללות ובטלה.</p>
+      <p>"כיון שהגיע <mark class="key">לסולמה של צור</mark>, ראה אותם עסוקים בניכוש בשעת הניכוש, בעידור בשעת העידור. אמר: הלוואי יהא לי חלק בארץ הזאת. אמר לו הקדוש ברוך הוא: <mark class="key">לזרעך אתן את הארץ הזאת</mark>".</p>
+      <p>הדבר הראשון שאברהם פגש כשנכנס לארץ היה <mark class="key">סולמה של צור</mark>. אנשים עובדים, חרוצים, לא עצלים.</p>
+      <p>ומה זה "סולמה של צור"? <mark class="key">במפה של הרב יהוסף שווארץ</mark> משנת 1829 מצויר רכס שעולה מראש הנקרה לכיוון צור, כמו סולם חבלים. כנראה מכאן השם. האם המציאות בשטח נראית כך? צריך לבדוק.</p>
+      <p class="bold-para">אברהם ראה את אנשי סולמה של צור עמלים בשדותיהם, וביקש חלק בארץ הזאת; וה' השיב: לזרעך אתן.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/VsnHKHCfGno" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · לבנון בדורנו</div>
+      <h3 class="story-title">🗺️ מבצע חירם</h3>
+      <p><mark class="key">ב-1948</mark>, במלחמת העצמאות, יצא צה"ל ל<mark class="key">מבצע חירם</mark>, על שם חירם מלך צור.</p>
+      <p>במבצע הגיעו כוחות צה"ל <mark class="key">עד נהר הליטני</mark>, בחלק מן הגזרה.</p>
+      <p><mark class="key">למה לא נשארו?</mark> בן גוריון מספר בספרו ש<mark class="key">צרפת כעסה מאוד</mark>. החלום של הצרפתים היה מדינה לנוצרים בלבנון, והנה ישראל לוקחת חלק ממנה. הם איימו. והיה גם חשש שתפרוץ מלחמה רחבה.</p>
+      <p><mark class="key">בן גוריון החזיר את השטח</mark>, ונסוג לגבול של 1924, שסוכם בין צרפת לבריטניה.</p>
+      <p>כלומר, כבר בשנה הראשונה למדינה הגענו לליטני, לפחות בחלק מן הקו. והחזרנו.</p>
+      <p>אחר כך השתרר שקט. לבנון לא השתתפה במלחמת ששת הימים. היא הייתה אמורה להיות מדינה נוצרית, בלי שום עניין להילחם בנו.</p>
+      <p class="bold-para">במלחמת העצמאות הגיע צה"ל עד הליטני, אבל בן גוריון החזיר את השטח בגלל לחץ צרפת.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · לבנון בדורנו</div>
+      <h3 class="story-title">🌊 הליטני</h3>
+      <p><mark class="key">ב-1970 הגיע אש"ף ללבנון</mark>, והתחיל הבלגן. פיגועים, ועוד פיגועים.</p>
+      <p><mark class="key">ב-1978 יצא צה"ל למבצע ליטני</mark>. הפעם כבשו את כל השטח <mark class="key">עד הנהר</mark>. המבצע נמשך כשלושה חודשים, ואחר כך <mark class="key">חזרו שוב לגבול</mark>.</p>
+      <p>בינתיים קרה בארץ <mark class="key">מהפך</mark>. מקום המדינה שלט השמאל, בכל מיני גלגולים. ב-1977, לראשונה, עלה הימין לשלטון ומנחם בגין נעשה ראש הממשלה.</p>
+      <p><mark class="key">ב-1981</mark> נראה היה שהשלטון עומד ליפול. האינפלציה הגיעה לכמאה ושלושים אחוז, והיו משברים רבים. ואז, בשבועות, הפציצו מטוסי חיל האוויר את הכור האטומי בעיראק. המבצע הצליח: הלכו וחזרו בשלום.</p>
+      <p>הימין ניצח שוב בבחירות. ובממשלה החדשה נכנס אריאל שרון לתפקיד שר הביטחון.</p>
+      <p class="bold-para">משנות השבעים הפכה לבנון לבסיס לפיגועים; ב-1978 הגיע צה"ל לליטני ונסוג שוב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · לבנון בדורנו</div>
+      <h3 class="story-title">🏙️ מימית לבירות</h3>
+      <p><mark class="key">באפריל 1982 קרה דבר שלא היה כמוהו</mark>. בהסכם השלום התחייב בגין למצרים לפנות את כל סיני, וגם את <mark class="key">העיר ימית</mark>. רבים סירבו לעזוב. היה מאבק קשה, כמעט מלחמת אחים, ובסוף פינו בכוח יהודים מבתיהם, ודחפורים הרסו את הבתים.</p>
+      <p>וכשחשבו שעכשיו יבוא סוף סוף השקט והשלום, <mark class="key">שישה שבועות אחר כך</mark> ירו מחבלים בשגריר ישראל בלונדון.</p>
+      <p>ישראל תקפה את ארגוני המחבלים בלבנון, והם השיבו בהפגזה מסיבית על כל הצפון.</p>
+      <p><mark class="key">יוצאים למבצע</mark>. לפי מה שמספרים, הממשלה אישרה מבצע מוגבל של <mark class="key">ארבעים קילומטר</mark> בלבד, כדי להרחיק את הקטיושות. אבל שר הביטחון שרון והרמטכ"ל רפאל איתן <mark class="key">הגיעו עד בירות</mark>.</p>
+      <p>בהתחלה זה נראה כמו ניצחון עצום: אש"ף עלה על אוניות ועזב את לבנון, והושג הסכם שהצבא הסורי ייצא ממנה.</p>
+      <p class="bold-para">ב-1982 פונתה ימית, ושישה שבועות אחר כך יצא צה"ל למבצע שהגיע עד בירות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · לבנון בדורנו</div>
+      <h3 class="story-title">❔ בלי תכנון</h3>
+      <p>אבל <mark class="key">לא היה שום תכנון</mark>. לא התכוונו לשלוט במקום, לא לכבוש אותו, ולא שום דבר אחר. הצלחנו, ומה עכשיו?</p>
+      <p><mark class="key">לצבא קשה מאוד כשאין מטרה</mark>. לחיילים ישראלים ויהודים, כשיש מטרה, יש מוטיבציה. כשסתם יושבים בשטח ואין לאן להגיע, זה קשה מאוד.</p>
+      <p>ואז קרו דברים. <mark class="key">נרצח באשיר ג'ומאייל</mark>, מנהיג הנוצרים בלבנון. אנשיו יצאו לנקום בפלסטינים, והתרחש <mark class="key">הטבח בסברה ושתילה</mark>. בארץ קם רעש עצום.</p>
+      <p><mark class="key">ועדת חקירה</mark> קבעה שהאחריות על שר הביטחון, הרמטכ"ל וכמה קצינים. בגין לא פיטר את שרון, אלא העביר אותו למשרד אחר.</p>
+      <p>הפיגועים נמשכו. ובגין, שבאותו זמן גם אשתו נפטרה, הודיע יום אחד: "איני יכול עוד". הוא לא יצא אפילו כדי למסור את מכתב ההתפטרות. מזכיר הממשלה בא לקחת אותו. ובגין נשאר סגור בביתו שנים.</p>
+      <p>אחרי בגין עלה יצחק שמיר. בבחירות שבאו אחר כך יצא תיקו, ולראשונה הוקמה ממשלת אחדות, עם רוטציה בין שמעון פרס ליצחק שמיר.</p>
+      <p>הממשלה הזאת הצליחה לייצב את הכלכלה. וברוב של קול אחד החליטה לצאת מרוב לבנון ולהישאר ברצועת הביטחון.</p>
+      <p>ובשנת 2000 יצא צה"ל מלבנון לגמרי.</p>
+      <p><b>כך נראית לבנון בדורנו: שוב ושוב מגיעים עד הליטני ואף עד בירות, ושוב ושוב חוזרים.</b></p>
+      <p>ועכשיו השאלה: <mark class="key">מה אומרת התורה?</mark> האם לבנון היא ארץ ישראל? ואם כן, עד היכן?</p>
+      <p class="bold-para">אחרי הניצחון לא היה תכנון מה לעשות בלבנון; הבלגן שבא אחר כך הוביל להתפטרות בגין, לרצועת הביטחון וליציאה מלבנון.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/VsnHKHCfGno" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · שלושה גבולות</div>
+      <h3 class="story-title">🗂️ גבול האבות, עולי מצרים ועולי בבל</h3>
+      <p><mark class="key">בכל דיון על גבולות הארץ</mark> צריך להבחין בין שלושה סוגים:</p>
+      <ul class="story-list">
+        <li><mark class="key">גבול האבות</mark>, גבול ההבטחה. מה שה' הבטיח לאברהם בברית בין הבתרים. שטח עצום, שיום אחד יגיע לידינו.</li>
+        <li>גבול עולי מצרים. הגבול שבו יהושע נצטווה לכבוש ולחלק לשבטים, כפי שהוא מתואר בפרשת מסעי. שם נוהגות המצוות התלויות בארץ.</li>
+        <li>גבול עולי בבל. השטח שקידשו העולים מבבל. שם המצוות התלויות בארץ ודאיות יותר. בשמיטה, למשל, פירות שלא נשמרה בהם שביעית נאסרים, ומברכים על הפרשת תרומות ומעשרות.</li>
+      </ul>
+      <p><mark class="key">האם לגור בגבול עולי בבל קדוש יותר</mark>? יש בזה דיון, בעיקר בדרום, מתחת לאשקלון.</p>
+      <p><mark class="key">הבבא סאלי</mark> שאל את <mark class="key">הרב יששכר מאיר</mark>, ראש הישיבה בנתיבות, אם נתיבות קדושה. והוא השיב לו: זה ראש הנגב, <mark class="key">ודאי ארץ ישראל לכל דבר</mark>. ההבדל הוא רק לעניין תרומות ומעשרות וכמה דברים. והבבא סאלי החליט לגור בנתיבות.</p>
+      <p class="bold-para">יש שלושה סוגי גבולות: גבול ההבטחה לאברהם, גבול עולי מצרים שיהושע כבש, וגבול עולי בבל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · שלושה גבולות</div>
+      <h3 class="story-title">⛰️ הר ההר בטורקיה?</h3>
+      <p><mark class="key">הגבול הצפוני בפרשת מסעי</mark>: "מן הים הגדל תתאו לכם הר ההר. מהר ההר תתאו לבא חמת והיו תוצאת הגבל צדדה. ויצא הגבל זפרנה והיו תוצאתיו חצר עינן" (במדבר לד, ז–ט).</p>
+      <p><mark class="key">איפה הר ההר?</mark></p>
+      <p><mark class="key">יש ראשונים</mark> שהשוו את הגבול הצפוני של מסעי לגבול ההבטחה, "עד הנהר הגדל נהר פרת". נהר פרת ארוך מאוד, מטורקיה ועד המפרץ הפרסי. כנראה לקחו את הנקודה שבה הוא <mark class="key">הכי קרוב לים התיכון</mark>, ובה הוא עדיין רחב. ולכן העמידו את הר ההר <mark class="key">בהרי האמנוס שבטורקיה</mark>. כארבע מאות ושבעים וחמישה קילומטר מכאן.</p>
+      <p><mark class="key">אבל השיטה הזאת קשה מאוד</mark>.</p>
+      <ul class="story-list">
+        <li>יהושע לא כבש מעבר לצידון. אם הארץ מגיעה לטורקיה, הוא כבש רק חצי ממנה, וספר יהושע לא מזכיר שום ניסיון להמשיך.</li>
+        <li>בחלוקת השבטים, אשר מקבל עד צידון. לפי השיטה הזאת, היה צריך לקבל רצועה של מאתיים קילומטר על עשרה. זה לא ייתכן.</li>
+      </ul>
+      <p class="bold-para">יש ראשונים שהשוו את הגבול הצפוני של מסעי לגבולות ההבטחה והעמידו את הר ההר בטורקיה, אבל זה קשה מאוד מן המקראות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · שלושה גבולות</div>
+      <h3 class="story-title">🚶 סיור בגבולות מסעי</h3>
+      <p><mark class="key">ננסה לסייר בגבולות מסעי</mark> לפי שיטה מקובלת.</p>
+      <p><mark class="key">הגבול המערבי</mark>: "וגבול ים והיה לכם הים הגדול". קו ממש מנחל מצרים ועד הר ההר, ש<mark class="key">נמצא בבירות</mark>. העיר בירות אכן יושבת על הר. <mark class="key">רש"י</mark> מתאר את הר ההר כמקום מוקף מים משני צדדים. ו"גבול" כאן אינו רק קו, אלא שטח: גם האיים שבתוך הקו שייכים לארץ.</p>
+      <p><mark class="key">הגבול הצפוני</mark>: מהר ההר פונים מזרחה, אל "לבא חמת". חמת מזוהה עם <mark class="key">חומס או חמה</mark> שבסוריה. משם לזפרון, ולחצר עינן.</p>
+      <p>הגבול המזרחי: "והתאויתם לכם לגבול קדמה מחצר עינן שפמה". שפם מתורגם בתרגום ירושלמי פמייס, והשם מזכיר את נהר הבניאס. "וירד הגבל משפם הרבלה" – רבלה מתורגמת דפני, ויש שם חורבה עתיקה, ולידה היום קיבוץ דפנה.</p>
+      <p>"וירד הגבל ומחה על כתף ים כנרת קדמה". הגבול מקיף את הכנרת מצד מזרח, כך שהכנרת בתוך הארץ. ומשם לאורך הירדן אל ים המלח.</p>
+      <p>"זאת תהיה לכם הארץ לגבלתיה סביב"</p>
+      <p class="bold-para">לפי שיטה מקובלת, הגבול הצפוני של מסעי עובר בבירות, פונה מזרחה לכיוון חמת, ויורד דרך בניאס אל הכנרת.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/1Ls2YuSW38I" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · עד צידון</div>
+      <h3 class="story-title">👴 יהושע הזקן</h3>
+      <p>"ויהושע זקן בא בימים, ויאמר ה' אליו: אתה זקנתה באת בימים, <mark class="key">והארץ נשארה הרבה מאד לרשתה</mark>... כל ישבי ההר מן הלבנון עד משרפת מים, כל צידנים, אנכי אורישם מפני בני ישראל, <mark class="key">רק הפלה לישראל בנחלה</mark> כאשר צויתיך" (יהושע יג, א–ו).</p>
+      <p>ה' אומר ליהושע: אתה זקן. לא כבשת הכל, ואולי לא תספיק. <mark class="key">אבל את החלוקה לשבטים אתה מצווה לעשות</mark>, על כל הארץ.</p>
+      <p><mark class="key">ומה חילק יהושע בצפון?</mark> "ויצא הגורל החמישי למטה בני אשר... ויפגע בכרמל הימה... <mark class="key">ועד צידון רבה</mark>. ושב הגבול הרמה ועד עיר מבצר צר... ויהיו תצאתיו הימה מחבל אכזיבה" (יהושע יט, כד–כט). אשר מתחיל במפרץ חיפה ומגיע עד צידון.</p>
+      <p><mark class="key">ולא רק חילק, אלא גם כבש</mark>. כשיבין מלך חצור כינס את כל מלכי הצפון, יהושע יצא אליהם: "ויתנם ה' ביד ישראל ויכום וירדפום עד צידון רבה ועד משרפות מים" (יהושע יא, ח).</p>
+      <p><b>מכאן שהשלב הראשון, מה שעם ישראל חייב לרשת לפי פרשת מסעי, מגיע עד צידון.</b></p>
+      <p class="bold-para">ה' ציווה את יהושע לחלק גם את מה שלא נכבש, ויהושע חילק לאשר עד צידון וכבש בפועל עד צידון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · עד צידון</div>
+      <h3 class="story-title">📐 קו ישר מן החרמון</h3>
+      <p><mark class="key">עוד פסוק</mark>: יהושע כבש "מן ההר החלק העולה שעיר <mark class="key">ועד בעל גד בבקעת הלבנון תחת הר חרמון</mark>" (יהושע יא, יז).</p>
+      <p><mark class="key">תסתכלו על הגבול של היום</mark>. הוא מוזר מאוד. ישר, ישר, ישר מראש הנקרה, ופתאום עולה צפונה, באצבע הגליל, עד מטולה.</p>
+      <p><mark class="key">ומה מול מטולה?</mark> אם תמתחו קו ישר ממטולה אל הים, תגיעו לצור.</p>
+      <p>ואם תמשיכו אל החרמון ותמתחו קו ישר משם, תגיעו <mark class="key">כמעט עד צידון</mark>, באמצע בין צור לצידון. בקעת הלבנון כולה נמצאת תחת החרמון.</p>
+      <p><mark class="key">אז אם רק נעשה גבול ישר</mark>, כמו שגבולות נראים בדרך כלל, כבר נגיע לאן שיהושע הגיע.</p>
+      <p>ובן גוריון, ב-1948, טען בעצמו שזה גבול מוזר. ושוב, באותה מלחמה הגיעו גם עד אל עריש, והחזירו.</p>
+      <p>כמה פעמים כבר היינו שם? ב-1948, ב-1978, ב-1982. כל פעם הגענו לליטני ומעבר לו, וחזרנו.</p>
+      <p class="bold-para">יהושע כבש עד בקעת הלבנון תחת החרמון; קו ישר מן החרמון אל הים מגיע כמעט עד צידון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · עד צידון</div>
+      <h3 class="story-title">🛤️ ערי המקלט</h3>
+      <p><mark class="key">ראיה נוספת, מן הגמרא במסכת מכות</mark> (ט ע"ב): "שלש ערים הבדיל משה בעבר הירדן, וכנגדן הבדיל יהושע בארץ כנען, <mark class="key">ומכוונות היו כמין שתי שורות שבכרם</mark>".</p>
+      <p><mark class="key">חברון</mark> ביהודה כנגד בצר במדבר. <mark class="key">שכם</mark> בהר אפרים כנגד ראמות בגלעד. <mark class="key">קדש</mark> בהר נפתלי כנגד גולן בבשן.</p>
+      <p>ועוד: "ושלשת את גבול ארצך" (דברים יט, ג) – <mark class="key">שיהיו משולשים</mark>. "שמדרום עד חברון כמחברון לשכם, ומחברון לשכם כמשכם לקדש, ומשכם לקדש כמקדש לצפון".</p>
+      <p>כלומר, המרחק מקדש נפתלי עד הגבול הצפוני שווה למרחקים בין שאר הערים.</p>
+      <p>לא קל למדוד. לא ברור אם הכוונה לקו אווירי או לדרך שהולכים בה. אבל בבדיקה במפה, מקדש עד צור יש בקו אווירי כשלושים קילומטר.</p>
+      <p><b>בכל אופן רואים מכאן שהגבול הצפוני נגמר פחות או יותר באזור צור וצידון. שם בדיוק כבש יהושע.</b></p>
+      <p class="bold-para">ערי המקלט חולקו כך שהמרחקים ביניהן שווים, ומכאן שהגבול הצפוני היה בערך באזור צור וצידון.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/1Ls2YuSW38I" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · מה יהיה?</div>
+      <h3 class="story-title">🎯 טבור הארץ</h3>
+      <p><mark class="key">למה קוראים לטבריה טבריה?</mark> הפירוש הפשוט: על שם הקיסר טיבריוס.</p>
+      <p><mark class="key">אבל חז"ל לא הסתפקו בזה</mark>. כל שם שנתנו הגויים במקום בארץ ישראל, יש לו גם סיבה רוחנית. "אמר רבי ירמיה: ולמה נקרא שמה טבריה? <mark class="key">שיושבת בטבורה של ארץ ישראל</mark>" (מגילה ו ע"א). כמו הטבור שבאמצע גופו של האדם.</p>
+      <p><mark class="key">אבל איך טבריה באמצע?</mark> היום היא דקות ספורות מהגבול!</p>
+      <p>רק <mark class="key">אם הארץ ממשיכה הרבה צפונה</mark>, עד צור וצידון ומעבר להן. אולי לא בדיוק אמצע, אבל בוודאי לא עשר דקות מהגבול.</p>
+      <p><mark class="key">ואפילו בתפילה</mark> שאומרים בבתי הכנסת לשלום חיילי צה"ל: "העומדים על משמר ארצנו וערי אלוקינו, מגבול הלבנון ועד מדבר מצרים, ומן הים הגדול עד לבוא הערבה".</p>
+      <p><b>לבנון היא חלק מארץ ישראל.</b></p>
+      <p class="bold-para">הגמרא אומרת שטבריה נקראת כך כי היא יושבת בטבורה של ארץ ישראל; ואפילו בתפילה לשלום החיילים מזכירים את הלבנון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · מה יהיה?</div>
+      <h3 class="story-title">🏡 והורשתם וישבתם</h3>
+      <p><mark class="key">מתי סוף סוף יהיה שקט בצפון?</mark> זו השאלה שמעניינת את כולם.</p>
+      <p><mark class="key">התורה עונה במפורש</mark>: "והורשתם את כל ישבי הארץ מפניכם... והורשתם את הארץ וישבתם בה, כי לכם נתתי את הארץ לרשת אתה" (במדבר לג, נב–נג).</p>
+      <p>למה "והורשתם" פעמיים? <mark class="key">רש"י</mark>: "והורשתם את הארץ – והורשתם אותה מיושביה, <mark class="key">ואז וישבתם בה – תוכלו להתקיים בה</mark>, ואם לאו לא תוכלו להתקיים בה".</p>
+      <p><mark class="key">וממשיך הפסוק</mark>: "ואם לא תורישו את ישבי הארץ מפניכם, והיה אשר תותירו מהם לשכים בעיניכם ולצנינם בצדיכם, וצררו אתכם על הארץ אשר אתם ישבים בה" (שם, נה). "צנינים בצדיכם" – כמו מטען צד.</p>
+      <p>אור החיים: לא רק שיחזיקו בחלק שלא זכיתם בו, אלא גם בחלק שזכיתם בו, ואפילו אחרי שהסכימו איתכם, יצרו לכם ויאמרו: קומו, צאו ממנו.</p>
+      <p>ותסתכלו על המציאות. הבעיות הקשות שלנו באות דווקא מן המקומות שהם ארץ ישראל, שכבשנו והחזרנו. התורה כותבת: השלום יבוא כשנעשה את מה שכתוב.</p>
+      <p><mark class="key">ומה עושה מי שמפחד?</mark> מה יגידו הגויים, איך נכבוש, מה יקרה?</p>
+      <p>צריך לספר את הסיפורים. לזכור את הניסים שה' עשה לנו.</p>
+      <p>מישהו הכין פעם לוח של מלחמת ששת הימים, יום אחרי יום:</p>
+      <ul class="story-list">
+        <li>ביום הראשון כבשו את עזה.</li>
+        <li>ביום השני את השומרון.</li>
+        <li>ביום השלישי את ירושלים.</li>
+        <li>ואחר כך את חברון, את סיני, וביום האחרון את רמת הגולן.</li>
+      </ul>
+      <p>ובשבת נחו.</p>
+      <p><b>מי שזוכר מה ה' עשה לאבותינו, יודע שהוא יעזור גם לנו.</b></p>
+      <p class="bold-para">רש"י: רק אם תורישו את יושבי הארץ תוכלו להתקיים בה; ואם תשאירו, הם יהיו לשכים בעיניכם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · מה יהיה?</div>
+      <h3 class="story-title">📯 נבואת זכריה</h3>
+      <p><mark class="key">ונסיים בנבואה של זכריה</mark>:</p>
+      <p>"<mark class="key">משא דבר ה' בארץ חדרך ודמשק מנחתו</mark>, כי לה' עין אדם וכל שבטי ישראל. וגם חמת תגבל בה, <mark class="key">צר וצידון</mark> כי חכמה מאד" (זכריה ט, א–ב).</p>
+      <p><mark class="key">המפרשים מסבירים</mark>: יבוא יום ודבר ה' יגיע עד ארץ חדרך, השכינה תשרה עד דמשק, וכל האדם יבטחו בה'. וגם <mark class="key">חמת, צור וצידון</mark> יהיו בגבול ארץ ישראל. למרות שצור חכמה מאוד ובטוחה בעצמה.</p>
+      <p>"ותבן צר מצור לה, ותצבר כסף כעפר וחרוץ כטיט חוצות. הנה ה' יורשנה... והיא באש תאכל".</p>
+      <p><mark class="key">ומה יקרה אז?</mark> "תרא אשקלון ותירא, ועזה ותחיל מאד, ועקרון כי הביש מבטה, ואבד מלך מעזה, ואשקלון לא תשב" (שם, ה).</p>
+      <p>כשעזה תראה שלבנון נפלה לפני ישראל, תאמר: אם הם הצליחו שם, איזה סיכוי יש לנו?</p>
+      <p>ומיד אחר כך: "גילי מאד בת ציון, הריעי בת ירושלים, הנה מלכך יבוא לך, צדיק ונושע הוא, עני ורוכב על חמור" (שם, ט).</p>
+      <p class="bold-para">זכריה ניבא שגבול הארץ יגיע עד חמת, צור וצידון, וכשתיפול צור, עזה ואשקלון יתייאשו.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/VsnHKHCfGno" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/1Ls2YuSW38I" target="_blank" rel="noopener">שיעור 2</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/VsnHKHCfGno · 2026-11-28 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"לבנון של התנ\"ך","icon":"📜","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"🧭"},{"id":2,"title":"עד דן","icon":"🏹"},{"id":3,"title":"ההיסטוריה חוזרת","icon":"🔁"},{"id":4,"title":"מצור לצידון באונייה","icon":"⛵"},{"id":5,"title":"סולמה של צור","icon":"🪜"}]},{"id":2,"name":"לבנון בדורנו","icon":"🪖","color":"#6d28d9","stories":[{"id":6,"title":"מבצע חירם","icon":"🗺️"},{"id":7,"title":"הליטני","icon":"🌊"},{"id":8,"title":"מימית לבירות","icon":"🏙️"},{"id":9,"title":"בלי תכנון","icon":"❔"}]},{"id":3,"name":"שלושה גבולות","icon":"📏","color":"#e08e00","stories":[{"id":10,"title":"גבול האבות, עולי מצרים ועולי בבל","icon":"🗂️"},{"id":11,"title":"הר ההר בטורקיה?","icon":"⛰️"},{"id":12,"title":"סיור בגבולות מסעי","icon":"🚶"}]},{"id":4,"name":"עד צידון","icon":"🌲","color":"#1e88b8","stories":[{"id":13,"title":"יהושע הזקן","icon":"👴"},{"id":14,"title":"קו ישר מן החרמון","icon":"📐"},{"id":15,"title":"ערי המקלט","icon":"🛤️"}]},{"id":5,"name":"מה יהיה?","icon":"🕊️","color":"#c62b6b","stories":[{"id":16,"title":"טבור הארץ","icon":"🎯"},{"id":17,"title":"והורשתם וישבתם","icon":"🏡"},{"id":18,"title":"נבואת זכריה","icon":"📯"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
