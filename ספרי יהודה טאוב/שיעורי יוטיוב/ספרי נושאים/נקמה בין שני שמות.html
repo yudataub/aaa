@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 נקמה בין שני שמות</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 נקמה בין שני שמות</h1>
+  <p>מתי נקמה פסולה ומתי היא מצווה: מנקמת מדין ו'גדולה נקמה' שבגמרא, דרך משפט אייכמן, ועד אחאב, פנחס, שמשון ושמעון ולוי</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ נקמה בין שני שמות" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/UBWhe5-ivVk?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/UBWhe5-ivVk/hqdefault.jpg" alt="נקמה בין שני שמות" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=UBWhe5-ivVk" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · מילה שלא אוהבים לשמוע</div>
+      <h3 class="story-title">📖 לפני שמתחילים</h3>
+      <p><mark class="key">נקמה</mark> היא מילה שלא אוהבים לשמוע. בתרבות המערבית היא נחשבת כמעט לחטא: רגש פרימיטיבי, שאדם מתורבת צריך להתגבר עליו.</p>
+      <p>אבל התורה, בפרשת מטות, מצווה במפורש: "<mark class="key">נקם נקמת בני ישראל מאת המדינים</mark>". ובתהלים, שאומרים בכל יום רביעי, כתוב: "אל נקמות ה'". והגמרא אומרת: "גדולה נקמה".</p>
+      <p>הספר הזה מבוסס על שני שיעורים שנמסרו בימי בין המצרים, בשבוע של פרשת מטות. הוא שואל:</p>
+      <ul class="story-list">
+        <li>האם נקמה היא דבר רע מעיקרו, או ש<mark class="key">יש לה מקום וזמן</mark>?</li>
+        <li>מה ההבדל בין נקמה פסולה לנקמה שהיא מצווה?</li>
+        <li>למה אדם כל כך רוצה לנקום, ומה הנקמה מתקנת בנפש?</li>
+        <li>ומה מלמדים הסיפורים בתנ"ך: אחאב, פנחס, שמשון, שמעון ולוי?</li>
+      </ul>
+      <p>נראה שהתשובה אינה פשוטה. נקמה שבאה מכעס ומאגו יכולה להוביל לאסון. <mark class="key">ונקמה שמטרתה כבוד שמים</mark> היא, כלשון חז"ל, דבר גדול.</p>
+      <p><b>השאלה אינה אם לנקום, אלא למה.</b></p>
+      <p class="bold-para">הספר בוחן מתי נקמה היא דבר פסול ומתי היא מצווה, לפי מקורות התורה, חז"ל והמפרשים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · מילה שלא אוהבים לשמוע</div>
+      <h3 class="story-title">🪨 יידן, נקמה</h3>
+      <p>יש תמונה מפורסמת מן השואה. במקום שבו נרצחו יהודים מצאו כתובת, חרוטה ביד אחד הנרצחים לפני מותו: "<mark class="key">יידן, נקמה</mark>". יהודים, נקמה.</p>
+      <p>יהודי שידע שעוד מעט ירצחו אותו, ביקש דבר אחד מאחיו שיישארו בחיים: <mark class="key">תנקמו את דמי</mark>.</p>
+      <p>ואכן, אחרי השואה קמה קבוצה של יהודים שקראו לעצמם "<mark class="key">הנוקמים</mark>", וניסו לקיים את הצוואה הזאת. יש עליהם סיפור מעניין מאוד. הכתובת הזאת והקבוצה הזאת מעוררות שאלה שכל יהודי שואל את עצמו אחרי השואה: האם מותר לרצות נקמה?</p>
+      <p>מה עושים עם בקשה כזאת? האם היא ביטוי של רגש אנושי מובן, שצריך להתגבר עליו? או שיש בה משהו שהתורה עצמה מכירה ומעריכה?</p>
+      <p>לפני שנפתח את המקורות, נראה מקרה אמיתי שקרה כאן, בצבא, והגיע עד לבית המשפט הצבאי. הוא מעמיד את השאלה בחדות.</p>
+      <p class="bold-para">יהודי שנרצח בשואה חרט 'יידן, נקמה', וקבוצת הנוקמים ניסתה לקיים את צוואתו; זו נקודת הפתיחה לשאלה מה מקומה של נקמה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · מילה שלא אוהבים לשמוע</div>
+      <h3 class="story-title">🎖️ מטח כבוד</h3>
+      <p>במהלך <mark class="key">מבצע צוק איתן</mark> נהרג <mark class="key">סרן דמיטרי לויטס</mark>, מפקד פלוגה בגדוד 82 של חטיבה 7, מירי שנפתח לעבר הכוח בשכונת שג'אעיה בעזה. הצלף ירה מתוך מבנה של מרפאה של אונר"א.</p>
+      <p>למחרת, בשעה שהתקיימה הלוויה, קיבלו חבריו פקודה ממפקד הגדוד: לירות פגז לעבר המבנה שממנו נורה, "<mark class="key">כמטח כבוד והצדעה</mark>". הקלטת רשת הקשר פורסמה בחדשות.</p>
+      <p>כעבור כשנה נפתחה חקירה. המסקנה: <mark class="key">מבחינה צבאית לא היה כל פגם בירי</mark>. לא נפגעו חפים מפשע, והמטרה הייתה כשרה.</p>
+      <p>אבל הפרקליט הצבאי הראשי מצא פסול בדברי המפקד לפקודיו: מהם עולה שמטח כבוד, כלומר נקמה, הוא דבר לגיטימי. נקבע שמסר כזה אינו תואם את ערכי הצבא. <mark class="key">והומלץ שלא לקדם את המפקד</mark> לתפקידים בכירים.</p>
+      <p>שימו לב: הבעיה לא הייתה במעשה. <mark class="key">הבעיה הייתה בנימוק</mark>. ובמילים פשוטות, בלי לכבס: הוא אמר לחייליו לנקום את דמו של חברם.</p>
+      <p>המעשה הזה קרה בדיוק עשר שנים לפני היום שבו נמסר השיעור. ועכשיו השאלה: מי צדק?</p>
+      <p class="bold-para">מפקד שהורה לירות לעבר מבנה שממנו נורה חייל, 'כמטח כבוד', לא קודם בגלל הנימוק, אף שהירי עצמו היה כשר מבחינה צבאית.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · מילה שלא אוהבים לשמוע</div>
+      <h3 class="story-title">🌗 לכל דבר יש מקום</h3>
+      <p>דבר ראשון, צריך לדייק. "<mark class="key">לא תקם ולא תטר את בני עמך</mark>" נאמר על יהודים. על גויים אין איסור כזה. אבל השאלה העמוקה יותר היא אחרת: האם נקמה היא <mark class="key">דבר פסול מעיקרו</mark>?</p>
+      <p><mark class="key">ביהדות כמעט אין רגש שהוא שלילי לחלוטין.</mark> לכל דבר יש מקומו וזמנו. האהבה במקומה וכן השנאה. השלום במקומו וכן המלחמה. הרחמנות במקומה וכן האכזריות. וכך גם הנקמה.</p>
+      <p>כך כותב אחד מבעלי המחשבה בדורנו: התרבות המערבית זייפה את מושג הנקמה, והציגה אותו כדבר שלילי מעיקרו. אבל ביהדות זה לא כך, "ונהפוך הוא: <mark class="key">אין מידה יותר מעולה וצודקת ממידת הנקמה, במקומה, בזמנה ובמידתה</mark>".</p>
+      <p>והראיה הטובה ביותר: בכל יום רביעי אומרים בשיר של יום "<mark class="key">אל נקמות ה', אל נקמות הופיע</mark>". זה לא שוליים של היהדות. זה חלק מהתפילה.</p>
+      <p>כדי להבין, נתחיל בפרשה שבה התורה עצמה מצווה לנקום.</p>
+      <p class="bold-para">ביהדות כמעט אין רגש שלילי לחלוטין; גם לנקמה יש מקום וזמן, בשונה מן התרבות המערבית שפסלה אותה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/UBWhe5-ivVk" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · נקמת ה' במדין</div>
+      <h3 class="story-title">📜 נקם נקמת בני ישראל</h3>
+      <p>"וידבר ה' אל משה לאמר: <mark class="key">נקם נקמת בני ישראל מאת המדינים</mark>, אחר תאסף אל עמיך".</p>
+      <p>זה משפט נדיר בתורה. ה' מצווה ללכת ולנקום במדינים על מה שעשו: הם <mark class="key">החטיאו את ישראל</mark>, ובעקבות זה מתו רבים מישראל במגפה.</p>
+      <p>וזו לא מלחמה רגילה. במלחמה רגילה לוחמים בלוחמים. כאן <mark class="key">דיני נקמה</mark>, ומשה רבנו קוצף על הקצינים שחזרו: לא יצאנו למלחמה, יצאנו לנקום.</p>
+      <p>אבל יש כאן סתירה מעניינת. ה' אמר למשה "נקם <mark class="key">נקמת בני ישראל</mark>". ומשה, כשהוא פונה לעם, אומר: "החלצו מאתכם אנשים לצבא, ויהיו על מדין, לתת <mark class="key">נקמת ה'</mark> במדין".</p>
+      <p>ה' אומר נקמת ישראל, ומשה אומר נקמת ה'. <mark class="key">איזו נקמה עושים כאן?</mark></p>
+      <p>התשובה לסתירה הזאת היא אחד היסודות של כל הנושא.</p>
+      <p class="bold-para">התורה מצווה לנקום במדינים על שהחטיאו את ישראל וגרמו למות עשרים וארבעה אלף, וזו נקמה ולא מלחמה רגילה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · נקמת ה' במדין</div>
+      <h3 class="story-title">💞 כל אחד דואג לכבוד השני</h3>
+      <p>המפרשים מסבירים: המדינים עשו <mark class="key">שני דברים</mark>. הם החטיאו את ישראל בזנות ובעבודה זרה, ובכך נגעו בכבוד שמים. והם גרמו למותם של <mark class="key">עשרים וארבעה אלף</mark> מישראל במגפה.</p>
+      <p>הקדוש ברוך הוא, כביכול, חס על כבודם של ישראל יותר מעל כבודו. לכן אמר "נקמת בני ישראל". ומשה, להפך, דאג לכבוד ה', שהוא העיקר. לכן אמר "נקמת ה'".</p>
+      <p><mark class="key">כל אחד דואג לכבוד השני.</mark></p>
+      <p>וזה מזכיר את מה שהגמרא אומרת על התפילין. בתפילין שלנו כתוב "שמע ישראל, ה' אלוקינו, ה' אחד". ובתפילין של הקדוש ברוך הוא, כביכול, כתוב "<mark class="key">ומי כעמך ישראל, גוי אחד בארץ</mark>". כל אחד משתבח בשני.</p>
+      <p>כמו זוג אוהבים נאמנים, שכל אחד חושב על כבוד רעהו. <mark class="key">ה' כואב על דמם של ישראל, וישראל כואבים על כבודו של ה'.</mark></p>
+      <p class="bold-para">ה' כואב על דם ישראל ומשה דואג לכבוד ה'; כך כל אחד מבני הזוג, ה' וישראל, דואג לכבודו של השני.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · נקמת ה' במדין</div>
+      <h3 class="story-title">🥛 מי ראשון?</h3>
+      <p>הנה דוגמה מהחיים לזוג שכל אחד דואג לשני.</p>
+      <p><mark class="key">הרב חיים פנחס שיינברג</mark> מירושלים נשא את אשתו בגיל צעיר מאוד, באמריקה של לפני השואה. אביה פחד שאם תגדל, מי יודע עם מי תתחתן, ולכן חיתן אותה צעירה. הם חיו יחד <mark class="key">כשמונים שנה</mark>. הרב נפטר בגיל מאה ומשהו, ואשתו חיה איתו כמעט עד הסוף. אנשי ספר השיאים של גינס אף פנו אליהם, כזוג שהיה נשוי הכי הרבה שנים בעולם.</p>
+      <p>לעת זקנה, כשכבר התקשו לזוז, היה אדם שעזר להם. יום אחד ביקש ממנו הרב כוס מים. כשניגש, ראה שהרבנית אומרת משהו. אמר לו הרב: לך קודם, שאל מה היא רוצה. הלך לרבנית, והיא אמרה: מה הרב ביקש? קודם תביא לו.</p>
+      <p><mark class="key">בגמרא</mark> נידון מקרה שאב ואם מבקשים מבנם להשקות אותם, ומי קודם. אבל <mark class="key">מה הדין כשהאב אומר "תן קודם לאמא", והאם אומרת "תן קודם לאבא"?</mark> זה לא מופיע בגמרא.</p>
+      <p>אצל בני הזוג האלה השאלה לא הייתה מי יקבל ראשון, אלא <mark class="key">איך לכבד את השני</mark>.</p>
+      <p><b>כך נראה זוג שכל אחד חושב על כבוד השני. וכך נראית הברית בין ה' לישראל.</b></p>
+      <p class="bold-para">רבי חיים פנחס שיינברג ורעייתו, שהיו נשואים כשמונים שנה, ביקשו כל אחד שיגישו קודם לשני, והרב הכריע: מי שגדול בתורה מוותר על כבודו.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/UBWhe5-ivVk" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · גדולה נקמה</div>
+      <h3 class="story-title">✡️ בין שני שמות</h3>
+      <p>בגמרא בברכות (לג ע"א) יש מאמר מפורסם:</p>
+      <p>"אמר רבי אמי: <mark class="key">גדולה דעה שניתנה בין שתי אותיות</mark>, שנאמר כי אל דעות ה'". השם "דעות" נמצא בין שני שמות של ה'.</p>
+      <p>"ואמר רבי אלעזר: <mark class="key">גדול מקדש שניתן בין שתי אותיות</mark>, שנאמר פעלת ה', מקדש ה' כוננו ידיך".</p>
+      <p>ואז מקשה רב אדא קרחינאה: "אלא מעתה, גדולה נקמה שניתנה בין שתי אותיות, שנאמר <mark class="key">אל נקמות ה'</mark>"? וכי נקמה היא דבר גדול?</p>
+      <p>ועונה הגמרא: "<mark class="key">אין, במילתה מיהא גדולה היא</mark>". כן, בעניינה היא גדולה.</p>
+      <p>רש"י מסביר: <mark class="key">במקום שצריכה נקמה</mark>, דבר גדול הוא.</p>
+      <p>וממשיכה הגמרא: "שתי נקמות הללו למה? אחת לטובה ואחת לרעה". לטובה, שנאמר "הופיע מהר פארן", כשה' נתן תורה לישראל. לרעה, "אל נקמות ה'", כשה' מעניש את הרשעים.</p>
+      <p><b>הגמרא אומרת במפורש: נקמה, במקומה, היא דבר גדול.</b> אבל מה פירוש "במקומה"?</p>
+      <p class="bold-para">הגמרא בברכות אומרת שנקמה גדולה כי ניתנה בין שני שמות, ורש"י מסביר שבמקום שצריך נקמה, זה דבר גדול.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · גדולה נקמה</div>
+      <h3 class="story-title">🌪️ הסכנה שבנקמה</h3>
+      <p><mark class="key">למה אנשים לא אוהבים את רעיון הנקמה?</mark> כי יש בו סכנות אמיתיות.</p>
+      <p>סכנה ראשונה: נקמה <mark class="key">אין לה מידה</mark>. אדם שפועל מתוך רגש נקמה, אין לו מושג לאן יגיע. זה לא משפט, שבו העונש תואם את המעשה. זה רגש, והרגש אינו יודע לעצור.</p>
+      <p>סכנה שנייה: נקמה מובילה <mark class="key">למעגל אינסופי</mark> של גמול. אתה נוקם, הוא נוקם בחזרה, וחוזר חלילה.</p>
+      <p>כך מתאר אחד מספרי המוסר את מי שמטרתו להשקיט את נפשו בנקמה: הוא ילך ויטבע בה, יאבד כל פרופורציה, יתכנן עצה אחר עצה, ולא יחשוב על הנזקים. "ואף על פי שלא יגיע להרוג האויב, כי אם בהרוג אלף אוהב, או בהרוג עצמו בסוף".</p>
+      <p>אבל <mark class="key">גם ההפך מסוכן</mark>. מי שמתעלם לגמרי מנקמה, כאילו אומר שאין צדק בעולם. רשע עושה מה שהוא רוצה, ואף אחד לא מגיב.</p>
+      <p>צריך למצוא <mark class="key">את האיזון</mark>: מתי נקמה חיובית, ומתי היא שלילית.</p>
+      <p class="bold-para">נקמה מסוכנת כי היא חסרת מידה, יכולה להוביל לתגובה בלתי מבוקרת ולמעגל אינסופי, ומי שרודף אחריה מאבד פרופורציה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · גדולה נקמה</div>
+      <h3 class="story-title">🌋 סערה פנימית</h3>
+      <p>מהי בדיוק הנקמה הבעייתית?</p>
+      <p><mark class="key">בעל "הכתב והקבלה"</mark> מגדיר: מילת "נקם" מורה על "<mark class="key">הסתערות הפנימי והתרגשות הלבבי להתרגז באף וחמה</mark>".</p>
+      <p>הנקמה הבעייתית היא כשאדם פועל <mark class="key">מתוך סערה פנימית</mark>. הוא לא מחשב, לא שוקל, לא בודק מה יקרה אחר כך. הלב סוער, והוא פועל.</p>
+      <p>וזה רגש שגורם לאנשים להגיע לכל מיני מעשים, <mark class="key">בלי קשר לתוצאה</mark>.</p>
+      <p>ושאלה פילוסופית מעניינת: הרבה פעמים קשה להבחין אם מה שעושים הוא נקמה או הרתעה. האם מענישים את הרוצח על מה שעשה, או כדי שאחרים לא יעשו כמוהו? כאן אמר אחד המשתתפים: <mark class="key">זה לא הרתעה וזה לא נקמה, זה עונש</mark>.</p>
+      <p>כך או כך, ההבחנה ברורה: יש פעולה שיוצאת מחשבון צדק, ויש פעולה שיוצאת מסערת לב. הראשונה יכולה להיות מצווה. השנייה מסוכנת.</p>
+      <p class="bold-para">הנקמה הבעייתית, לפי 'הכתב והקבלה', היא סערה פנימית של כעס שפועלת בלי חשבון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · גדולה נקמה</div>
+      <h3 class="story-title">🍯 למה נקמה מתוקה?</h3>
+      <p>אומרים "<mark class="key">נקמה מתוקה</mark>". למה אדם כל כך נהנה לנקום?</p>
+      <p>כשמישהו פוגע באדם, חוץ מהנזק הגופני, נגרמים לו <mark class="key">שני פצעים בנפש</mark>.</p>
+      <p><mark class="key">הפצע הראשון: הכבוד.</mark> "איך עשו לי דבר כזה?" והראיה: כשהנזק נגרם בשגגה, כועסים הרבה פחות, אף שהתוצאה זהה. מה שכואב הוא הפגיעה בכבוד.</p>
+      <p><mark class="key">הפצע השני: העוול.</mark> לאדם כואב מאוד שנעשה עוול בעולם. כאילו אין דין ואין דיין.</p>
+      <p>והנקמה מרגיעה את שני הפצעים. <mark class="key">הכבוד חוזר</mark>: אני חזק ממנו, אני יכול להגיע אליו גם בקצה העולם. <mark class="key">והצדק חוזר</mark>: הנה, יש צדק בעולם, מה שנעשה לא עבר בשתיקה.</p>
+      <p>אלה שני הדברים שפועלים בנקמה, ונראה אותם גם בפסוקים. הכבוד והצדק. <b>הם מה שעושה את הנקמה מתוקה.</b></p>
+      <p class="bold-para">נקמה מרגיעה שני פצעים בנפש: הכבוד שנפגע, והתחושה שאין צדק בעולם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · גדולה נקמה</div>
+      <h3 class="story-title">⚖️ משפט אייכמן</h3>
+      <p>דוגמה לכך היא <mark class="key">משפט אייכמן</mark>, אחד המשפטים המפורסמים בתולדות המדינה.</p>
+      <p>יותר ממאה עדים, ניצולי שואה, העידו בו. כאלף שש מאות מסמכים הוצגו. אלפים צבאו על אולם בית המשפט או הצמידו אוזן למכשירי הרדיו, ועיתונאים מכל העולם סיקרו.</p>
+      <p>והתובע פתח: "במקום הזה, שבו אני עומד לפניכם, שופטי ישראל... <mark class="key">אינני עומד יחיד. עמדי עומדים כאן, בשעה זו, שישה מיליון קטגורים</mark>".</p>
+      <p><mark class="key">המשפט עזר מאוד להמוני ניצולי שואה להשתחרר</mark>. מה היה בו כל כך מיוחד?</p>
+      <p>שני הפצעים נרפאו. <mark class="key">הכבוד היהודי חזר</mark>: היהודים תפסו את הרשע הזה אי שם בקצה העולם, הביאו אותו לכאן ודנו אותו. <mark class="key">והצדק חזר</mark>: יש דין ויש דיין, גם אחרי הכול.</p>
+      <p>זה אדם אחד בלבד, מול מיליונים שנרצחו. ובכל זאת, <mark class="key">הנקמה הזאת החזירה לאנשים משהו</mark> שאיבדו.</p>
+      <p class="bold-para">משפט אייכמן החזיר לניצולי השואה את הכבוד היהודי ואת התחושה שיש צדק בעולם, ובכך עזר לרבים מהם להשתחרר.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/UBWhe5-ivVk" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ישמח צדיק כי חזה נקם</div>
+      <h3 class="story-title">🌿 ויאמר אדם, אך פרי לצדיק</h3>
+      <p><mark class="key">דוד המלך</mark> אומר בתהלים (נח): "<mark class="key">ישמח צדיק כי חזה נקם</mark>, פעמיו ירחץ בדם הרשע. ויאמר אדם, אך פרי לצדיק, <mark class="key">אך יש אלוקים שפטים בארץ</mark>".</p>
+      <p>למה הצדיק שמח כל כך בנקמה? הוא לא אכזר. אלא שבנקמה הוא רואה את ה'.</p>
+      <p>כשנעשה עוול בעולם, כשמלכות הזדון שולטת ומדכאת את הצדיק והנקי, טבעי לשאול: <mark class="key">איפה אלוקים?</mark> כך שאלו כולם בשואה. זה הסתר פנים, כמו שכתוב בתורה: "והסתרתי פני מהם... ואמר ביום ההוא, הלא על כי אין אלוקי בקרבי מצאוני הרעות האלה".</p>
+      <p>ניצחון הרשע הוא כמו הוכחה, כביכול, שאין דין ואין דיין. זה כואב לאדם מאוד.</p>
+      <p>ולכן, כשה' יוצא ממסתרו, "ויקץ כישן ה', כגבור מתרונן מיין", ונוקם את נקמת עמו, <mark class="key">הצדיק רואה שיש אלוקים חי בעולם</mark>.</p>
+      <p>אמרו חז"ל: מצווה רבה לנקום את נקמת הצדיק. מי שמוותר על זה או שולל את הנקמה, אכזר הוא, כי הוא משאיר את העולם בלי צדק.</p>
+      <p class="bold-para">הצדיק שמח בנקמה כי היא מוכיחה שיש אלוקים שופט בארץ, אחרי שניצחון הרשע נראה כהסתר פנים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ישמח צדיק כי חזה נקם</div>
+      <h3 class="story-title">🔺 דעה, מקדש ונקמה</h3>
+      <p>אמרו חז"ל במדרש: <mark class="key">משה רבנו התאווה לראות בנקמת המדינים</mark> לפני שימות, וביקש על כך. ועליו נאמר: "ישמח צדיק כי חזה נקם". לא רק רצה, אלא התאווה. למה? כי רצה לראות שיש אלוקים שופט בארץ.</p>
+      <p>ועכשיו מובנת הגמרא בברכות. היא הביאה <mark class="key">שלושה דברים</mark> שניתנו "בין שתי אותיות": דעה, מקדש ונקמה. <mark class="key">מה הקשר ביניהם?</mark></p>
+      <p>דעה: אדם שמכיר את בורא העולם, "דע את ה'".</p>
+      <p>מקדש: המקום שבו מרגישים את נוכחות ה'.</p>
+      <p>נקמה: הרגע שבו אדם רואה בעיניו שיש אלוקים בעולם, שהוא מעניש את הרשעים.</p>
+      <p>זה מה שכתב אחד מבעלי המחשבה: מי שזוכה לראות את נקמת ה', <mark class="key">זוכה למנה של דעה ושל אמונה חושית</mark>: אמונה במציאות ה', בהשגחתו, ובשכר ועונש. זו המחשה נפלאה.</p>
+      <p><b>שלושתם הם דרכים לראות את ה'. ולכן שלושתם גדולים.</b></p>
+      <p class="bold-para">הגמרא חיברה דעה, מקדש ונקמה, כי שלושתם מגלים את ה' בעולם; משה רבנו התאווה לראות את נקמת מדין לפני מותו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ישמח צדיק כי חזה נקם</div>
+      <h3 class="story-title">🛡️ כל השונא את ישראל</h3>
+      <p>ועכשיו חוזרים לסתירה בפרשת מטות. ה' אמר "נקמת בני ישראל", ומשה אמר "נקמת ה'".</p>
+      <p><mark class="key">רש"י מסביר</mark>: "לתת נקמת ה' – שהעומד כנגד ישראל, כאילו עומד כנגד הקדוש ברוך הוא".</p>
+      <p>וכך אמרו חז"ל על הפסוק "קומה ה' ויפצו איביך וינסו משנאיך מפניך": וכי יש שונאים לפני מי שאמר והיה העולם? <mark class="key">אלא שכל מי ששונא את ישראל, כאילו שונא את המקום</mark>.</p>
+      <p>למה פוגעים ביהודים? <mark class="key">כי הם המייצגים של בורא העולם בעולם</mark>. מי שפוגע בהם, פוגע במלך. ולכן מי שנוקם את נקמת ישראל, נוקם את נקמת ה'.</p>
+      <p>וזו התשובה לשאלה <mark class="key">מתי נאמר "לא תקם ולא תטר"</mark>: בנקמה אישית, כשאדם רוצה לנקום על מה שעשו לו, על האגו שלו. שם, אדרבה, "הנעלבים ואינם עולבים... עליהם הכתוב אומר ואוהביו כצאת השמש בגבורתו". <mark class="key">כל המעביר על מידותיו, מעבירים לו על כל פשעיו</mark>.</p>
+      <p>אבל גוי ששונא את ישראל ומציק להם, משום שהם עם ה' – זה חילול השם. <mark class="key">ובמקרה כזה, אדרבה, יש מצווה לנקום</mark>, כדי להחזיר את כבוד שמים.</p>
+      <p class="bold-para">רש"י מסביר שמשה אמר 'נקמת ה'' כי מי שפוגע בישראל פוגע במי שאמר והיה העולם, שהרי ישראל הם המייצגים של ה' בעולם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ישמח צדיק כי חזה נקם</div>
+      <h3 class="story-title">💧 נקמה טהורה</h3>
+      <p><mark class="key">הרב אריאל</mark> מסכם את הנושא כך:</p>
+      <p>"<mark class="key">הנקמה החיובית היא רק כשאדם פועל כשותף לנקמה האלוקית, וללא פניות אישיות.</mark> צריך להבחין בין נקמה לנקמנות. נקמנות אנושית, הבאה לפרוק יצרים, פסולה. אולם <mark class="key">נקמה טהורה</mark>, רציונלית, שמטרתה להביא צדק לעולם, חיובית ורצויה. ולכך התכוון דוד באומרו: הא-ל הנותן נקמות לי".</p>
+      <p>ומוסיף: נקמה אנושית נעשית חיובית כשהיא נקייה מכל פנייה אישית, ומתייחסת לרע בלבד, מתוך כוונה לתקן עולם במלכות שדי. <mark class="key">כמו הנקמה האלוקית</mark>, שאינה נובעת מרגשות ויחסים אישיים, אלא ממידות הצדק והמשפט שבהן ה' מנהיג את העולם.</p>
+      <p>שימו לב לשני היסודות בשיר של יום רביעי: "הנשא שפט הארץ", שיתרבה כבוד שמים. "השב גמול על גאים", שיהיה צדק ויושר בעולם.</p>
+      <p>אלה בדיוק שני הדברים שראינו שמרגיעים את הנפש בנקמה: הכבוד והצדק. אלא שכאן <mark class="key">הכבוד הוא כבוד שמים, לא כבודי</mark>. והצדק הוא צדק של ה', לא חשבון אישי.</p>
+      <p class="bold-para">הרב אריאל מגדיר שנקמה חיובית היא רק זו שנקייה מפנייה אישית ומטרתה צדק וכבוד שמים, כשותפות בנקמה האלוקית.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ישמח צדיק כי חזה נקם</div>
+      <h3 class="story-title">❤️‍🔥 גם כשהלב סוער</h3>
+      <p>ההגדרה של הרב אריאל קשה. מי מסוגל לנקום <mark class="key">בלי שום רגש אישי</mark>?</p>
+      <p>המרצה מציע אפשרות נוספת. אולי <mark class="key">די בכך שאדם יודע</mark> שבמעשה יש כבוד שמים, גם אם הוא פועל גם מתוך היצר שלו.</p>
+      <p>והראיה: <mark class="key">ה' אמר "נקמת בני ישראל"</mark>, ומשה אמר "נקמת ה'". אולי מותר לפעול גם לשם נקמת ישראל, כשיודעים שעל ידי זה מתרבה כבוד שמים.</p>
+      <p>נכון, יש כאן חשש של "נוגע בדבר": היצר משחד. ודאי שראוי להיות נקי. אבל <mark class="key">כשהמעשה עצמו טוב</mark>, אולי מותר לרתום אליו גם את הרגש.</p>
+      <p>ואחד המשתתפים הביא ראיה חזקה: <mark class="key">גואל הדם</mark>. בפרשת מסעי, שנקראת יחד עם מטות, התורה מכירה בגואל הדם, קרוב הנרצח, שמעניש את הרוצח. יש אומרים, לפי הרמב"ן, שזו אפילו מצווה. והרי <mark class="key">הוא פועל ממניע אישי לגמרי</mark>! אלא שכשהמעשה מביא צדק לעולם, מותר לפעול גם מתוך כאב אישי.</p>
+      <p>וכך, לפני הכניסה לעזה במלחמה האחרונה, היו מפקדים שעוררו בחיילים גם את רגש הנקמה, כי הוא מניע הרבה יותר.</p>
+      <p class="bold-para">המרצה מציע שאולי די שאדם יודע שיש במעשה כבוד שמים, גם אם הוא מונע גם מרגש אישי, כמו גואל הדם שהתורה מכירה בו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ישמח צדיק כי חזה נקם</div>
+      <h3 class="story-title">🤔 אז מי צדק?</h3>
+      <p>נחזור למפקד הגדוד בשג'אעיה.</p>
+      <p><mark class="key">הירי עצמו היה כשר.</mark> גם הצבא קבע זאת. לא נהרגו חפים מפשע. אילו ירה בחפים מפשע, זו הייתה שאלה אחרת לגמרי. אבל כאן המטרה הייתה לגיטימית.</p>
+      <p><mark class="key">השאלה היא רק על המניע.</mark> הוא אמר לחייליו לירות כדי לנקום את דם חברם.</p>
+      <p>לפי מה שלמדנו, <mark class="key">אילו כיוון לנקמת ה'</mark>, לא הייתה בדבריו שום בעיה. האם הוא הגיע לדרגה הזאת? קשה לדעת.</p>
+      <p>אבל לפי האפשרות שהעלה המרצה, כשהמעשה עצמו טוב, מותר לאדם לשתף בו גם את רגש הנקמה. <mark class="key">בדיעבד, אין פסול במעשה</mark>.</p>
+      <p>אחד המשתתפים העיר נקודה חשובה: שאלה אחת היא איך דנים מעשה אחרי שנעשה. שאלה אחרת היא <mark class="key">מה ראוי לומר לכתחילה</mark>. היה אפשר לתת את אותה פקודה בדיוק, בלי המילים שעוררו את הסערה.</p>
+      <p>והמסקנה הכללית: הנקמה הטהורה, שעליה נאמר "גדולה נקמה", היא <mark class="key">כשהאדם רוצה לנקום לשם כבוד שמים</mark>.</p>
+      <p class="bold-para">המעשה של המפקד היה כשר; הבעיה הייתה בניסוח, ואילו כיוון לנקמת ה' לא הייתה בו שום בעיה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ישמח צדיק כי חזה נקם</div>
+      <h3 class="story-title">👁️ נקום לעינינו</h3>
+      <p>באבינו מלכנו אנחנו אומרים: "<mark class="key">נקום לעינינו נקמת דם עבדיך השפוך</mark>". ובתהלים: "יודע בגוים <mark class="key">לעינינו</mark> נקמת דם עבדיך השפוך".</p>
+      <p><mark class="key">למה מדגישים כל פעם "לעינינו"?</mark></p>
+      <p>כי כפי שראינו, <mark class="key">מטרת הנקמה אינה שהגוי יסבול</mark>. המטרה היא שיתרבה כבוד שמים.</p>
+      <p>אילו רשע מת סתם, בלי שאיש יראה ובלי שיידעו למה, לא היו מרגישים את "נקמת דם עבדיך השפוך". אבל <mark class="key">כשיהודים רואים בעיניהם</mark> שיש דין ויש דיין, כבוד שמים מתרבה.</p>
+      <p>לכן מבקשים "לעינינו". לא נקמה בסתר, אלא נקמה שמגלה את ה' בעולם.</p>
+      <p>ובשיעור השני עובר המרצה מן ההגדרות אל <mark class="key">סיפורי התנ"ך</mark>: נקמה שהייתה צריכה להיעשות ולא נעשתה, נקמה שזכתה לשבח, ונקמה שגררה את כעסו של יעקב אבינו.</p>
+      <p class="bold-para">באבינו מלכנו מבקשים 'נקום לעינינו', כי מטרת הנקמה אינה סבלו של הגוי אלא שישראל יראו ויתרבה כבוד שמים.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/UBWhe5-ivVk" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/uCHBrYRUaKc" target="_blank" rel="noopener">שיעור 2</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · נקמות בתנ"ך</div>
+      <h3 class="story-title">🤝 אחי הוא</h3>
+      <p><mark class="key">בן הדד מלך ארם</mark> עשה צרות רבות לישראל בימי אחאב. פעם אף דרש מאחאב את ספר התורה.</p>
+      <p>במלחמה הראשונה הפסיד בהרים. אמרו לו עבדיו: <mark class="key">אלוקי הרים אלוקיהם</mark>, לכן ניצחו. נילחם בהם במישור, ונגבר.</p>
+      <p>בא הנביא אל אחאב ואמר: <mark class="key">יען אשר אמרו ארם "אלוקי הרים ה' ולא אלוקי עמקים הוא"</mark>, ונתתי את כל ההמון הגדול הזה בידך. והמלחמה מתחילה, ומלך ישראל מנצח ניצחון עצום: מאה אלף רגלי ביום אחד.</p>
+      <p>בן הדד בורח לעיר מבצר, ורואה שהסוף קרוב. עבדיו מייעצים לו: מלכי ישראל רחמנים. בוא, הורד הכול, הרם דגל לבן. והם הולכים לאחאב ואומרים: "עבדך בן הדד אמר, תחי נא נפשי".</p>
+      <p>ואחאב עונה: "<mark class="key">העודנו חי? אחי הוא</mark>". הוא מעלה אותו למרכבה, כורת איתו ברית ושולח אותו לשלום.</p>
+      <p>בא הנביא: "יען שלחת את איש חרמי מיד, <mark class="key">והיתה נפשך תחת נפשו</mark>". וכעבור זמן פרצה שוב מלחמה, ואחאב נהרג בה מחץ שנורה "לתומו".</p>
+      <p><mark class="key">למה היה צריך לנקום בו? הרי הוא נכנע!</mark> לפי רש"י, הנביא אמר מראש: המלחמה הזאת באה להראות שה' מנצח גם במישור. אחאב ויתר על כבוד שמים שחולל, ולכן נענש.</p>
+      <p class="bold-para">אחאב ריחם על בן הדד מלך ארם, שגידף את ה', ושלח אותו בברית; הנביא אמר לו שבגלל זה ייהרג, כי ויתר על כבוד שמים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+          <a href="#story-21">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-21" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · נקמות בתנ"ך</div>
+      <h3 class="story-title">🗡️ פנחס</h3>
+      <p><mark class="key">ההפך מאחאב הוא פנחס</mark>, שקוראים עליו בשבוע שלפני פרשת מטות.</p>
+      <p>פנחס רואה <mark class="key">שכבוד שמים מחולל</mark> בפרהסיה, לעיני כל העדה, והוא קם ונוקם. לא כבודו שלו. כבוד ה'.</p>
+      <p>ומה הוא זוכה? <mark class="key">"הנני נתן לו את בריתי שלום"</mark>. הוא זוכה לכהונה, ולפי חז"ל זכה עוד הרבה מאוד.</p>
+      <p>ובפרשת השבוע, כשיוצאים לנקמת מדין, <mark class="key">פנחס הולך בראש הצבא</mark>. מי שקנא לכבוד ה', הוא שמוביל את נקמת ה'.</p>
+      <p>הנה שני מלכים, או שני מנהיגים, מול אותה שאלה. אחאב ריחם על מי שגידף את ה', ושילם בחייו. פנחס קנא לכבוד ה', וזכה לברית עולם.</p>
+      <p><b>ההבדל ביניהם אינו באכזריות או ברחמים. ההבדל הוא על מה כל אחד מהם הקפיד.</b></p>
+      <p class="bold-para">פנחס קנא לכבוד שמים, ובזכות זה זכה לברית שלום, לכהונה ולהוביל את הצבא לנקמת מדין.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-20">⟶ הקודם</a>
+          <a href="#story-22">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(21, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-22" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · נקמות בתנ"ך</div>
+      <h3 class="story-title">💪 כאשר עשו לי</h3>
+      <p><mark class="key">שמשון הגבור</mark> הוא אחד הסיפורים שכל ילד מתעורר מהם. והוא מסביר במפורש למה הוא עושה את מה שהוא עושה.</p>
+      <p>אחרי שעשה שמות בפלשתים, באו אליו אנשי יהודה בתלונה: "הלא ידעת כי מושלים בנו פלשתים, ומה זאת עשית לנו?" למה אתה מרגיז את האויב? ושמשון עונה: "<mark class="key">כאשר עשו לי כן עשיתי להם</mark>".</p>
+      <p><mark class="key">שמשון הוא סמל הנקמה בתנ"ך.</mark> וחז"ל מעריכים אותו מאוד. יעקב אבינו, כשבירך את בניו, ראה את שמשון וחשב שהוא המשיח.</p>
+      <p>ברכתו לדן: "<mark class="key">דן ידין עמו כאחד שבטי ישראל</mark>". רש"י: "ינקום נקמת עמו מפלשתים", כמו "כי ידין ה' עמו".</p>
+      <p><mark class="key">הרמב"ן</mark> מוסיף: למה דווקא על שמשון נאמר שנקם את נקמת ישראל? הרי גם שמגר הכה שש מאות איש. אלא ששמשון הרג עם רב, ושלטה בפלשתים יראת ישראל. כשהורגים מעט, זה לא נחשב. אבל שמשון הראה לפלשתים <mark class="key">שיש לעם ה' כוח ועוצמה</mark>.</p>
+      <p>וקברו של שמשון מוכר עד היום, באזור בית שמש.</p>
+      <p class="bold-para">שמשון נקם בפלשתים, ויעקב אבינו בירך אותו 'דן ידין עמו', ורש"י והרמב"ן מסבירים שזו נקמת ישראל שהראתה את כוחו של עם ה'.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-21">⟶ הקודם</a>
+          <a href="#story-23">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(22, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-23" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · נקמות בתנ"ך</div>
+      <h3 class="story-title">👁️ אחת משתי עיני</h3>
+      <p>יעקב אבינו, אחרי הברכה לדן, הוסיף: "<mark class="key">לישועתך קויתי ה'</mark>". למה?</p>
+      <p><mark class="key">רש"י אומר</mark>: ניבא על שמשון, שינקרו הפלשתים את עיניו, ובסופו יאמר "זכרני נא וחזקני נא אך הפעם".</p>
+      <p>שמשון נלכד בידי דלילה. הפלשתים ניקרו את עיניו, הורידו אותו לעזה ואסרו אותו בבית האסורים. שערו התחיל לצמוח.</p>
+      <p>הפלשתים התכנסו לחגוג ולשחק בו. וכאן הוא מתפלל: "ה' אלוקים, זכרני נא וחזקני נא אך הפעם הזה, <mark class="key">ואנקמה נקם אחת משתי עיני</mark> מפלשתים". והוא מפיל עליהם את הבית. "ויהיו המתים אשר המית במותו רבים מאשר המית בחייו".</p>
+      <p>גם כאן, המטרה לא הייתה רק לנקום. אלא להראות לפלשתים <mark class="key">שיש דין ויש דיין</mark>: מי שנוגע בעם ישראל, ישלם. גם אם תפסתם אותי.</p>
+      <p>ומה עם העין השנייה? <mark class="key">המדרש אומר</mark>: "אמר לפניו, ריבונו של עולם, תן לי שכר עין אחת בעולם הזה, ושכר עין אחת יהא מתוקן לי לעתיד לבוא". יש שהסבירו: תשמור אותה לפעם הבאה שישראל יצטרכו לעמוד מול עזה, ותעזור להם אז.</p>
+      <p class="bold-para">שמשון ביקש לנקום בפלשתים על אחת משתי עיניו, והמדרש אומר שביקש שכר העין השנייה לעתיד לבוא.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-22">⟶ הקודם</a>
+          <a href="#story-24">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(23, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-24" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · נקמות בתנ"ך</div>
+      <h3 class="story-title">🌾 למען יחיד צוררים דש</h3>
+      <p><mark class="key">שימו לב לפיוט שאומרים בהושענא רבה</mark>, כשמחזיקים את הערבות:</p>
+      <p>"<mark class="key">למען יחיד צוררים דש</mark>, אשר מרחם לנזיר הוקדש, ממכתש לחי הבקעת לו מים, למען שם קדשך, הושענא".</p>
+      <p>מי זה? <mark class="key">שמשון</mark>. "יחיד", כי היה בן יחיד. "צוררים דש", כי דש את הפלשתים כמו תבואה בגורן. "מרחם לנזיר הוקדש", כי היה נזיר מבטן.</p>
+      <p>"<mark class="key">ממכתש לחי הבקעת לו מים</mark>": אחרי שהכה אלף איש בלחי החמור, צמא שמשון מאוד וקרא לה': "אתה נתת ביד עבדך את התשועה הגדולה הזאת, ועתה אמות בצמא?" ויבקע אלוקים את המכתש אשר בלחי, ויצאו ממנו מים.</p>
+      <p>ובהושענא רבה, יום שבו מתפללים על המים, <mark class="key">אנחנו מזכירים את זכותו</mark>. כמו שבקעת לו מים, תן לנו מים.</p>
+      <p><b>שמשון, הנוקם, נזכר בתפילה כצדיק שבזכותו מבקשים ישועה.</b></p>
+      <p class="bold-para">בהושענא רבה מזכירים את זכותו של שמשון, שבזכותו בקע ה' מים מן המכתש, ומבקשים מים בזכותו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-23">⟶ הקודם</a>
+          <a href="#story-25">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(24, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-25" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · נקמות בתנ"ך</div>
+      <h3 class="story-title">🏹 שמעון ולוי</h3>
+      <p><mark class="key">שמעון ולוי</mark> הרגו את כל אנשי שכם. מעשה קשה.</p>
+      <p>הרמב"ם (הלכות מלכים ט) מסביר: בן נח שעבר על אחת משבע מצוותיו, נהרג. אחת המצוות היא "דינים", להקים בתי דין, שיהיה צדק בעולם. "<mark class="key">ומפני זה נתחייבו כל בעלי שכם הריגה, שהרי שכם גזל, והם ראו וידעו ולא דנוהו</mark>".</p>
+      <p>הרמב"ן מסביר אחרת: אנשי שכם היו רשעים, עובדי עבודה זרה וגזלנים. אבל בני יעקב לא נעשו דיינים. הם <mark class="key">רצו להינקם מהם</mark> על מה שעשו להם.</p>
+      <p>ובמדרש: <mark class="key">על דגלו של שמעון הייתה מצוירת שכם</mark>. אילו היה זה חטא גמור, איך ייתכן שה' יצווה להניף אותו על הדגל? אלא שזה היה מסירות נפש, נקמה במקומה.</p>
+      <p>אז <mark class="key">למה כעס יעקב?</mark> "עכרתם אתי להבאישני ביושב הארץ... ואני מתי מספר, ונאספו עלי והכוני". הוא לא אמר שזה אסור. הוא אמר: <mark class="key">חשבתם על התוצאות?</mark> מי יעזור לנו עכשיו?</p>
+      <p><b>לא כל מה שמותר צריך לעשות.</b> ויעקב ראה שאצלם הכעס עולה מעל הראש. גם את יוסף מכרו כך. ולכן, כמו שאמרו חז"ל, גם בשעה שקילל, לא קילל אלא את אפם: "ארור אפם כי עז".</p>
+      <p class="bold-para">הרמב"ם והרמב"ן מסבירים שאנשי שכם היו חייבים מיתה, ודגלו של שמעון נשא את שכם; ובכל זאת יעקב כעס, כי לא כל מה שמותר צריך לעשות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-24">⟶ הקודם</a>
+          <a href="#story-26">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(25, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-26" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · נקמות בתנ"ך</div>
+      <h3 class="story-title">🏘️ יחיד ואומה</h3>
+      <p><mark class="key">המהר"ל</mark> מעלה שאלה. התורה אומרת: "כי תקרב אל עיר להלחם עליה, <mark class="key">וקראת אליה לשלום</mark>". אם כן, איך הרגו שמעון ולוי את כולם בלי לקרוא לשלום?</p>
+      <p>עונה המהר"ל: זה נאמר כשהעיר <mark class="key">לא עשתה לישראל דבר</mark>. אבל כשאומה פגעה בישראל, "<mark class="key">אף על גב דלא עשה אחד מהם, כיון דמכלל האומה, כיון שפרצו תחילה, מותרים לנקום מהם</mark>".</p>
+      <p>וכך, אומר המהר"ל, בכל המלחמות. גם במדין, "צרור את המדינים והכיתם אותם, כי צררים הם לכם", אף שהיו רבים שלא עשו דבר. כיון שהיו מאותה אומה, מותר לבוא עליהם במלחמה.</p>
+      <p>אבל המרצה מדגיש: זו השאלה ההלכתית העקרונית. המסקנה המעשית היא דבר אחר. כמו שיעקב לימד את שמעון ולוי: <mark class="key">לא כל מה שמותר צריך לעשות</mark>. צריך לשקול מה יהיו התוצאות.</p>
+      <p>ונסיים בהבטחה שבסוף שירת האזינו: "הרנינו גוים עמו, כי דם עבדיו יקום, ונקם ישיב לצריו, וכפר אדמתו עמו". הגאולה השלמה תבוא כשה' ינקום לעינינו את נקמת דם עבדיו השפוך, ואז, "ישמח צדיק כי חזה נקם", כולם יראו את כבוד שמים מתרבה בעולם.</p>
+      <p class="bold-para">המהר"ל אומר שכשאומה פוגעת בישראל, מותר להילחם בה כולה גם אם לא כל אחד חטא, אבל המסקנה המעשית תלויה בשיקול דעת, כדברי יעקב.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/uCHBrYRUaKc" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-25">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(26, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/UBWhe5-ivVk · 2026-11-28 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"מילה שלא אוהבים לשמוע","icon":"❓","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"📖"},{"id":2,"title":"יידן, נקמה","icon":"🪨"},{"id":3,"title":"מטח כבוד","icon":"🎖️"},{"id":4,"title":"לכל דבר יש מקום","icon":"🌗"}]},{"id":2,"name":"נקמת ה' במדין","icon":"⚔️","color":"#6d28d9","stories":[{"id":5,"title":"נקם נקמת בני ישראל","icon":"📜"},{"id":6,"title":"כל אחד דואג לכבוד השני","icon":"💞"},{"id":7,"title":"מי ראשון?","icon":"🥛"}]},{"id":3,"name":"גדולה נקמה","icon":"⚖️","color":"#e08e00","stories":[{"id":8,"title":"בין שני שמות","icon":"✡️"},{"id":9,"title":"הסכנה שבנקמה","icon":"🌪️"},{"id":10,"title":"סערה פנימית","icon":"🌋"},{"id":11,"title":"למה נקמה מתוקה?","icon":"🍯"},{"id":12,"title":"משפט אייכמן","icon":"⚖️"}]},{"id":4,"name":"ישמח צדיק כי חזה נקם","icon":"🔥","color":"#1e88b8","stories":[{"id":13,"title":"ויאמר אדם, אך פרי לצדיק","icon":"🌿"},{"id":14,"title":"דעה, מקדש ונקמה","icon":"🔺"},{"id":15,"title":"כל השונא את ישראל","icon":"🛡️"},{"id":16,"title":"נקמה טהורה","icon":"💧"},{"id":17,"title":"גם כשהלב סוער","icon":"❤️‍🔥"},{"id":18,"title":"אז מי צדק?","icon":"🤔"},{"id":19,"title":"נקום לעינינו","icon":"👁️"}]},{"id":5,"name":"נקמות בתנ\"ך","icon":"📜","color":"#c62b6b","stories":[{"id":20,"title":"אחי הוא","icon":"🤝"},{"id":21,"title":"פנחס","icon":"🗡️"},{"id":22,"title":"כאשר עשו לי","icon":"💪"},{"id":23,"title":"אחת משתי עיני","icon":"👁️"},{"id":24,"title":"למען יחיד צוררים דש","icon":"🌾"},{"id":25,"title":"שמעון ולוי","icon":"🏹"},{"id":26,"title":"יחיד ואומה","icon":"🏘️"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
