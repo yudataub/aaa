@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 אור לגויים</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 אור לגויים</h1>
+  <p>שבע מצוות בני נח: מה התורה מבקשת מן העמים, איך פירשו גדולי הדורות רמב״ם קשה, ואיך ספר אחד הגיע מירושלים לכמרים, לתיכון ערבי ולאימאם בטורקיה</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ אור לגויים" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/LVgyBLIvAqc?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/LVgyBLIvAqc/hqdefault.jpg" alt="אור לגויים" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=LVgyBLIvAqc" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · והלכו גויים לאורך</div>
+      <h3 class="story-title">📖 לפני שמתחילים</h3>
+      <p><mark class="key">מה התורה מבקשת מן הגויים?</mark> ומה היא מבקשת מאיתנו כלפיהם?</p>
+      <p>השאלה נשמעת רחוקה. אבל היא נוגעת בדברים קרובים מאוד: <mark class="key">מי רשאי לגור בארץ ישראל</mark>, איזה עובדים זרים להביא, <mark class="key">איך נראה השלום</mark> שהנביאים מבטיחים, ואיך מגיעים אליו.</p>
+      <p>הספר הזה עוסק ב<mark class="key">שבע מצוות בני נח</mark>: שבעה ציוויים שכל אדם בעולם מחויב בהם, ובראשם האיסור על עבודה זרה, על רצח ועל גזל.</p>
+      <p>בחלק הראשון נלמד את ההלכה: <mark class="key">שלושה סוגי גויים</mark>, ורמב״ם מפתיע שאומר שמשה רבנו ציווה לכוף את כל באי העולם לקבל את המצוות האלה. נראה איך פירשו אותו גדולי הדורות.</p>
+      <p>בחלק השני נפגוש את מי שהפכו את ההלכה הזאת למעשה, ובראשם <mark class="key">הרב יואל שוורץ</mark>, שספריו הגיעו לכמרים, לסטודנטים, לתיכון ערבי ואפילו לאימאם בטורקיה.</p>
+      <p><b>"והלכו גוים לאורך, ומלכים לנגה זרחך".</b></p>
+      <p class="bold-para">עם ישראל נועד להיות אור לגויים, ושבע מצוות בני נח הן הדרך שבה האור הזה מגיע לכל העולם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · והלכו גויים לאורך</div>
+      <h3 class="story-title">🌅 קומי אורי</h3>
+      <p><mark class="key">בהפטרה של "קומי אורי"</mark> (ישעיהו ס) נאמר: "קומי אורי כי בא אורך, וכבוד ה' עליך זרח. כי הנה החשך יכסה ארץ וערפל לאמים, ועליך יזרח ה' וכבודו עליך יראה. <mark class="key">והלכו גוים לאורך</mark>, ומלכים לנגה זרחך".</p>
+      <p>יבוא יום, וכל העולם יראה בעם ישראל <mark class="key">את האור של העולם</mark>. העמים לא ידעו מה הדרך הנכונה, איך מוצאים סדר בעולם. <mark class="key">ויבואו לכאן ללמוד</mark>.</p>
+      <p>וכך שוב ושוב בישעיהו: "<mark class="key">ונתתיך לאור גוים</mark>, להיות ישועתי עד קצה הארץ" (מט, ו). "אני ה' קראתיך בצדק, ואחזק בידך, ואצרך, ואתנך לברית עם לאור גוים" (מב, ו).</p>
+      <p><mark class="key">ובנבואה המפורסמת מכולן</mark> (ישעיהו ב): "והיה באחרית הימים נכון יהיה הר בית ה' בראש ההרים... ונהרו אליו כל הגוים. והלכו עמים רבים ואמרו: לכו ונעלה אל הר ה', אל בית אלוקי יעקב, ויורנו מדרכיו ונלכה באורחותיו, כי מציון תצא תורה ודבר ה' מירושלים".</p>
+      <p>ומה יהיה אז? "<mark class="key">וכתתו חרבותם לאתים</mark>... לא ישא גוי אל גוי חרב, ולא ילמדו עוד מלחמה".</p>
+      <p class="bold-para">הנביאים מבטיחים שיבוא יום וכל העמים יבואו ללמוד מעם ישראל איך צריך לחיות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · והלכו גויים לאורך</div>
+      <h3 class="story-title">🕎 למה דווקא מנורה?</h3>
+      <p><mark class="key">כשבחרו את סמל המדינה</mark>, נבחרה המנורה. למה דווקא היא?</p>
+      <p>אחד הנימוקים שנכתבו אז: "<mark class="key">ישראל נולד להיות אור לגויים</mark>, אור לעולם. והאור שלו, במנורה, היה בבית המקדש הראשון והשני, והפיץ את האור הזה בעולם כולו. וגם בימינו, ימי התקומה, תשלח המנורה אור לעם ולעולם".</p>
+      <p><mark class="key">הסמל עצמו אומר את התפקיד.</mark> אנחנו לא כאן רק בשביל עצמנו. אנחנו אמורים ללמד את העולם מה הדרך הראויה, איך צריך להתנהג.</p>
+      <p>והנבואה כבר מתחילה להתממש. <mark class="key">היום יש מי שבאים</mark>, יש ארגונים שעוסקים בזה, ויש סיפורים מן השטח, שנפגוש בהמשך הספר.</p>
+      <p class="bold-para">המנורה נבחרה לסמל המדינה משום שעם ישראל נולד להיות אור לעולם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · והלכו גויים לאורך</div>
+      <h3 class="story-title">🎺 פעול, יצור, נשמה באפו</h3>
+      <p>התפילה החשובה ביותר בראש השנה היא תפילה על כל העולם:</p>
+      <p>"אלוקינו ואלוקי אבותינו, מלוך על כל העולם כולו בכבודך, והנשא על כל הארץ ביקרך, והופע בהדר גאון עוזך על כל יושבי תבל ארצך. <mark class="key">וידע כל פעול</mark> כי אתה פעלתו, <mark class="key">ויבין כל יצור</mark> כי אתה יצרתו, ויאמר כל אשר נשמה באפו: ה' אלוקי ישראל מלך, ומלכותו בכל משלה".</p>
+      <p>שימו לב לעלייה. פעול, יצור, נשמה באפו. <mark class="key">ידיעה</mark>, ואחר כך <mark class="key">הבנה</mark>, ואחר כך <mark class="key">אמירה</mark>, כשהאמונה כבר יוצאת החוצה.</p>
+      <p>יש פירושים רבים מי הם השלושה. <mark class="key">אחד הפירושים</mark>: "פעול" כולל אפילו את הבהמות. כי לעתיד לבוא "וגר זאב עם כבש, ונמר עם גדי ירבץ... כי מלאה הארץ דעה את ה'". הדעה תגיע אפילו לנמוכים ביותר.</p>
+      <p><mark class="key">וביום הכיפורים</mark> מתפללים: "ויאתיו כל לעבדך, ויברכו שם כבודך, ויגידו באיים צדקך... ויתנו לך כתר מלוכה".</p>
+      <p>אבל האם זו רק תפילה? או שגם עלינו לפעול כדי שזה יקרה?</p>
+      <p class="bold-para">בראש השנה אנחנו מתפללים שכל העולם יכיר בה', בשלוש דרגות עולות: כל פעול, כל יצור וכל אשר נשמה באפו.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/LVgyBLIvAqc" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/xg4FvvxL8Ao" target="_blank" rel="noopener">שיעור 2</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שלושה סוגי גויים</div>
+      <h3 class="story-title">🏠 גר תושב</h3>
+      <p><mark class="key">ההלכה מחלקת את הגויים לשלושה סוגים</mark>, וההבדל ביניהם עצום: למי מותר לגור בארץ, למי חייבים לעזור, ולמי לא.</p>
+      <p><mark class="key">הסוג הראשון: גר תושב.</mark> אומר <mark class="key">הרמב״ן</mark>: "בן נח המוזכר בכל מקום אינו גר תושב". גר תושב הוא מי שבא לפני בית דין של ישראל וקיבל עליו את שבע המצוות. וכיוון שקיבל אותן לפנינו, התורה הזהירה אותנו עליו יותר.</p>
+      <p>הוא לא התגייר. הוא לא קיבל את כל המצוות. <mark class="key">הוא קיבל את שבע מצוות בני נח, בפני בית דין</mark>. (היו כמה פעמים, גם בארץ, שבתי דין קיבלו בני נח באופן כזה.)</p>
+      <p><mark class="key">ולשכרו</mark>: הגמרא אומרת שהקדוש ברוך הוא ראה ששבע המצוות שנצטוו בני נח לא קיימו אותן, ועמד והתירן להם, כלומר, שאפילו אם יקיימו אותן, אין מקבלים עליהן שכר כמצווים ועושים, אלא כמי שאינו מצווה ועושה.</p>
+      <p><mark class="key">אבל מי שקיבל אותן בבית דין</mark>, נעשה כמצווה ועושה, <mark class="key">ושכרו גדול הרבה יותר</mark>.</p>
+      <p class="bold-para">גר תושב הוא גוי שקיבל את שבע מצוות בני נח לפני בית דין של ישראל, ושכרו גדול כמצווה ועושה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שלושה סוגי גויים</div>
+      <h3 class="story-title">⚖️ בן נח, ומי שלא</h3>
+      <p><mark class="key">הסוג השני: בן נח.</mark> אדם שהחליט לשמור את שבע המצוות, בלי לקבל אותן לפני בית דין. למד את הנושא, והגיע למסקנה שצריך לקיים. הוא אדם טוב, נורמלי, נחמד.</p>
+      <p><mark class="key">הסוג השלישי</mark>: הגוי שהגמרא מזלזלת בו, <mark class="key">שאינו מקיים</mark> את מצוותיו. עליו נאמר "לא מעלין ולא מורידין": אסור לפגוע בו בידיים, אבל אין חובה להעלות אותו מן הבור.</p>
+      <p><mark class="key">אבל איך אדע?</mark> אלך לבדוק כל גוי, אם קיבל או לא קיבל?</p>
+      <p>לכן יש מן הראשונים שקובעים כללים ברורים יותר:</p>
+      <p><mark class="key">גר תושב</mark>, שקיבל לפני בית דין, מותר לו לשבת בארץ ישראל, והוא נקרא מצווה ועושה. <mark class="key">ואנחנו מצווים להחיותו</mark>: "וחי אחיך עמך", ואפילו לתת לו צדקה בשעת הצורך.</p>
+      <p>בן נח שלא קיבל בבית דין, נידון כמי שאינו מצווה ועושה. <mark class="key">אין חובה להחיותו</mark>, אבל אסור לפגוע בו. סך הכול הוא אדם חיובי, ויש לו שכר.</p>
+      <p>ומי שאינו נזהר בשבע המצוות, עובד עבודה זרה או רוצח, עובר על הדברים המינימליים שכל אדם צריך להבין מעצמו.</p>
+      <p class="bold-para">בן נח הוא מי ששומר את המצוות מעצמו, והסוג השלישי הוא מי שאינו שומר אותן, שעליו נאמר 'לא מעלין ולא מורידין'.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שלושה סוגי גויים</div>
+      <h3 class="story-title">📚 התעוררות בעולם</h3>
+      <p>מי שמחפש היום ספרים על שבע מצוות בני נח ימצא רשימה ארוכה. <mark class="key">רובם באנגלית</mark>, בכמה שפות, ובראש הרשימה ספרו של <mark class="key">הרב יואל שוורץ</mark>, שנפגוש בהמשך.</p>
+      <p><mark class="key">מי כתב אותם?</mark> רובם יהודים. ונשאלת השאלה: אם ההתעוררות צריכה לבוא מן הגויים, למה היהודים הם שכותבים?</p>
+      <p>התשובה תתברר בפרקים הבאים. ספרים רבים נכתבו בידי רבנים, ותורגמו על ידי הגויים עצמם, שהתלהבו ממה שקראו.</p>
+      <p><mark class="key">אבל דבר אחד בולט</mark>: <mark class="key">כמעט כל הספרים האלה נכתבו בחמישים השנים האחרונות</mark>. מי שחיפש פעם חומר בנושא, לפני כמה עשורים, לא מצא כמעט דבר.</p>
+      <p><mark class="key">למה?</mark> ומה השתנה? לשם כך צריך ללמוד רמב״ם אחד, מן הקשים ביותר.</p>
+      <p class="bold-para">בעשרות השנים האחרונות נכתבו ספרים רבים על שבע מצוות בני נח, רובם באנגלית, וגויים רבים מתעוררים ללמוד.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/LVgyBLIvAqc" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · חובה ללמד?</div>
+      <h3 class="story-title">📜 רמב״ם שקשה לקבל</h3>
+      <p><mark class="key">הרמב״ם בהלכות מלכים</mark> (פרק ח) כותב דברים שקשה מאוד לקבל.</p>
+      <p>הוא פותח ב<mark class="key">יפת תואר</mark>: אם אינה רוצה להניח עבודה זרה אחרי שנים עשר חודש, הורגים אותה. וכן <mark class="key">עיר שהשלימה</mark>: כורתים להם ברית עד שיכפרו בעבודה זרה, ויקבלו את שאר המצוות שנצטוו בני נח.</p>
+      <p><mark class="key">ואז</mark>: "משה רבנו <mark class="key">לא הנחיל התורה והמצוות אלא לישראל</mark>, שנאמר מורשה קהלת יעקב, ולכל הרוצה להתגייר משאר האומות... אבל מי שלא רצה, אין כופין אותו לקבל תורה ומצוות".</p>
+      <p><mark class="key">ומיד</mark>: "וכן ציווה משה רבנו מפי הגבורה לכוף את כל באי העולם לקבל מצוות שנצטוו בני נח. וכל מי שלא יקבל, יהרג. והמקבל אותם, הוא הנקרא גר תושב בכל מקום, וצריך לקבל עליו בפני שלשה חברים".</p>
+      <p><mark class="key">ועוד כותב הרמב״ם</mark> (שם, יא) שהגוי צריך לקיים את המצוות משום שציווה בהן הקדוש ברוך הוא בתורה, ולא רק משום שהשכל מכריע כך.</p>
+      <p class="bold-para">הרמב״ם פוסק שמשה רבנו ציווה מפי הגבורה לכוף את כל באי העולם לקבל את מצוות בני נח, ומי שלא קיבל, יהרג.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · חובה ללמד?</div>
+      <h3 class="story-title">❓ מתי כפינו?</h3>
+      <p><mark class="key">הרמב״ם הזה מעורר תמיהה גדולה.</mark></p>
+      <p><mark class="key">האם שמענו אי פעם בהיסטוריה</mark> שיהודים הלכו למקום כלשהו וכפו על גויים לקיים מצוות? מעולם לא היינו בעמדה כזאת. היה בדיוק להפך.</p>
+      <p><mark class="key">ומה הכוונה</mark>, שכל העולם כולו, בכל מקום, <mark class="key">חייב מיתה</mark> אם אינו מקבל? אנחנו בכלל צריכים לדאוג לכל העולם?</p>
+      <p>והיו מי שלמדו את הרמב״ם כפשוטו. <mark class="key">בעלי הספר "תורת המלך"</mark> ביקשו להוציא ממנו הלכה מעשית מרחיקת לכת כלפי ערבים. רבנים רבים מאוד יצאו נגדם, ונראה בהמשך למה לא הסכימו איתם.</p>
+      <p>אבל לפני שנגיע להריגה, <mark class="key">נשאל שאלה פשוטה יותר</mark>: אם הרמב״ם אומר שצריך לכוף, האם יש מכאן חובה ללמד?</p>
+      <p class="bold-para">דברי הרמב״ם מעוררים תמיהה: מעולם לא היו ישראל בעמדה לכפות מצוות על העמים, ובני ספר אחד הסיקו מהם מסקנות שרבנים רבים יצאו נגדן.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · חובה ללמד?</div>
+      <h3 class="story-title">🕯️ שיטת הרבי מלובביץ'</h3>
+      <p><mark class="key">הרבי מלובביץ'</mark>, החל משנת תשמ״א ובעיקר בשנת תשמ״ג, חזר שוב ושוב על דבר אחד: הרמב״ם הזה הוא הלכה מעשית. חובה עלינו ללמד את הגויים את שבע מצוותיהם.</p>
+      <p><mark class="key">ומאיפה זה נלמד?</mark></p>
+      <p><mark class="key">נימוק ראשון</mark>: הרמב״ם אומר שהתורה ניתנה רק לישראל. ובתורה של ישראל כתוב שהגויים חייבים בשבע מצוות. רק חלק מהן מפורשות בפסוקים, בציוויים לאדם הראשון ולנח אחרי המבול. איך תצפה מהם שידעו את השאר? התורה, שבה כתוב הכול, ניתנה לך. אם כן, אתה צריך לומר להם.</p>
+      <p><mark class="key">נימוק שני</mark>: "תורה צוה לנו משה". לנו. אם עם ישראל קיבל את התורה, החובה עליו לדאוג לקיום התורה בעולם, וזה כולל את החובה לדאוג לבני נח.</p>
+      <p><mark class="key">ושאלו את הרבי</mark>: אם כן, למה לא מצאנו במשך כל ההיסטוריה ולו חוברת אחת לגויים?</p>
+      <p><mark class="key">ענה הרבי</mark>: זה היה מסוכן. אילו היו יהודים אומרים לגויים לעזוב את דתם, הם היו מסכנים את עצמם. <mark class="key">אבל היום</mark>, אדרבה, יש רבים ששמחים ללמוד. ולכן היום זו חובה גמורה.</p>
+      <p class="bold-para">הרבי מלובביץ' פסק שדברי הרמב״ם הם הלכה מעשית: חובה על כל יהודי ללמד את הגויים את שבע מצוותיהם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · חובה ללמד?</div>
+      <h3 class="story-title">🚪 אל תחפש תירוצים</h3>
+      <p>הרבי לא השאיר את הדברים בתיאוריה.</p>
+      <p><mark class="key">אל תאמר שום תירוץ</mark>, אמר. <mark class="key">יש עליך חובה גמורה</mark>. אתה פוגש את השכן שלך, גוי, והוא מעריך אותך. אם תגיד לו שצריך לקיים את שבע מצוות בני נח, הוא ישמע לך.</p>
+      <p>ובאמת, שליחים רבים מאוד יצאו לדרך. בכל מיני מקומות בעולם התחילו גויים לשמור את המצוות. <mark class="key">ועד היום יש מי שהולכים</mark> ומשכנעים.</p>
+      <p><mark class="key">ויש גם מי ששואלים</mark>: האם הגויים באמת שומעים? <mark class="key">לא כולם, אבל רבים</mark>. ואם יש מי שמאמינים בדברים שאין בהם אמת, <mark class="key">למה שלא יאמינו לאמת?</mark></p>
+      <p>אבל עדיין צריך להבין את הרמב״ם עצמו: מאיפה הוא לקח את הדין, ומה פירוש "כל מי שלא יקבל, יהרג"?</p>
+      <p class="bold-para">לפי הרבי, כל יהודי שפוגש שכן גוי חייב לומר לו לקיים את שבע המצוות, ושליחים רבים יצאו לעשות זאת.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/LVgyBLIvAqc" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · רק בשעת מלחמה</div>
+      <h3 class="story-title">📝 תשובה אחרי פעולת תגמול</h3>
+      <p><mark class="key">הסבר אחד לרמב״ם</mark> כתב <mark class="key">הרב שאול ישראלי</mark>, מגדולי ישיבת מרכז הרב ותלמיד חכם עצום.</p>
+      <p>הוא החל לכתוב את התשובה בשנים הראשונות של המדינה, אחרי <mark class="key">אחת מפעולות התגמול</mark> מעבר לגבול הירדני, שבה נהרגו רבים. <mark class="key">עלתה השאלה</mark>: מה דינם של גויים בשעת מלחמה? האם מותר לפגוע במי שאינו לוחם?</p>
+      <p>התשובה נוגעת לנושאים רבים: איך מתייחסים לגויים שבארץ, מי רשאי להיות כאן, ומה מותר במלחמה. היא מופיעה בספרו "<mark class="key">עמוד הימיני</mark>".</p>
+      <p><mark class="key">והוא פותח בהודאה</mark>: הרמב״ם קשה להבנה. "מה שכתב הרמב״ם שנצטווינו לכוף את כל באי העולם לקיים מצוות בני נח, אין הכוונה שהחיוב עלינו להפיץ את ההכרה בה' ובמצוותיו <mark class="key">בכל העולם בכפייה</mark>, כי לא מצינו זאת בתורה ובחז״ל".</p>
+      <p class="bold-para">הרב שאול ישראלי כתב את תשובתו על הרמב״ם בשנים הראשונות של המדינה, כשעלתה השאלה איך מתייחסים לגויים בשעת מלחמה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · רק בשעת מלחמה</div>
+      <h3 class="story-title">🛡️ לא ג'יהאד</h3>
+      <p><mark class="key">ועוד מקשה הרב ישראלי</mark>: אם הרמב״ם מתכוון שצריך לצאת ולבער את כל מי שאינו מקבל, איך יש בכלל מושג של "מלחמת רשות"? כל מלחמה הייתה מלחמת מצווה, <mark class="key">בדיוק כמו הג'יהאד של האסלאם</mark>, שצריך לבער את כל הכופרים.</p>
+      <p><mark class="key">ודאי שאין כזה דבר.</mark></p>
+      <p><mark class="key">אלא כוונת הרמב״ם</mark>: <mark class="key">מקום שנכבש במלחמה</mark>, ונעשה חלק מארץ ישראל, חל עליו האיסור מן התורה "לא ישבו בארצך פן יחטיאו אותך". אסור להשאיר בארץ גויים שאינם שומרים שבע מצוות.</p>
+      <p><mark class="key">ולכן</mark>, כשהתורה אומרת "כי תקרב אל עיר להלחם עליה, וקראת אליה לשלום", <mark class="key">תנאי השלום הוא שבע המצוות</mark>. אין כאן הוראה לצאת ולחסל גויים. יש כאן הוראה: אם כבשת מקום, אין לך אפשרות לכרות שלום אלא אם כן הם שומרים את שבע המצוות.</p>
+      <p class="bold-para">הרב ישראלי מוכיח שהרמב״ם אינו מדבר על מלחמה לכפיית המצוות, שהרי אם כן לא הייתה מלחמת רשות, אלא על מקום שנכבש ונעשה חלק מארץ ישראל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · רק בשעת מלחמה</div>
+      <h3 class="story-title">🤝 מחלוקת על תנאי השלום</h3>
+      <p>לפי זה מתבארת מחלוקת ראשונים על הפסוק "וקראת אליה לשלום".</p>
+      <p><mark class="key">הרמב״ם</mark> אומר: אין משלימים אלא אם כן יקבלו מס, שעבוד ושבע מצוות. בלי זה אין שלום. ואם אין שלום, "והכית את כל זכורה".</p>
+      <p><mark class="key">הרמב״ן</mark> (וכן הראב״ד) <mark class="key">אינו מסכים</mark>: ייתכן שאין צריך אלא <mark class="key">מס ושעבוד</mark>. ואחרי שישתעבדו לנו, נאמר להם גם שיש משפטים על עבודה זרה ועובדיה, אבל אין זה תנאי בשלום. רק אם יעברו בפועל, דנים לפי המצב.</p>
+      <p><mark class="key">במה תלויה המחלוקת?</mark> מסביר הרב ישראלי: בהגדרת גר תושב.</p>
+      <p><mark class="key">לפי הרמב״ם</mark>, גר תושב הוא גוי שמותר לו לשבת בארץ ישראל. ואם לא קיבל עליו את המצוות, אין לו זכות לגור בארץ. לא די בכך שבפועל אינו עובר, צריך שיקבל אותן עליו.</p>
+      <p>הוא אינו חייב מיתה משום שהוא בן נח שעבר עבירה. הוא חייב משום שהוא יושב בארץ ואינו מקבל את התנאי. ואז <mark class="key">אין ברירה</mark>: יוצאים למלחמה ומתנהגים איתו כבמלחמה.</p>
+      <p class="bold-para">לפי הרמב״ם תנאי השלום כוללים קבלת שבע המצוות, ולפי הרמב״ן די במס ושעבוד, ושורש המחלוקת הוא הגדרת גר תושב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · רק בשעת מלחמה</div>
+      <h3 class="story-title">✂️ מפני שאינו עושה עמנו מלחמה</h3>
+      <p><mark class="key">וכך כותב הרמב״ם במפורש</mark> (הלכות עבודה זרה י, א). <mark class="key">ויש כאן גם סיפור</mark>: מישהו כנראה פחד מאוד מן הרמב״ם הזה, <mark class="key">והצנזורה מחקה</mark> את המילים "עובדי כוכבים" והחליפה אותן. היום, כשמותר לכתוב הכול, הוחזר הנוסח המקורי:</p>
+      <p>"אין כורתין ברית לעובדי כוכבים כדי שנעשה עמהם שלום ונניח אותם לעבוד עבודה זרה, שנאמר לא תכרות להם ברית, אלא יחזרו מעבודתם או יהרגו... לפיכך, אם ראה עובד כוכבים אובד או טובע בנהר, לא יעלנו".</p>
+      <p><mark class="key">אבל ממשיך הרמב״ם</mark>: "לאבדו בידו או לדחפו לבור וכיוצא בזה, אסור, מפני שאינו עושה עמנו מלחמה".</p>
+      <p><mark class="key">הרמב״ם עצמו קובע</mark>: לא הולכים להרוג גויים סתם. <mark class="key">זה אינו תפקידנו</mark>. רק <mark class="key">בשעת מלחמה</mark> מעמידים את התנאי: או שיקבלו את המצוות, או שיילחמו.</p>
+      <p>ולכן רבנים רבים לא הסכימו עם "תורת המלך", שהתיר לפגוע בגויים. אסור לפגוע בגויים סתם.</p>
+      <p class="bold-para">הרמב״ם עצמו כותב שאסור לפגוע בידיים בגוי שאינו נלחם בנו, וגרסתו המקורית נמחקה פעם מפחד הצנזורה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · רק בשעת מלחמה</div>
+      <h3 class="story-title">📣 מכאן החובה ללמד</h3>
+      <p><mark class="key">לסיכום שיטת הרמב״ם לפי הרב ישראלי</mark>:</p>
+      <p>בארץ ישראל מותר להשאיר רק מי שמקבל על עצמו את שבע מצוות בני נח. גוי שלא קיבל, <mark class="key">אין לו זכות לגור בארץ</mark>. אבל אין חובה לחסל את כל מי שלא קיבל. זה לא כתוב גם ברמב״ם. <mark class="key">ובשעת מלחמה</mark> מעמידים את התנאי.</p>
+      <p><mark class="key">ומה לומדים מזה על החובה ללמד?</mark></p>
+      <p><mark class="key">אם התורה מקפידה כל כך</mark> על קיום שבע המצוות, עד שבשעת מלחמה מי שאינו מקבל אותן אין לו זכות קיום כאן, למדת מכאן שחובה עליך ללמד את כל באי העולם לשמור אותן.</p>
+      <p>התורה אינה רוצה להגיע לשעת מלחמה. היא רוצה שהגויים ישמרו את שבע המצוות. ההריגה היא רק כשאין ברירה. <mark class="key">ומלכתחילה</mark>, צריך לדאוג שילמדו וידעו.</p>
+      <p class="bold-para">אם התורה מקפידה כל כך על שבע המצוות, מכאן שעלינו מלכתחילה ללמד את העולם לשמור אותן.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · רק בשעת מלחמה</div>
+      <h3 class="story-title">🏗️ ומה למעשה?</h3>
+      <p>שאר הראשונים אינם מחמירים כמו הרמב״ם. לדעתם, רק גוי שעובר בגלוי על שבע המצוות אין לו זכות ישיבה. מי שאינו עובר, אף שלא קיבל, מותר לו להישאר בארץ ישראל. ועל שיטתם סומכים בימינו פעמים רבות.</p>
+      <p>אבל מי שבוחר אילו עובדים להביא, למשל לבניין, צריך להשתדל להביא גויים שמאמינים בבורא ואינם עובדים עבודה זרה. והטוב ביותר: מי שקיבל על עצמו את שבע המצוות.</p>
+      <p><mark class="key">ולגבי עובד שאינו קבוע</mark>, נחלקו הראשונים: לדעת הרמב״ם <mark class="key">אפילו לזמן מה</mark> אסור להביא גוי שאינו שומר שבע מצוות; <mark class="key">ויש מקלים בשעת הצורך</mark>, כגון בשביל חולה. ומי שיכול, עדיף מאוד שימצא מי שקיבל עליו את המצוות. (ויש מי שהציע בחיוך: הנה רעיון לעסק. כל אדם דתי שמזמין עובד זר, ישמח להזמין דווקא כזה.)</p>
+      <p><mark class="key">הדרוזים</mark>, למשל, לרוב לא קיבלו את המצוות לפני בית דין, <mark class="key">אבל הם מאמינים בבורא</mark> ואינם מחנכים לרצח ולגזל. לדעת שאר הראשונים, מותר להם לגור בארץ.</p>
+      <p>ומה עם מי שמחנך בגלוי לרצח? לדעת הרמב״ם אין לו זכות לגור בארץ. אבל אין חובה לצאת למלחמה בשביל זה. מה שכן מוטל עלינו: <mark class="key">מסע הסברה</mark>, ככל שאפשר. <mark class="key">סמינרים, לימוד</mark>, ושכנוע בחובה ובזכות העצומה לשמור את שבע מצוות בני נח. יש רבנים, כמו הרב אורי שרקי, שמשקיעים הרבה בהפצת שבע המצוות בעולם.</p>
+      <p class="bold-para">שאר הראשונים מקלים יותר, אבל מי שמביא עובדים זרים יעדיף מי ששומר שבע מצוות, וכלפי מי שאינו שומר יש לעשות מסע הסברה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/LVgyBLIvAqc" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הרב שהגיע עד טורקיה</div>
+      <h3 class="story-title">🏃 רב שרץ קדימה</h3>
+      <p><mark class="key">הרב יואל שוורץ</mark> זכר צדיק לברכה היה רב ש<mark class="key">רץ קדימה</mark>. כל פעם שראה שאפשר לעשות משהו, <mark class="key">לא חיכה שאחרים יעשו</mark>.</p>
+      <p><mark class="key">זה התחיל בספרים.</mark> מי שמכיר את ספרות ההלכה המודרנית אולי אינו יודע: כמעט כל ספרי ההלכה המקוצרים והעדכניים יצאו רק בעשורים האחרונים. לפני כן, מי שרצה ללמוד הלכות סוכה למד בשולחן ערוך, במשנה ברורה או בכף החיים. <mark class="key">לא היה ספר קיצור</mark>. לא היה ספר של הלכות ארבעת המינים.</p>
+      <p>הרב שוורץ היה מן הראשונים שכתבו ספרי קיצור, על כל נושא שראה לנכון, ובשפה של התקופה.</p>
+      <p>בימי חייו הספיק לכתוב כשלוש מאות ספרים.</p>
+      <p class="bold-para">הרב יואל שוורץ היה מן הראשונים שכתבו ספרי הלכה מקוצרים ועדכניים, וכתב כשלוש מאות ספרים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הרב שהגיע עד טורקיה</div>
+      <h3 class="story-title">🥬 חסה בלי תולעים</h3>
+      <p>דבר נוסף שהרב שוורץ היה מפורסם בו: הוא היה הרב הראשון בנושא התולעים.</p>
+      <p>עד לפני כמה עשורים לא היה שום ספר, שום דף, שום הוראה: איך בודקים חסה? הוא היה הראשון שהתעסק בזה. וכשהמציאו את הירקות הגדלים בלי חרקים, היה צריך מישהו שישכנע את הציבור, שלא האמין שיש חסה בלי תולעים. הוא היה הרב הראשון שנתן להם הכשר. ובמשך שנים <mark class="key">היה הרב של הנושא</mark>.</p>
+      <p>הוא היה משגיח כבר מגיל עשרים ושמונה, בעיקר <mark class="key">בישיבות לבעלי תשובה</mark>, ובראשן <mark class="key">ישיבת "דבר ירושלים"</mark>. השם נלקח מן הפסוק "כי מציון תצא תורה ודבר ה' מירושלים".</p>
+      <p><mark class="key">וכשהוקם הנח״ל החרדי</mark>, חיפשו רב. לא רבים רצו להיכנס לתחום כזה, כי ידעו מה מחכה למי שייכנס. <mark class="key">הוא הסכים</mark>. ספג מחאות ובזיונות, <mark class="key">אבל לא נרתע</mark>. הוא חשב מה צריך לעשות, <mark class="key">ופעל במקום שאיש לא פעל</mark>.</p>
+      <p class="bold-para">הרב שוורץ היה הרב הראשון שעסק בבעיית התולעים בירקות, והיה רבם של בעלי תשובה ושל הנח״ל החרדי.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הרב שהגיע עד טורקיה</div>
+      <h3 class="story-title">🌍 הודיעו בעמים</h3>
+      <p>הרב שוורץ לא הסתפק בעם היהודי. הוא למד שצריך לדאוג ש<mark class="key">העולם כולו ידע</mark> את האמונה ואת ייחודו של עם ישראל.</p>
+      <p><mark class="key">וכששאלו אותו</mark>: מאיפה אתה יודע? מי אמר שצריך? הוא לא היה מצטט את הרמב״ם. הוא היה אומר: <mark class="key">מה אמרת היום בבוקר?</mark></p>
+      <p>"הודו לה' קראו בשמו, הודיעו בעמים עלילותיו... <mark class="key">ספרו בגוים את כבודו</mark>, בכל העמים נפלאותיו".</p>
+      <p><mark class="key">מה אתה חושב, שרק אומרים?</mark> שאומרים ולא שמים לב?</p>
+      <p>ובשנת תשמ״ג כתב ספר בשם "אור לעמים", על החשיבות והחובה ללמד את הגויים את שבע מצוותיהם, <mark class="key">ובו כל דיני המצוות</mark>: איך מקיימים, מה כלול ומה לא.</p>
+      <p>הספר שכב אצלו זמן רב. מי יסתכל עליו? <mark class="key">עד שיום אחד החליט</mark>: אין כזה דבר. והדפיס אותו.</p>
+      <p class="bold-para">כששאלו את הרב שוורץ מאיפה החובה ללמד גויים, השיב בפסוק מתפילת שחרית: הודיעו בעמים עלילותיו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+          <a href="#story-21">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-21" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הרב שהגיע עד טורקיה</div>
+      <h3 class="story-title">⛪ כמרים במאה שערים</h3>
+      <p><mark class="key">כמה שנים אחר כך</mark>, הספר הגיע לידי גויים <mark class="key">שהתלהבו ממנו</mark>, ובאו לבקש שילמד אותם את ההלכות. הם עצמם תרגמו את "אור לעמים" לשפות רבות: אנגלית, צרפתית, גרמנית, ספרדית, רוסית ועוד.</p>
+      <p><mark class="key">הרב שוורץ לא הסתפק בהלכות.</mark> הוא רצה לחבר אותם לבורא עולם לאורך כל היום. לשם כך חיבר <mark class="key">סידור תפילה לבני נח</mark>, וספר שמבאר את <mark class="key">תפקיד אומות העולם</mark> ואת המהלך האלוקי הכללי של העולם.</p>
+      <p>הספר הגיע לידי ונדיל ג'ונס, כומר בפטיסטי מארצות הברית וארכיאולוג, שעבר תהליך רוחני והקים אגודה של בני נח. הוא בא לביתו של הרב, דפק בדלת והתחיל לשוחח איתו.</p>
+      <p>באותה תקופה גר הרב במאה שערים. והתחילו להגיע אליו כמרים בגלימות שחורות. זה לא היה בדיוק מקובל בנוף, אבל זה היה מדהים לראות. גם <mark class="key">סטודנטים נוצרים מגרמניה</mark> התחילו לשאול שאלות, <mark class="key">עד שראו את האמת</mark>.</p>
+      <p class="bold-para">ספרו של הרב שוורץ תורגם לשפות רבות, והגיע לכומר בפטיסטי שהקים תנועת בני נח, ולגויים רבים שבאו לביתו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-20">⟶ הקודם</a>
+          <a href="#story-22">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(21, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-22" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הרב שהגיע עד טורקיה</div>
+      <h3 class="story-title">🚌 המשניות בערבית</h3>
+      <p>פעם ישב הרב שוורץ על ספסל בתחנת אוטובוס. לידו ישב <mark class="key">ערבי זקן</mark>, וביקש שיסביר לו <mark class="key">משנה קשה</mark>.</p>
+      <p><mark class="key">שאל הרב</mark>: לשם מה אתה צריך משניות? התברר שהוא עובד באוניברסיטה העברית, ותרגם לערבית את ששת סדרי המשנה.</p>
+      <p><mark class="key">הציע לו הרב</mark>: יש לי רעיון מועיל יותר. יש לי ספר שמלמד מה הגויים חייבים לפי התורה. אשלם לך שתתרגם אותו.</p>
+      <p><mark class="key">הערבי תרגם.</mark> אבל הרב חשש: אולי שתל בתוכו דברים אחרים? הוא עצמו לא קרא ערבית.</p>
+      <p><mark class="key">ובמזלו הטוב</mark> הגיע לישיבה בוגר אוניברסיטה שלמד ערבית. ביקש ממנו הרב לעבור על התרגום. התרגום עבר את הביקורת, והחוברת על שבע מצוות בני נח <mark class="key">יצאה לאור בערבית</mark>.</p>
+      <p>הוא לא ידע כמה תימכר. אבל היא הצליחה, ועד היום היא נמכרת, כנראה משום שיש לה ביקוש.</p>
+      <p class="bold-para">בתחנת אוטובוס פגש הרב שוורץ ערבי זקן שתרגם משניות לערבית, ושכר אותו לתרגם את ספרו על שבע מצוות בני נח.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-21">⟶ הקודם</a>
+          <a href="#story-23">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(22, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-23" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הרב שהגיע עד טורקיה</div>
+      <h3 class="story-title">💥 הבן שרצה להיות שהיד</h3>
+      <p>יום אחד החליט תיכון ערבי לחלק את החוברת לכל התלמידים.</p>
+      <p><mark class="key">איך זה קרה?</mark> בחברה הערבית יש עד היום בעיה קשה של פשיעה ורצח. <mark class="key">הם חיפשו דרכים</mark> שהצעירים לא יפגעו זה בזה. ואמרו: הנה כתוב כאן שהבורא אוסר לרצוח. אולי זה יעזור. <mark class="key">וחילקו לכולם</mark>.</p>
+      <p>יום אחד התקשרו אל המפיץ של הספרים: "אנחנו חייבים את חיינו לחוברת הזאת".</p>
+      <p><mark class="key">מה קרה?</mark> בנם רצה להגיע לעולם הבא, ולשם כך להיות "שהיד", מחבל מתאבד. <mark class="key">התאבדות אסורה לפי האסלאם</mark>, ותופעת המחבלים המתאבדים היא חידוש של העשורים האחרונים.</p>
+      <p><mark class="key">ואז קרא את החוברת</mark>, וראה שאפשר להגיע לעולם הבא גם בלי להיות שהיד. מספיק לקיים את מה שהבורא ציווה: דברים פשוטים מאוד. ולמה להתאבד, אם אפשר לחיות?</p>
+      <p><mark class="key">הרב שוורץ לא נח.</mark> הוא, שהיה גם רב בצבא, פנה אל גורמי הביטחון: יש לי פתרון לבעיה האסטרטגית. במחיר של טיל אחד, אפשר ללמד שבע מצוות בני נח בכל מיני דרכים. לצערנו, לא הסכימו לשמוע.</p>
+      <p class="bold-para">תיכון ערבי חילק את החוברת לתלמידים כדי להילחם בפשיעה, ונער אחד שרצה להיות מחבל מתאבד גילה בה דרך אחרת לעולם הבא.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-22">⟶ הקודם</a>
+          <a href="#story-24">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(23, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-24" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הרב שהגיע עד טורקיה</div>
+      <h3 class="story-title">✈️ הזמנה לאיראן</h3>
+      <p>החוברת בערבית הגיעה לערבים רבים, ובהם <mark class="key">אדם עשיר בטורקיה</mark>, שהתלהב ממנה <mark class="key">והזמין את הרב לטורקיה</mark>.</p>
+      <p><mark class="key">הרב לא נסע</mark>. הוא ידע אנגלית, <mark class="key">אבל לא שוטפת</mark>, וחשש מכך. <mark class="key">במקומו נשלחה משלחת</mark>.</p>
+      <p>המשלחת התקבלה בכבוד רב. הכניסו אותם למסגד, לישיבה הגבוהה המוסלמית של טורקיה, והם הסבירו לרבים על שבע מצוות בני נח.</p>
+      <p>ואז אמר האימאם הטורקי: יש לי קשר עם מנהיג איראן. אנסה לשכנע אותו שיזמין אותך, ותבוא ללמד באיראן את שבע מצוות בני נח.</p>
+      <p><mark class="key">הרב הסכים.</mark> אשתו, כמובן, לא הסכימה בשום אופן. העניין לא יצא לפועל, ואין ידוע אם בגלל התנגדות או משום שהקשר נגדע. אבל בחדשות כבר עשו מזה עסק גדול: רב מישראל הוזמן ללמד באיראן.</p>
+      <p>ומי שעוסק בכך גם היום: חב״ד הפיקו סרטון בערבית על שבע מצוות בני נח, <mark class="key">בשירה ובחזנות</mark>, וכרטיסים בערבית. מי שעמד בראש הפרויקט אצל הערבים הוזמן לדבר בפניהם, כאן בארץ.</p>
+      <p class="bold-para">אדם עשיר מטורקיה הזמין את הרב שוורץ לטורקיה, ואימאם טורקי הציע לשכנע את מנהיג איראן להזמין אותו.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/xg4FvvxL8Ao" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-23">⟶ הקודם</a>
+          <a href="#story-25">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(24, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-25" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · ממלכת כהנים</div>
+      <h3 class="story-title">👑 ממלכת כהנים</h3>
+      <p>הרב שוורץ היה כותב תמיד בהקדמה: עם ישראל נקרא עם סגולה וממלכת כהנים. מה זה "ממלכת כהנים"?</p>
+      <p><mark class="key">אומר הספורנו</mark> על הפסוק "ואתם תהיו לי ממלכת כהנים": ובזה תהיו סגולה מכולם, כי תהיו ממלכת כהנים להבין ולהורות לכל המין האנושי, לקרוא כולם בשם ה' ולעבדו שכם אחד. כאמרו "ואתם כהני ה' תקראו", וכאמרו "כי מציון תצא תורה".</p>
+      <p>והוא היה מלמד גם מן ההיסטוריה: תמיד שם הקדוש ברוך הוא את היהודים במקום המשפיע ביותר בעולם.</p>
+      <p><mark class="key">מצרים</mark> הייתה בתקופתה המעצמה המפורסמת. אחרי החורבן, <mark class="key">בבל ופרס</mark>. אחר כך <mark class="key">רומי</mark>. אחר כך <mark class="key">ספרד</mark>. כשגורשו היהודים מספרד, ספרד שקעה ואירופה עלתה, והיהודים נמצאים באירופה. <mark class="key">והיום, באמריקה</mark>.</p>
+      <p>ובמזרח הרחוק, למשל, כמעט לא היו יהודים במשך ההיסטוריה.</p>
+      <p><mark class="key">למה?</mark> כדי שישפיעו על העמים שהם מרכז העולם, ומשם תגיע ההשפעה לעולם כולו.</p>
+      <p class="bold-para">הספורנו מפרש 'ממלכת כהנים' שתפקיד ישראל להבין ולהורות לכל המין האנושי לקרוא בשם ה', ולכן היהודים היו תמיד במרכזי ההשפעה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-24">⟶ הקודם</a>
+          <a href="#story-26">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(25, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-26" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · ממלכת כהנים</div>
+      <h3 class="story-title">🐋 למה קוראים את יונה ביום כיפור?</h3>
+      <p>הרב שוורץ נתן טעם מיוחד לקריאת ספר יונה ביום הכיפורים.</p>
+      <p>יונה הנביא נשלח להחזיר בתשובה את אנשי נינוה, גויים. <mark class="key">והוא לא רצה ללכת.</mark> ברח לים, והדג בלע אותו.</p>
+      <p><mark class="key">למה ברח?</mark> הוא חשב <mark class="key">שעדיף שלא יחזרו בתשובה</mark>, כי תשובתם תגרום קטרוג על ישראל. והקדוש ברוך הוא אמר לו: לך גם אל הגויים, ותן להם מה שהם צריכים. אתה חושב שלא אכפת לי מהם? וזה סיפור הקיקיון שבסוף הספר.</p>
+      <p><mark class="key">כבר אז היה ויכוח</mark>: מי צריך את הגויים? והקדוש ברוך הוא מראה לנו: לא, צריך להחזיר אותם ולהוכיח אותם. <mark class="key">ואכן חזרו בתשובה.</mark></p>
+      <p>ודווקא זה חיזק את ישראל. <mark class="key">המשנה בתענית</mark> (ב, א), כשהיא מלמדת איך מתענים וחוזרים בתשובה, <mark class="key">לומדת מאנשי נינוה</mark>: "אחינו, לא נאמר באנשי נינוה וירא האלוקים את שקם ואת תעניתם, אלא וירא האלוקים את מעשיהם, כי שבו מדרכם הרעה".</p>
+      <p>ולכן קוראים את זה ביום הכיפורים במנחה, שיהיה סמל לעם ישראל. כשאתה מחזיר את הגויים, זה משפיע הרבה מאוד גם על עם ישראל.</p>
+      <p class="bold-para">יונה ברח משליחותו להחזיר בתשובה את אנשי נינוה, והקדוש ברוך הוא הראה לו שגם הגויים חשובים לו, ותשובתם משמשת סמל לישראל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-25">⟶ הקודם</a>
+          <a href="#story-27">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(26, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-27" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · ממלכת כהנים</div>
+      <h3 class="story-title">➕ לא רק 'לא'</h3>
+      <p>שבע מצוות בני נח הן ברובן איסורים. לא לעבוד עבודה זרה, לא לרצוח, לא לגזול.</p>
+      <p>ובאו אל הרב שוורץ גויים ושאלו: <mark class="key">מה כן?</mark> אנחנו מקימים קהילת בני נח. מה אנחנו עושים? לא עובדים עבודה זרה, לא מקללים, לא רוצחים. אבל מה כן?</p>
+      <p><mark class="key">שיטתו הייתה</mark>: בני נח יכולים להכניס לתוך המצוות שלהם עוד הרבה דברים. וכתב על כך ספר.</p>
+      <p>בכלל מצוות האמונה אפשר גם אהבת ה'. אדם שמאמין מגיע לאהבה.</p>
+      <p><mark class="key">תפילה</mark>: <mark class="key">במדרש</mark> נאמר שאמרו לנח: למה לא התפללת שלא יבוא המבול? מכאן שגם בן נח ראוי לו להתפלל.</p>
+      <p><mark class="key">ברכה</mark>: אברהם אבינו לימד את אורחיו לברך את הבורא אחרי האוכל.</p>
+      <p>ביטחון בה': יוסף נענש על שלא בטח בה' לגמרי.</p>
+      <p>קידוש ה': "כל הנקרא בשמי ולכבודי בראתיו". ולהיפך, חילול ה': "ואנשי סדום רעים וחטאים לה' מאד".</p>
+      <p><mark class="key">ועוד</mark>: להתבונן בנפלאות הבריאה, "שאו מרום עיניכם וראו מי ברא אלה", <mark class="key">ובהיסטוריה</mark>, "זכור ימות עולם". ומתוך שלושה עשר עיקרי האמונה בחר את מה שמתאים לבני נח.</p>
+      <p class="bold-para">לפי הרב שוורץ, בני נח יכולים להוסיף על שבע המצוות תוכן חיובי: אמונה, אהבת ה', תפילה, ברכה, ביטחון וקידוש ה'.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-26">⟶ הקודם</a>
+          <a href="#story-28">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(27, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-28" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · ממלכת כהנים</div>
+      <h3 class="story-title">🌿 ראוי, גם אם לא חובה</h3>
+      <p>ויש מצוות שאינן חובה, אבל ראוי לבן נח לקיים:</p>
+      <p><mark class="key">דם מן החי</mark>: יש דעות שקיבלו אותו על עצמם.</p>
+      <p><mark class="key">שחיטה</mark>: אין עליו חובה, אבל ראוי שימית את הבהמה בצורה שאינה מצערת אותה.</p>
+      <p><mark class="key">אוכל כשר</mark>: האם ראוי שיאכל כשר? כתוב שמאכל אסור <mark class="key">מטמטם את הלב</mark>. ולגבי תערובות, פסק שלגוי די בביטול ברוב.</p>
+      <p><mark class="key">צמחונות</mark>: לדעתו לא ראוי לבן נח להיות צמחוני. למה? כי מי שמרחם על בעלי חיים, לעתים קרובות זה בא במקום לרחם על בני אדם.</p>
+      <p>ברכה על האוכל: כתב להם שראוי לברך לפחות בסעודה העיקרית של היום.</p>
+      <p><mark class="key">ומידות</mark>: רחמנות, ענווה, צניעות, אמת, וכיבוד הורים. כמו שחם נענש על שלא כיבד את אביו.</p>
+      <p>ומה עם צדקה? הרי זה שורש הכול: על מה החריב הקדוש ברוך הוא את סדום? איפה כתוב שבני נח חייבים בזה? הראשונים שואלים, <mark class="key">והתירוץ המקובל</mark>: כל מצווה שהשכל הנורמלי מחייב, גם בן נח חייב בה.</p>
+      <p class="bold-para">הרב שוורץ המליץ לבני נח על הנהגות נוספות: לא לאכול דם מן החי, לשחוט בלי צער, לברך על הסעודה, ולהתנהג ברחמנות, ענווה, אמת וכיבוד הורים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-27">⟶ הקודם</a>
+          <a href="#story-29">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(28, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-29" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · ממלכת כהנים</div>
+      <h3 class="story-title">🌳 בגן האמונה העולמי</h3>
+      <p><mark class="key">ונסיים בדוגמה יפה.</mark> <mark class="key">הרב שלום ארוש</mark> חזר בתשובה לפני שנים רבות, <mark class="key">ולמד בישיבת "דבר ירושלים"</mark> של הרב שוורץ.</p>
+      <p>הוא כתב את הספר "בגן האמונה", שהצליח מאוד, והמון גויים קראו בו. כשראה זאת, הוציא ספר מיוחד לגויים, "<mark class="key">בגן האמונה העולמי</mark>", ותרגם אותו לשפות רבות.</p>
+      <p>באחת המדינות הרחוקות הזמינו אותו לדבר בפני קהל גדול על אמונה ועל הדרך שבה אדם צריך להתנהג. <mark class="key">והקהל התלהב.</mark></p>
+      <p>וזה מה שאמר להם: כל יום <mark class="key">שעה של התבודדות</mark>, תפילה אישית, <mark class="key">היא הסגולה המושלמת</mark>. כל מה שלמדנו הוא רק תיאוריה. כדי ליישם, צריך את השעה הזאת. ומתוכה הקדישו לפחות עשר דקות: התפללו שלכל בני העולם תהיה אמונה בבורא.</p>
+      <p>"זו התרומה של כל אחד מכם לכל הבריאה כולה. ואין תרומה גדולה מזאת."</p>
+      <p><b>ויבוא יום, ויאמר כל אשר נשמה באפו: ה' אלוקי ישראל מלך.</b></p>
+      <p class="bold-para">הרב שלום ארוש, תלמיד ישיבת דבר ירושלים, תרגם את ספרו 'בגן האמונה' לגויים, ומלמד אותם להתפלל שכל העולם יגיע לאמונה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/xg4FvvxL8Ao" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-28">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(29, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/LVgyBLIvAqc · 2026-11-28 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"והלכו גויים לאורך","icon":"🌅","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"📖"},{"id":2,"title":"קומי אורי","icon":"🌅"},{"id":3,"title":"למה דווקא מנורה?","icon":"🕎"},{"id":4,"title":"פעול, יצור, נשמה באפו","icon":"🎺"}]},{"id":2,"name":"שלושה סוגי גויים","icon":"⚖️","color":"#6d28d9","stories":[{"id":5,"title":"גר תושב","icon":"🏠"},{"id":6,"title":"בן נח, ומי שלא","icon":"⚖️"},{"id":7,"title":"התעוררות בעולם","icon":"📚"}]},{"id":3,"name":"חובה ללמד?","icon":"📜","color":"#e08e00","stories":[{"id":8,"title":"רמב״ם שקשה לקבל","icon":"📜"},{"id":9,"title":"מתי כפינו?","icon":"❓"},{"id":10,"title":"שיטת הרבי מלובביץ'","icon":"🕯️"},{"id":11,"title":"אל תחפש תירוצים","icon":"🚪"}]},{"id":4,"name":"רק בשעת מלחמה","icon":"🛡️","color":"#1e88b8","stories":[{"id":12,"title":"תשובה אחרי פעולת תגמול","icon":"📝"},{"id":13,"title":"לא ג'יהאד","icon":"🛡️"},{"id":14,"title":"מחלוקת על תנאי השלום","icon":"🤝"},{"id":15,"title":"מפני שאינו עושה עמנו מלחמה","icon":"✂️"},{"id":16,"title":"מכאן החובה ללמד","icon":"📣"},{"id":17,"title":"ומה למעשה?","icon":"🏗️"}]},{"id":5,"name":"הרב שהגיע עד טורקיה","icon":"✈️","color":"#c62b6b","stories":[{"id":18,"title":"רב שרץ קדימה","icon":"🏃"},{"id":19,"title":"חסה בלי תולעים","icon":"🥬"},{"id":20,"title":"הודיעו בעמים","icon":"🌍"},{"id":21,"title":"כמרים במאה שערים","icon":"⛪"},{"id":22,"title":"המשניות בערבית","icon":"🚌"},{"id":23,"title":"הבן שרצה להיות שהיד","icon":"💥"},{"id":24,"title":"הזמנה לאיראן","icon":"✈️"}]},{"id":6,"name":"ממלכת כהנים","icon":"👑","color":"#6d28d9","stories":[{"id":25,"title":"ממלכת כהנים","icon":"👑"},{"id":26,"title":"למה קוראים את יונה ביום כיפור?","icon":"🐋"},{"id":27,"title":"לא רק 'לא'","icon":"➕"},{"id":28,"title":"ראוי, גם אם לא חובה","icon":"🌿"},{"id":29,"title":"בגן האמונה העולמי","icon":"🌳"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
