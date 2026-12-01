@@ -1,0 +1,571 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 נחש כרוך על עקבו</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 נחש כרוך על עקבו</h1>
+  <p>כמה צריך אדם להיזהר בשעת סכנה כשהוא עוסק במצווה: פיקוח נפש, "שלוחי מצווה אינם ניזוקים", ומה עושה מי ששומע אזעקה באמצע תפילת שמונה עשרה</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ נחש כרוך על עקבו" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/YeelbY3ho5w?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/YeelbY3ho5w/hqdefault.jpg" alt="נחש כרוך על עקבו" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=YeelbY3ho5w" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · כל הספקות שבעולם</div>
+      <h3 class="story-title">🚨 שאלות של ימי מלחמה</h3>
+      <p>יש שאלות שבימים רגילים נשארות בספרים. בימי מלחמה הן יורדות לרחוב.</p>
+      <p>אדם עומד בתפילת שמונה עשרה, ונשמעת אזעקה. <mark class="key">האם הוא חייב להפסיק</mark> וללכת למרחב המוגן? ואם אינו חייב, האם מותר לו?</p>
+      <p>בבית הכנסת השכונתי אין מרחב מוגן. האם מותר להתפלל בו?</p>
+      <p>אנשים רבים נוסעים לאזורים מסוכנים כדי לעזור. להביא ציוד, לחזק משפחות, להציל. היו מי שנכנסו אל האש כדי לחלץ אחרים, ולא חזרו. <mark class="key">כמה מותר לאדם לסכן את עצמו</mark> כדי לעזור לזולת?</p>
+      <p>השאלות האלה אינן פשוטות. אבל יש בידינו משניות וגמרות מפורשות, ודברים של גדולי הפוסקים. מהם נבקש גדרים.</p>
+      <p>ונמצא שני כללים גדולים, שנראים כסותרים זה את זה.</p>
+      <p><mark class="key">הכלל האחד: פיקוח נפש.</mark> בשביל ספק רחוק של הצלת חיים דוחים את התורה כולה.</p>
+      <p><mark class="key">הכלל השני: שלוחי מצווה אינם ניזוקים.</mark> מי שעוסק במצווה, המצווה שומרת עליו.</p>
+      <p>מתי נוהג זה, ומתי נוהג זה? על כך הספר הזה.</p>
+      <p class="bold-para">ימי מלחמה מעוררים שאלות הלכתיות על היחס בין סכנה למצווה, והספר מבקש למצוא להן גדרים ברורים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · כל הספקות שבעולם</div>
+      <h3 class="story-title">🧱 ספק, ועוד ספק, ועוד ספק</h3>
+      <p>נפתח במשנה המפורסמת <mark class="key">במסכת יומא</mark>:</p>
+      <blockquote class="story-quote">"מי שנפלה עליו מפולת, ספק הוא שם ספק אינו שם, ספק חי ספק מת, ספק נוכרי ספק ישראל, מפקחין עליו את הגל. מצאוהו חי, מפקחין. ואם מת, יניחוהו."</blockquote>
+      <p>בניין קרס בשבת. אולי בכלל לא היה שם איש. אולי היה, וכבר מת. אולי הלכוד כלל אינו מי שמחללים עליו את השבת.</p>
+      <p><mark class="key">ספק על ספק על ספק.</mark> ובכל זאת חופרים.</p>
+      <p>והגמרא שואלת: מה מחדשת המשנה במילים "מצאוהו חי, מפקחין"? הרי זה פשוט! ועונה: אפילו רואים שלא יחיה אלא שעות ספורות. גם בשביל <mark class="key">חיי שעה</mark> מחללים את השבת.</p>
+      <p>ואפילו היו שם תשעה נוכרים וישראל אחד, מפקחים.</p>
+      <p><mark class="key">התוספות</mark> מסבירים מדוע כאן אין הולכים אחר הרוב, כמו בכל התורה. נאמר "וחי בהם" (ויקרא יח, ה), ולא שימות בהם. התורה דורשת "שלא יוכל לבוא בשום עניין לידי מיתת ישראל".</p>
+      <p>המשנה מדברת על חילול שבת להצלת ישראל. ולמעשה, רופא ואיש הצלה מטפלים בשבת בכל אדם. אילו נהגו אחרת, הייתה באה מזה סכנה ודאית ליהודים במקומות אחרים.</p>
+      <p>עד כדי כך חמורה התורה בחיי אדם.</p>
+      <p class="bold-para">המשנה ביומא מחייבת לפקח את הגל בשבת גם בספקות רבים וגם בשביל חיי שעה, כי בפיקוח נפש אין הולכים אחר הרוב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · כל הספקות שבעולם</div>
+      <h3 class="story-title">🏥 לבנות בית חולים בשבת?</h3>
+      <p>אם כל ספק רחוק דוחה שבת, היכן הגבול?</p>
+      <p>בימי קום המדינה חסרו בתי חולים, והחלו לבנות חדשים. באו ושאלו את <mark class="key">החזון איש</mark>: אולי נמשיך לבנות גם בשבת? כל יום שהבניין מקדים להיפתח, יהיו עוד מיטות, ויינצלו עוד חיים.</p>
+      <p>החשבון נשמע נכון. והחזון איש אסר.</p>
+      <p>מדוע?</p>
+      <p><mark class="key">פיקוח נפש הוא כשהסכנה לפניך.</mark> יש חולה, יש פצוע, יש מפולת. אז דוחים הכול, ואפילו בספק רחוק.</p>
+      <p>אבל אם נתיר כל דבר שעשוי להציל חיים ביום מן הימים, לא יישאר מן השבת דבר.</p>
+      <p>נתיר לסטודנט ללמוד רפואה בשבת, כי כך יהיה רופא מוקדם יותר. נתיר לסלול כבישים, כי כביש טוב מונע תאונות. נתיר לייצר תרופות ולבנות מעבדות.</p>
+      <p>ההיתר הגדול של המשנה נאמר על <mark class="key">חולה שלפנינו</mark>, ולא על חשבונות של העתיד.</p>
+      <p>ההבחנה הזאת, בין סכנה שנמצאת כאן לבין סכנה שאולי תבוא, תלווה אותנו עד סוף הספר.</p>
+      <p class="bold-para">החזון איש הורה שפיקוח נפש דוחה שבת רק כשהסכנה לפנינו, ולא בשביל תועלת עתידית כמו בניית בית חולים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · כל הספקות שבעולם</div>
+      <h3 class="story-title">🩺 שניים מול מאה</h3>
+      <p>עוד דוגמה, מ<mark class="key">השולחן ערוך</mark>, עד כמה הולכים בפיקוח נפש אחר הספק.</p>
+      <p>חולה ביום הכיפורים. הרופאים חלוקים אם הוא צריך לאכול.</p>
+      <p>ההלכה: אם שניים אומרים שהוא צריך, מאכילים אותו. <mark class="key">אפילו מאה אומרים שאינו צריך.</mark> ואפילו החולה עצמו אומר עמהם: אני מרגיש טוב, אסתדר.</p>
+      <p>מאה מומחים מול שניים. בכל תחום אחר היינו הולכים אחר הרוב בלי להסס. כאן, הואיל ושניים אומרים שיש סכנה, מאכילים.</p>
+      <p>ולמה דווקא שניים? מה כוחם?</p>
+      <p>לשניים יש מעמד בתורה: <mark class="key">"על פי שניים עדים... יקום דבר"</mark> (דברים יט, טו). עדות של שניים היא "דבר". מרגע שנוצר ספק בעל משקל כזה, שום רוב כבר אינו מבטל אותו.</p>
+      <p>נסכם את מה שראינו עד כאן. כשיש חשש לחיי אדם, אין הולכים אחר הרוב, אין מחשבים סיכויים, ואין מקשיבים אפילו לחולה שמבקש להחמיר על עצמו.</p>
+      <p>"וחי בהם." <mark class="key">שיחיה, ויוכל לקיים עוד מצוות רבות.</mark></p>
+      <p>ועכשיו נעבור לסוגיה שנראית הפוכה לגמרי.</p>
+      <p class="bold-para">בחולה ביום הכיפורים, די בשני רופאים שאומרים שצריך לאכול כדי להאכילו, אפילו כנגד מאה ואפילו כנגד החולה עצמו.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/YeelbY3ho5w" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שלוחי מצווה אינם ניזוקים</div>
+      <h3 class="story-title">🦂 עקרב בין האבנים</h3>
+      <p>ליל י"ד בניסן. בודקים חמץ.</p>
+      <p><mark class="key">במסכת פסחים</mark> שנינו: "אין מחייבין אותו להכניס ידו לחורין ולסדקין לבדוק, מפני הסכנה".</p>
+      <p>איזו סכנה? <mark class="key">סכנת עקרב.</mark></p>
+      <p>כדי להבין, צריך לזכור איך נראו בתים פעם. רצפת עפר, קירות של אבנים, ובין האבנים כל מיני דיירים לא רצויים.</p>
+      <p>אבל אם החור מסוכן, איך השתמשו בו כל השנה? ואם לא השתמשו בו, אין בו חמץ, ואין צורך לבדוק!</p>
+      <p>הגמרא מעמידה שנפל הכותל. במקום שהיה בשימוש כל השנה מונח עכשיו גל אבנים, וביניהן חמץ, וגם עקרבים.</p>
+      <p>(ואגב: חמץ שנפלה עליו מפולת נחשב כמבוער, אבל רק אם הוא קבור כל כך עמוק שאפילו כלב אינו יכול לחפש אחריו. גל קטן שכלב מגיע אליו, חייב בבדיקה.)</p>
+      <p>ועל הפטור הזה מקשה הגמרא קושיה גדולה. הרי אמר רבי אלעזר: <mark class="key">שלוחי מצווה אינם ניזוקים!</mark></p>
+      <p>האיש הזה מחפש חמץ. הוא עוסק במצווה. ממה יש לו לחשוש?</p>
+      <p>שימו לב כמה הקושיה הזאת רחוקה מן הפרק הקודם. שם רדפנו אחרי כל ספק. כאן הגמרא תמהה מדוע בכלל חוששים.</p>
+      <p>לגמרא שני תירוצים, וכל אחד מהם מלמד יסוד.</p>
+      <p class="bold-para">מי שבודק חמץ פטור מלהכניס ידו לחורים מסוכנים, והגמרא מקשה: הרי שלוחי מצווה אינם ניזוקים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שלוחי מצווה אינם ניזוקים</div>
+      <h3 class="story-title">🪡 המחט שאבדה</h3>
+      <p><mark class="key">התירוץ הראשון</mark>, של רב אשי: שמא אבדה לו שם מחט.</p>
+      <p>האיש איבד פעם משהו בין האבנים. עכשיו, כשהוא מחפש חמץ, הוא חושב: זו הזדמנות. אמצא גם את המחט.</p>
+      <p>שואלת הגמרא: ומה בכך? הרי שנינו:</p>
+      <blockquote class="story-quote">"האומר: סלע זו לצדקה, בשביל שיחיה בני, או בשביל שאהיה בן העולם הבא, <mark class="key">הרי זה צדיק גמור</mark>."</blockquote>
+      <p>אדם נותן צדקה לא רק מרחמים על העני, אלא גם כדי שבנו יבריא. וחכמים קוראים לו צדיק גמור!</p>
+      <p>נכון שאנטיגנוס איש סוכו לימד: "אל תהיו כעבדים המשמשים את הרב על מנת לקבל פרס". זו מעלה יתרה. אבל גם מי שמכוון לטובתו, מצוותו <mark class="key">מצווה גמורה</mark>.</p>
+      <p>בימי המלחמה ביקשו חיילים רבים ציצית, ובחורי ישיבות ישבו וקשרו אלפי ציציות. "שכפ"ץ רוחני", קראו לזה. וסופר על אדם שנפצע ושכב בשטח בין מחבלים. החיילים שהגיעו כמעט ירו גם בו, עד שראו את הציציות. מי שלובש ציצית גם כדי שתגן עליו, מקיים מצווה שלמה.</p>
+      <p>אם כן, גם מחפש המחט שליח מצווה הוא!</p>
+      <p>ומתרצת הגמרא: החשש הוא <mark class="key">שמא אחרי שיסיים לבדוק</mark>, ימשיך לחפש את המחט. באותו רגע כבר אינו עוסק במצווה. הוא סתם אדם שמכניס יד לחור של עקרבים.</p>
+      <p class="bold-para">מצווה שמעורבת בה כוונה צדדית היא מצווה גמורה, אבל חוששים שאחרי שיסיים את המצווה ימשיך לחפש את אבדתו בלי הגנה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שלוחי מצווה אינם ניזוקים</div>
+      <h3 class="story-title">🕯️ השכן שמעבר לקיר</h3>
+      <p><mark class="key">התירוץ השני</mark>, של רב נחמן בר יצחק: הסכנה איננה עקרב. הסכנה היא השכן.</p>
+      <p>שנינו: חור שבין יהודי לנוכרי, בודק עד מקום שידו מגעת. ופלימו אומר: <mark class="key">"כל עצמו אינו בודק, מפני הסכנה"</mark>.</p>
+      <p>יהודי עומד בלילה עם נר, ומאיר לתוך החורים שבקיר המשותף. השכן רואה מן הצד השני, ומה הוא חושב? היהודי עושה לי כשפים. מכאן קצרה הדרך לעלילה.</p>
+      <p>ושוב הקושיה: והלוא שלוחי מצווה אינם ניזוקים!</p>
+      <p>וכאן עונה הגמרא תשובה שהיא יסוד לכל הסוגיה:</p>
+      <blockquote class="story-quote">"היכא דשכיח היזקא, שאני."</blockquote>
+      <p><mark class="key">במקום שהנזק מצוי, הדין שונה.</mark></p>
+      <p>מניין? משמואל הנביא. הקדוש ברוך הוא בעצמו שולח אותו למשוח את דוד למלך. אין שליח מצווה גדול מזה. ושמואל עונה: "איך אלך? ושמע שאול והרגני!" (שמואל א טז, ב).</p>
+      <p>ואין גוערים בו על חוסר אמונה. אומרים לו: "עגלת בקר תיקח בידך". לך בתחבולה, כאילו באת להקריב קורבן.</p>
+      <p>אפילו בשליחות מפי ה' עצמו, כשהסכנה מצויה, <mark class="key">אין סומכים על הנס</mark>.</p>
+      <p>הכול תלוי אפוא במילה אחת: "שכיח". מה נקרא נזק מצוי?</p>
+      <p class="bold-para">התירוץ השני מגלה כלל גדול: במקום שהנזק מצוי אין סומכים על "שלוחי מצווה אינם ניזוקים", כפי שלמדנו משמואל הנביא.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/YeelbY3ho5w" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה נקרא "מצוי"?</div>
+      <h3 class="story-title">🌴 עשר חנויות</h3>
+      <p>מהו "שכיח היזקא"?</p>
+      <p>ברור שאין הכוונה לרוב, לחמישים ואחד אחוז. לא יעלה על הדעת ששליח מצווה רשאי להיכנס לסכנה של ארבעים אחוז. גם לא של עשרים.</p>
+      <p>מצד שני, כמה פעמים באמת העלילו על יהודי שעשה כשפים בקיר? מעטות. ובכל זאת הגמרא קוראת לזה "שכיח".</p>
+      <p>הגדרה יפה מאוד יש ב<mark class="key">שו"ת שבט הלוי</mark>, לרב ואזנר. היא נאמרה בהלכות תולעים, והיא מתאימה גם כאן.</p>
+      <p>מתי חייבים לבדוק פרי מתולעים? כשיש <mark class="key">מיעוט המצוי</mark>. ומהו?</p>
+      <p>עשה סיבוב בעיר. קנה תמרים מעשר חנויות. אם באחת מן החבילות מסתבר שתמצא תולעת, זה <mark class="key">מצוי</mark>.</p>
+      <ul class="story-list">
+        <li>תמרים פשוטים: צריך לבדוק.</li>
+        <li>פירות מגינה פרטית שאינה מרוססת: צריך. מי שמגדל יודע שתמיד יימצא פרי נגוע.</li>
+        <li>בוטנים: פתח שקיות מעשר חנויות, וספק אם תמצא באחת. לכן רוב העולם אינו בודק.</li>
+      </ul>
+      <p>"מצוי" אינו עניין של אחוזים מדויקים. זה דבר <mark class="key">שקורה, כאן ועכשיו</mark>. אם אצא היום לבדוק, אמצא אותו.</p>
+      <p>וכך בסכנה. נזק "שכיח" הוא נזק ששומעים עליו יום יום.</p>
+      <p class="bold-para">לפי הגדרת שבט הלוי, דבר נקרא מצוי כשבבדיקה של עשרה מקומות מוצאים אותו באחד מהם, כמו בדיני תולעים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה נקרא "מצוי"?</div>
+      <h3 class="story-title">🚗 מותר לנסוע במכונית?</h3>
+      <p>לפי ההגדרה הזאת יש לשאול על הדבר הרגיל ביותר בחיינו: נסיעה במכונית.</p>
+      <p>כמעט כל יום נהרגים ונפצעים אנשים בדרכים. זה ודאי "מצוי". אילו המציאו את המכונית היום, והיו באים לשאול רב אם מותר לנסוע בה מעיר לעיר, זו הייתה <mark class="key">שאלה לא פשוטה כלל</mark>.</p>
+      <p>מדוע אפוא כולנו נוסעים?</p>
+      <p><mark class="key">תשובה ראשונה:</mark> זהו דבר ש"דשו בו רבים". כל העולם רגיל בו, ואין רואים בו עוד כניסה למקום סכנה.</p>
+      <p><mark class="key">תשובה שנייה:</mark> לצורך פרנסה מותר לאדם להיכנס למידה של סכנה. וזה פסוק מפורש. על הפועל השכיר אומרת התורה: <mark class="key">"ואליו הוא נושא את נפשו"</mark> (דברים כד, טו). הפועל מוסר את נפשו על שכרו, והתורה מדברת על כך כדבר מובן מאליו.</p>
+      <p>יש מלאכות רבות שכרוך בהן סיכון, והתורה לא אסרה אותן. וכיוון שהדרכים נסללו לצורך פרנסה, והכול רגילים בהן, נוסעים בהן לכל דבר.</p>
+      <p>בסוף הספר נמצא תשובה שלישית, עמוקה יותר.</p>
+      <p class="bold-para">אילו נשאלה היום לראשונה, נסיעה ברכב הייתה שאלה קשה, אלא שדשו בה רבים, ולצורך פרנסה התירה התורה סיכון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה נקרא "מצוי"?</div>
+      <h3 class="story-title">🕍 בית כנסת בלי מרחב מוגן</h3>
+      <p>ננסה להשתמש בהגדרה.</p>
+      <p>יישוב על הגבול, שיורים עליו כל יום, ותושביו פונו. זה <mark class="key">שכיח היזקא</mark>. כל יום יש שם פגיעות. אין נכנסים לשם על סמך "שלוחי מצווה אינם ניזוקים".</p>
+      <p>אבל מי שנוסע בימי מלחמה לעיר רחוקה מן הגבול? גם כשנורים לשם טילים, אין זה דבר ששומעים עליו כל יום שנפגע בו אדם. קשה לקרוא לזה נזק מצוי.</p>
+      <p>ומעשה שהיה. אדם ניגש לרב ושאל: בבית הכנסת שלי אין מרחב מוגן, ואין בית כנסת אחר בסביבה. <mark class="key">מותר לי ללכת להתפלל שם?</mark></p>
+      <p>הרב ענה: לך.</p>
+      <p>הוא הולך לדבר מצווה. והחשש שבדיוק בשעת התפילה ייפול משהו בדיוק שם, אינו "שכיח היזקא". (אילו היה לידו בית כנסת מוגן, ודאי שהיה טוב שילך אליו.)</p>
+      <p>ההגדרה אינה פותרת כל מקרה. יש מצבים שמשתנים מיום ליום, ויש מקומות שבתקופה אחת הם בטוחים ובאחרת מסוכנים. על כל מקרה כזה שואלים.</p>
+      <p>אבל היא נותנת כיוון. אין מחשבים אחוזים. שואלים: <mark class="key">האם זה דבר שקורה?</mark></p>
+      <p class="bold-para">מקום שיורים עליו יום יום הוא מקום של נזק מצוי, אבל חשש רחוק אינו מונע אדם מללכת לדבר מצווה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה נקרא "מצוי"?</div>
+      <h3 class="story-title">🌒 "עליי ועל צווארי"</h3>
+      <p>עוד מעשה <mark class="key">במסכת פסחים</mark>.</p>
+      <p>בני כפר שגרו מחוץ לעיר רצו לבוא לדרשה. לשם כך היה עליהם לצאת בהשכמה, או לחזור אחרי רדת החשכה. והדרכים בלילה היו מסוכנות. חושך, ולסטים.</p>
+      <p>שאלו את רב. ענה להם: <mark class="key">בואו. "עליי ועל צווארי."</mark></p>
+      <p>רב לקח אחריות.</p>
+      <p>זה אינו דבר קטן. לא פעם הרשויות מתירות לפתוח מוסד, והוא נשאר סגור. לא משום שאסור, אלא משום שאין מי שיאמר "עליי ועל צווארי".</p>
+      <p>באו, ושמעו את הדרשה. עכשיו שאלו: ולחזור? על זה לא ידע רב מה להשיב.</p>
+      <p>בא רבי אלעזר ואמר: שלוחי מצווה אינם ניזוקים, <mark class="key">לא בהליכתם ולא בחזרתם</mark>.</p>
+      <p>ומניין? מעולי הרגלים. שלוש פעמים בשנה עלו כל ישראל לירושלים, והגבולות נשארו ריקים. אנחנו יודעים היטב מה עלול לקרות ביום חג, כשהגבול אינו שמור.</p>
+      <p>ועל כך הבטיחה התורה: <mark class="key">"ולא יחמוד איש את ארצך"</mark> (שמות לד, כד). פרתך תרעה באפר, ושום חיה לא תזיק לה.</p>
+      <p>ובחזרה? "ופנית בבוקר והלכת לאוהליך" (דברים טז, ז). תחזור, ותמצא את אוהלך בשלום.</p>
+      <p>והאויבים ישבו אז לא רחוק. גם בעזה, שיהודים ישבו בה בדורות רבים. רבי ישראל נג'ארה, מחבר הפיוט "י-ה ריבון עולם", חי בה, ובה נקבר.</p>
+      <p class="bold-para">רב נטל על עצמו את האחריות לבאים לדרשה, ורבי אלעזר הוסיף ששלוחי מצווה אינם ניזוקים לא בהליכתם ולא בחזרתם, כפי שהובטח לעולי הרגלים.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/YeelbY3ho5w" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · באמצע שמונה עשרה</div>
+      <h3 class="story-title">👑 אפילו המלך שואל בשלומו</h3>
+      <p>עכשיו אפשר לגשת לשאלת האזעקה שבאמצע התפילה.</p>
+      <p><mark class="key">המשנה במסכת ברכות</mark> מתארת איך עומדים לפני ה':</p>
+      <blockquote class="story-quote">"אין עומדין להתפלל אלא מתוך כובד ראש. חסידים הראשונים היו שוהין שעה אחת ומתפללין, כדי שיכוונו ליבם למקום. אפילו המלך שואל בשלומו, לא ישיבנו. ואפילו נחש כרוך על עקבו, לא יפסיק."</blockquote>
+      <p>איזה מלך? הגמרא מעמידה ב<mark class="key">מלך ישראל</mark>. הוא עצמו מצוּוה להתפלל, ויבין. אבל מלך מאומות העולם, שעלול להרוג את מי שאינו עונה לו, לו משיבים. זו סכנה.</p>
+      <p>ונחש?</p>
+      <p>אמר רב ששת: <mark class="key">"לא שנו אלא נחש. אבל עקרב, פוסק."</mark></p>
+      <p>מה ההבדל? נחש שלא מרגיזים אותו, על פי רוב אינו נושך. מי שעומד בשקט, סיכוייו טובים. דווקא תנועה פתאומית עלולה להבהיל אותו. העקרב עוקץ בלי סיבה.</p>
+      <p>והרי במסכת יבמות למדנו שמי שנפל לבור מלא נחשים ועקרבים, מעידים עליו שמת, ואשתו מותרת להינשא! משמע שנחשים הורגים.</p>
+      <p>הגמרא מסבירה: שם הוא נפל עליהם ודחק אותם במאורתם. נחש שנדחק, מזיק.</p>
+      <p>אבל כאן קשה מאוד. "רוב" נחשים אינם נושכים? והלוא למדנו שבפיקוח נפש <mark class="key">אין הולכים אחר הרוב</mark>!</p>
+      <p class="bold-para">המשנה קובעת שאין מפסיקים בתפילה אפילו כשנחש כרוך על העקב, והגמרא מגבילה: בעקרב, או במלך שעלול להרוג, פוסק.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · באמצע שמונה עשרה</div>
+      <h3 class="story-title">🔗 שני הכללים נפגשים</h3>
+      <p>את הקושיה הזאת שואל <mark class="key">רבי אלחנן וסרמן</mark> בספרו "קובץ שיעורים".</p>
+      <p>רש"י והרמב"ם מסבירים שהמתפלל אינו מפסיק משום שרוב הנחשים אינם נושכים. אבל המשנה ביומא לימדה שבשביל ספק של ספק מחללים שבת. איך סומכים כאן על רוב?</p>
+      <p>ותשובתו מחברת את שני הכללים.</p>
+      <p>מצד פיקוח נפש לבדו, באמת היה צריך להפסיק. <mark class="key">אבל האיש הזה עומד בתפילה.</mark> הוא עוסק במצווה, ושלוחי מצווה אינם ניזוקים.</p>
+      <p>ומתי אין סומכים על כך? כש"שכיח היזקא". וכיוון שרוב הנחשים אינם ממיתים, <mark class="key">הנזק אינו מצוי</mark>.</p>
+      <p>בנחש, המצווה מגינה. בעקרב, שהיזקו מצוי, אין היא מגינה, ופוסק. בדיוק כמו העקרב שבין אבני הכותל בליל בדיקת חמץ.</p>
+      <p>ומכאן לימינו.</p>
+      <p><mark class="key">במקום שהסכנה בו ממשית</mark>, ודאי שמפסיקים והולכים למרחב המוגן. שם זה "עקרב".</p>
+      <p>ובמקום רחוק, שמאז תחילת המלחמה לא נפל בו דבר? מי שרוצה להפסיק וללכת, ודאי רשאי. זה פיקוח נפש, ואפילו ספק רחוק דוחה את התפילה.</p>
+      <p>אבל מי שממשיך לעמוד בתפילתו, אי אפשר לומר לו שאין לו על מה לסמוך. <mark class="key">יש לו משנה מפורשת.</mark></p>
+      <p class="bold-para">רבי אלחנן וסרמן מיישב: כיוון שרוב הנחשים אינם ממיתים אין זה נזק מצוי, ולכן המתפלל רשאי לסמוך על כך ששלוחי מצווה אינם ניזוקים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · באמצע שמונה עשרה</div>
+      <h3 class="story-title">🌊 סכנה שלפנינו, וסכנה שאולי תבוא</h3>
+      <p>הגדרה נוספת, בהירה מאוד, כתב בעל <mark class="key">שו"ת "בניין ציון"</mark>.</p>
+      <p>הכלל שאין הולכים בפיקוח נפש אחר הרוב נאמר <mark class="key">כשיש סכנה ודאית לפנינו</mark>. נפלה מפולת, ואדם קבור תחתיה. הסכנה כבר כאן, ורק פרטיה מסופקים. במצב כזה חוששים אפילו למיעוט שבמיעוט.</p>
+      <p>אבל כשברגע זה אין שום סכנה, והשאלה היא רק <mark class="key">שמא תיווצר</mark>, הולכים אחר הרוב.</p>
+      <p>והראיה: יורדי הים והולכי המדברות.</p>
+      <p>הם מן הארבעה שצריכים להודות כשיצאו בשלום. משמע שהיו בסכנה. אם כן, איך מותר להפליג מלכתחילה?</p>
+      <p>אלא שבשעה שהאדם עולה על הספינה, הים שקט. <mark class="key">אין עכשיו סכנה.</mark> אולי תבוא סערה, ורוב הספינות מגיעות בשלום.</p>
+      <p>זו התשובה השלישית שהובטחה על המכונית. כשאדם מתיישב ליד ההגה, הכול תקין. אין סכנה לפניו.</p>
+      <p>וכך גם הנחש. כל זמן שהוא כרוך בשקט, אין הוא מזיק. החשש הוא שמא ינשוך, והרמב"ם כותב בפירוש המשניות שברוב הפעמים אינו נושך.</p>
+      <p>ומכאן לבית הכנסת שאין בו מרחב מוגן. ברגע זה אין שם שום סכנה. החשש הוא שמא תיווצר. על חשש כזה אין אדם צריך להימנע מן התפילה, וגם הרשויות אינן אוסרות זאת.</p>
+      <p>להיכנס אל מקום של סכנה, זה עניין אחד. <mark class="key">לחשוש מכל מה שעלול לקרות, זה עניין אחר.</mark></p>
+      <p class="bold-para">לפי הבניין ציון, אין הולכים אחר הרוב רק כשהסכנה כבר לפנינו, אבל כשחוששים שמא תיווצר סכנה מותר לסמוך על הרוב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · באמצע שמונה עשרה</div>
+      <h3 class="story-title">⚡ והרי הורגים נחש בשבת</h3>
+      <p>לא כולם קיבלו את דברי ה"קובץ שיעורים".</p>
+      <p><mark class="key">הרב שלמה זלמן אויערבך</mark>, שהחמיר מאוד בענייני פיקוח נפש, התקשה בהם, ודבריו מובאים בספר "שמירת שבת כהלכתה".</p>
+      <p><mark class="key">קושיה ראשונה.</mark> בשולחן ערוך (אורח חיים, סימן שטז) נפסק שמותר להרוג נחש בשבת, אפילו כשאינו רודף אחרי אדם, אם הוא נמצא במקום שרבים מצויים בו. ולמה? יאמר האדם: אני שומר שבת, והשבת תשמור עליי! מכאן שבסכנת נחש אין סומכים על "שלוחי מצווה אינם ניזוקים".</p>
+      <p><mark class="key">קושיה שנייה:</mark> ואיך יתפלל כך? מי מסוגל לכוון כשנחש כרוך על רגלו?</p>
+      <p>על הקושיה הראשונה יש להשיב. "שלוחי מצווה" נאמר במי שעושה מצווה בפועל: הולך, בודק, מתפלל. מי שרק נמנע מלהרוג אינו עושה שום מעשה של מצווה שיגן עליו. ואדרבה, כשהוא הורג את הנחש כדי להציל את הרבים, גם זו מצווה.</p>
+      <p>אבל הרב אויערבך תירץ בדרך אחרת, ומתוך כך פירש את המשנה פירוש מצומצם.</p>
+      <p>המשנה מדברת כש<mark class="key">רואים שהנחש אינו כועס</mark>. הוא זוחל לו בשלווה, נכרך, ואינו מאיים. בנחש כזה מובטח שלא יזיק. אבל בנחש נרגז, שסכנתו נראית לעין, פוסק.</p>
+      <p>לפי שיטתו, מקומו של ההיתר להמשיך בתפילה צר הרבה יותר.</p>
+      <p class="bold-para">הרב שלמה זלמן אויערבך הקשה מהיתר הריגת נחש בשבת, ופירש שהמשנה עוסקת בנחש שרואים שאינו כועס.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · באמצע שמונה עשרה</div>
+      <h3 class="story-title">💓 מה שהפסיד הבחור</h3>
+      <p>המשנה פתחה בכובד ראש. בחסידים הראשונים, ששהו שעה שלמה כדי לכוון את ליבם.</p>
+      <p>לנו קשה לכוון אפילו ברכה אחת. אבל יש שעות שבהן הלב מתכוון מעצמו.</p>
+      <p>לפני מלחמת ששת הימים, כשהכול ידעו שהמלחמה קרבה, ניגש בחור מחוץ לארץ אל ראש ישיבת פוניבז'. ההורים שלי לוחצים שאחזור הביתה. מה אעשה?</p>
+      <p>"אם אתה שואל אותי", ענה, "הייתי ממליץ לך להישאר. אבל אם ההורים לוחצים מאוד, יש כאן כיבוד הורים. אתה רשאי לנסוע."</p>
+      <p>הבחור נסע. המלחמה נגמרה, והוא חזר לישיבה.</p>
+      <p>"רבי", שאל, "הפסדתי משהו בזה שלא הייתי כאן?"</p>
+      <p>"הפסדת", אמר ראש הישיבה. "הפסדת <mark class="key">הרהורי תשובה נפלאים</mark>. היו כאן אזעקות, לא פעם ולא פעמיים. ומה עושה יהודי בשעה כזאת? מתפלל. וכשאתה מתפלל, ושומע את הרעמים מבחוץ, אינך צריך להתאמץ כדי לכוון. הלב מתעורר לבדו."</p>
+      <p>בשעה כזאת אין שואלים איך אפשר להתפלל. שואלים <mark class="key">איך אפשר שלא להתפלל</mark>.</p>
+      <p>הסכנה לא נועדה שנחפש אותה. ראינו כמה התורה מזהירה מפניה. אבל מי שעמד בה ונשאר בחיים, קיבל מתנה: הוא יודע מה פירוש לעמוד לפני ה' באמת.</p>
+      <p class="bold-para">ראש ישיבה אמר לתלמיד שנסע לפני המלחמה שהפסיד את התפילות של שעת הסכנה, שבהן הלב מתעורר מעצמו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · באמצע שמונה עשרה</div>
+      <h3 class="story-title">🎗️ האזור של רבי אליהו</h3>
+      <p>נסיים במעשה.</p>
+      <p><mark class="key">רבי אליהו הכהן מאיזמיר</mark> נהג לחגור אזור מיוחד לתפילה.</p>
+      <p>יום אחד הגיעה שעת התפילה, והאזור לא נמצא. הוא חיפש ולא מצא. לפתע ראה בצד חגורה שחורה מונחת. לקח אותה, חגר אותה על מותניו, ועמד להתפלל.</p>
+      <p>התפלל כדרכו, בכוונה ובנחת.</p>
+      <p>כשסיים, התיר את החגורה והניח אותה.</p>
+      <p><mark class="key">והחגורה זחלה לה והלכה.</mark></p>
+      <p>זה היה נחש.</p>
+      <p>תפילה שלמה היה הנחש כרוך על גופו, ולא הזיק לו. המשנה אמרה "נחש כרוך על עקבו לא יפסיק", ורבי אליהו קיים אותה בלי לדעת.</p>
+      <p>כדי לזכור את הנס שעשה לו הקדוש ברוך הוא, קרא לספר שחיבר בשם <mark class="key">אזור אליהו</mark>.</p>
+      <p>עברנו דרך ארוכה. למדנו שעל חיי אדם שומרים בכל מחיר, ואין מחכים לנסים. למדנו שבמקום שהנזק מצוי, גם שליח מצווה אינו סומך על הנס. ולמדנו שאין אדם צריך לחיות בפחד מכל מה שעלול לקרות.</p>
+      <p>ומעל הכול, מי שעומד לפני בוראו בלב שלם, <mark class="key">יש מי ששומר עליו</mark>.</p>
+      <p>שנזכה לניסים ולנפלאות, ולבשורות טובות.</p>
+      <p class="bold-para">רבי אליהו הכהן מאיזמיר התפלל כשנחש חגור על מותניו בלי לדעת, ולזכר הנס קרא לספרו "אזור אליהו".</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/wcA5VNDu_-M" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/YeelbY3ho5w · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"כל הספקות שבעולם","icon":"⛑️","color":"#c62b6b","stories":[{"id":1,"title":"שאלות של ימי מלחמה","icon":"🚨"},{"id":2,"title":"ספק, ועוד ספק, ועוד ספק","icon":"🧱"},{"id":3,"title":"לבנות בית חולים בשבת?","icon":"🏥"},{"id":4,"title":"שניים מול מאה","icon":"🩺"}]},{"id":2,"name":"שלוחי מצווה אינם ניזוקים","icon":"🛡️","color":"#6d28d9","stories":[{"id":5,"title":"עקרב בין האבנים","icon":"🦂"},{"id":6,"title":"המחט שאבדה","icon":"🪡"},{"id":7,"title":"השכן שמעבר לקיר","icon":"🕯️"}]},{"id":3,"name":"מה נקרא \"מצוי\"?","icon":"📊","color":"#e08e00","stories":[{"id":8,"title":"עשר חנויות","icon":"🌴"},{"id":9,"title":"מותר לנסוע במכונית?","icon":"🚗"},{"id":10,"title":"בית כנסת בלי מרחב מוגן","icon":"🕍"},{"id":11,"title":"\"עליי ועל צווארי\"","icon":"🌒"}]},{"id":4,"name":"באמצע שמונה עשרה","icon":"🙏","color":"#1e88b8","stories":[{"id":12,"title":"אפילו המלך שואל בשלומו","icon":"👑"},{"id":13,"title":"שני הכללים נפגשים","icon":"🔗"},{"id":14,"title":"סכנה שלפנינו, וסכנה שאולי תבוא","icon":"🌊"},{"id":15,"title":"והרי הורגים נחש בשבת","icon":"⚡"},{"id":16,"title":"מה שהפסיד הבחור","icon":"💓"},{"id":17,"title":"האזור של רבי אליהו","icon":"🎗️"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
