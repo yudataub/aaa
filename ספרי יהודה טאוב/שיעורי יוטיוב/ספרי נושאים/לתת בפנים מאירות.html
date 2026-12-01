@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 לתת בפנים מאירות</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 לתת בפנים מאירות</h1>
+  <p>השמחה בעבודת ה' בהלכה ובאגדה: היכן השמחה היא מעלה, מהי המצווה היחידה שבלי פנים יפות לא קיימו אותה, ולמה הנתינה עצמה היא סוד השמחה</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ לתת בפנים מאירות" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/d2etytoqoYA?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/d2etytoqoYA/hqdefault.jpg" alt="לתת בפנים מאירות" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=d2etytoqoYA" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · עבודה גדולה</div>
+      <h3 class="story-title">📖 לפני שמתחילים</h3>
+      <p>אדם שאל פעם רב אחד: במה כדאי להתחזק בחודש אלול?</p>
+      <p>הרב ענה במילה אחת: <mark class="key">בחיוך.</mark></p>
+      <p>השואל לא הבין. הסביר לו הרב: לקדוש ברוך הוא יש "מפעל", והרבה מהעובדים בו הולכים עצובים. הוא צריך אנשים שידאגו שיהיה שם שמח. מי שמוסיף חיים במפעל, נותנים לו עוד חיים.</p>
+      <p>שמחה היא בריאות, והיא חיים. אבל האם היא גם <mark class="key">הלכה</mark>?</p>
+      <p>הספר הזה שואל את השאלה כפשוטה. היכן בשולחן ערוך מוזכרת שמחה? האם מי שקיים מצווה בלי שמחה יצא ידי חובה? ולמה אין בשולחן ערוך "הלכות שמחה"?</p>
+      <p>בדרך נגלה שכמעט בכל המצוות השמחה היא מעלה. מי שהניח תפילין בלי שמחה, הניח תפילין.</p>
+      <p>ויש <mark class="key">מצווה אחת</mark> מן התורה שבה נפסק: מי שעשה אותה בפנים זועפות, הפסיד את זכותו.</p>
+      <p>זו מצוות הצדקה. ובסוף הספר נראה שהקשר בין שמחה לנתינה הוא גם סוד החיים הטובים.</p>
+      <p class="bold-para">השמחה היא מעלה בכל המצוות, ובמצווה אחת היא מעכבת; הספר עוקב אחרי השמחה בהלכה ומגלה שהיא קשורה לנתינה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · עבודה גדולה</div>
+      <h3 class="story-title">📜 "עבודה גדולה היא"</h3>
+      <p>ברמב"ם אין "הלכות שמחה". את דבריו המפורסמים על השמחה כתב <mark class="key">בסוף הלכות סוכה ולולב</mark>, אחרי שתיאר את שמחת בית השואבה:</p>
+      <blockquote class="story-quote">השמחה שישמח אדם בעשיית המצווה ובאהבת הא-ל שציווה בהן, <mark class="key">עבודה גדולה היא</mark>.</blockquote>
+      <p>"עבודה". היכן מופיעה המילה הזאת בדרך כלל?</p>
+      <p>על מעשי המצוות התורה אומרת "לעשות". על הלב היא אומרת "<mark class="key">ולעובדו בכל לבבכם</mark>". עבודה היא עבודת הלב.</p>
+      <p>הרמב"ם אומר שהשמחה איננה קישוט למצווה. היא עצמה עבודה, וגדולה. כי השמחה מקרבת את ליבו של האדם אל בוראו.</p>
+      <p>והוא ממשיך: "וכל המונע עצמו משמחה זו, <mark class="key">ראוי להיפרע ממנו</mark>, שנאמר: תחת אשר לא עבדת את ה' אלוקיך בשמחה ובטוב לבב".</p>
+      <p>הלשון הזאת מעוררת שאלה, ונחזור אליה. קודם סיפור אחד, שממחיש מה שווה שמחה של מצווה.</p>
+      <p class="bold-para">הרמב"ם בסוף הלכות לולב: השמחה בעשיית המצווה ובאהבת ה' היא עבודה גדולה, כי היא מקרבת את הלב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · עבודה גדולה</div>
+      <h3 class="story-title">🕯️ שני שכנים, שתי שבתות</h3>
+      <p>אמריקה, בימים שבהם מי שלא הגיע לעבודה בשבת, קיבל ביום ראשון מכתב פיטורים.</p>
+      <p>יהודי אחד בא אל <mark class="key">רבי משה פיינשטיין</mark> ובכה. אני ושכני עבדנו באותו מקום. שנינו סירבנו לעבוד בשבת. שנינו פוטרנו שבוע אחר שבוע, וחיינו בדוחק. מסרתי נפש! ועכשיו ילדיי כולם מחללים שבת, וילדי השכן ממשיכים בדרכו בהתלהבות. למה?</p>
+      <p>חשב רבי משה ושאל: מה עשית בליל שבת, אחרי שפיטרו אותך?</p>
+      <p>אמר: באתי הביתה שבור. מה אפשר לעשות, יהודי אסור לו לעבוד בשבת.</p>
+      <p>אמר לו: לך שאל את שכנך מה עשה הוא.</p>
+      <p>הלך ושאל. ענה השכן: באותה שבת קניתי עוד דג לכבוד שבת. אמרתי למשפחה: ראו למה זכינו! <mark class="key">למסור נפש למען בורא עולם</mark>, כמו אבות האומה. אשרינו! כל השבת הייתי מאושר.</p>
+      <p>אמר רבי משה: זה ההבדל. הילדים שלך ראו אבא מסכן, ולא רצו להיות מסכנים. הילדים שלו ראו <mark class="key">אבא מאושר</mark>, ורצו גם הם.</p>
+      <p class="bold-para">רבי משה פיינשטיין הסביר לאב למה ילדי שכנו נשארו שומרי שבת: השכן שמח במסירות הנפש שלו, והילדים רצו אב מאושר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · עבודה גדולה</div>
+      <h3 class="story-title">🎯 הדור שמחפש ליהנות</h3>
+      <p>הסיפור הזה נוגע לדורנו במיוחד.</p>
+      <p>פעם היו ברחוב אידיאלים גדולים, והוויכוח עם שומרי התורה היה בין אידיאל לאידיאל.</p>
+      <p>והיום? שאלו ברחוב מה האידיאל. התשובה היחידה כמעט: <mark class="key">ליהנות.</mark></p>
+      <p>מי שגדל בעולם כזה שואל שאלה אחת: איפה יותר טוב?</p>
+      <p>לכן, בדור הזה, להראות שמחה וסיפוק בקיום המצוות אינו מותרות. <mark class="key">זה החיים עצמם.</mark></p>
+      <p>אם ילדיך ונכדיך יראו שהתורה מאושרת אצלך, הם ימשיכו. אם יראו עול ואנחה, הרחוב קורץ מהר יותר.</p>
+      <p>ואין הכוונה לשמחה של פורים, שאדם צוהל ורוקד. גם לא סתם מצב רוח טוב.</p>
+      <p>השמחה שמדובר בה היא <mark class="key">סיפוק פנימי</mark>. אדם שמרגיש בתוכו: עשיתי עכשיו דבר נפלא.</p>
+      <p class="bold-para">בדור שהאידיאל שלו הוא ההנאה, מי שרוצה שילדיו ימשיכו בדרכו חייב להראות להם שמחה וסיפוק במצוות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · עבודה גדולה</div>
+      <h3 class="story-title">🍰 פרוסת עוגה בברית</h3>
+      <p>למה עושים <mark class="key">סעודת מצווה</mark>? מסיימים מסכת, או מכניסים תינוק בבריתו, ועורכים שולחן.</p>
+      <p>הסעודה מראה שאדם מרגיש שנעשה כאן דבר גדול. גם מי שלוקח רק פרוסת עוגה בברית ויוצא, עשה בזה משהו: נתן ביטוי להרגשה שקרה כאן דבר חשוב. לכן אהבו צדיקים להרבות בסעודות מצווה.</p>
+      <p>מי שלומד את חקר האושר של ימינו פוגש שם את אותו כלל. אחד היסודות: כשקורה לך דבר טוב, <mark class="key">אל תרוץ הלאה</mark>. עצור. קלוט אותו. הפנם.</p>
+      <p>וזה בדיוק מה שעושה ההלכה.</p>
+      <p>קנית מזגן חדש. הטבע הוא לבדוק מיד אם הוא עובד, ומה לא בסדר בו. ההלכה אומרת: עצור רגע. אסוף את המשפחה. ברכו יחד: "ברוך אתה ה'... <mark class="key">הטוב והמיטיב</mark>".</p>
+      <p>זה לוקח עשרים שניות. ובעשרים השניות האלה הפנמת שקרה לך דבר טוב.</p>
+      <p>מרצה לפסיכולוגיה, שאינו שומר מצוות, שמע את הרעיון הזה ונהנה ממנו מאוד.</p>
+      <p class="bold-para">סעודת מצווה, ברכת שהחיינו והטוב והמיטיב הן דרכים להפנים את הטוב, וזה גם מה שמלמד חקר האושר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · עבודה גדולה</div>
+      <h3 class="story-title">⚠️ "ראוי להיפרע ממנו"</h3>
+      <p>נחזור אל לשון הרמב"ם: "כל המונע עצמו משמחה זו, <mark class="key">ראוי להיפרע ממנו</mark>".</p>
+      <p>זו לשון משונה. הרמב"ם רגיל לכתוב: חייב, פטור, אסור, מותר, "עבירה היא בידו". כאן לא כתב שזו עבירה.</p>
+      <p>ובאמת <mark class="key">אין זו עבירה</mark>. מי שהניח תפילין בלי שמחה, קיים מצוות תפילין. מי שלמד תורה בלי שמחה, למד. השמחה היא מעלה נוספת על המצווה.</p>
+      <p>אז מה פירוש "ראוי להיפרע ממנו"?</p>
+      <p>אפשר להסביר במשל. יש אדם שהרשויות יודעות שאינו בסדר, אבל אין להן עילה לפעול. יום אחד הוא נתפס בדבר אחד, ואז פותחים את כל התיקים הישנים.</p>
+      <p>כך אומר הרמב"ם. חוסר השמחה כשלעצמו אינו עבירה. אבל כשיבוא יום של חשבון על דבר אחר, <mark class="key">יגלגלו עליו גם את זה</mark>. כמו שנאמר בתוכחה: "תחת אשר לא עבדת... בשמחה".</p>
+      <p>ומצווה אחת יוצאת מן הכלל. בה השמחה איננה תוספת. בלעדיה אין מצווה.</p>
+      <p>נגיע אליה אחרי שנעבור על ארבע הלכות שבהן השמחה היא מעלה.</p>
+      <p class="bold-para">הרמב"ם אינו אומר שחוסר שמחה הוא עבירה, אלא שמי שעובד בלי שמחה, יום אחד יפרעו ממנו את הכול.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/d2etytoqoYA" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · ארבע הלכות של שמחה</div>
+      <h3 class="story-title">🙏 להתפלל מתוך שמחה</h3>
+      <p><mark class="key">הלכה ראשונה,</mark> בהלכות תפילה:</p>
+      <blockquote class="story-quote">לא יעמוד להתפלל אלא באימה והכנעה. לא מתוך שחוק וקלות ראש ודברים בטלים, ולא מתוך כעס, <mark class="key">אלא מתוך שמחה</mark>. כגון דברי תנחומין של תורה, סמוך לגאולת מצרים או סמוך ל"תהילה לדוד".</blockquote>
+      <p>בשחרית מקדימים לתפילה את ברכת "גאל ישראל". אדם נזכר שיש בורא עולם שדואג לנו. במנחה מקדימים את "אשרי", שכתוב בו: "רצון יראיו יעשה", "שומר ה' את כל אוהביו".</p>
+      <p>מתוך ההרגשה <mark class="key">שבורא עולם אוהב אותנו</mark>, עומדים להתפלל.</p>
+      <p>כך נוהגים גם בסליחות. הספרדים והאשכנזים נבדלים בנוסח, אבל אלה ואלה פותחים ב"<mark class="key">אשרי יושבי ביתך</mark>".</p>
+      <p>למה? רב אחד הסביר זאת כך.</p>
+      <p>אדם קם לסליחות בארבע לפנות בוקר. הרחוב ריק. האוטובוס הראשון עוד לא יצא. והוא אומר: ריבונו של עולם, אינני יודע מה מגיע לי. אבל ראה מי כאן בשעה כזאת. "אשרי יושבי ביתך".</p>
+      <p>גם הבקשה על הסליחה מתחילה מתוך אושר.</p>
+      <p class="bold-para">השולחן ערוך: מתפללים רק מתוך שמחה של מצווה, ולכן סומכים גאולה לתפילה ופותחים ב"אשרי".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · ארבע הלכות של שמחה</div>
+      <h3 class="story-title">⚖️ על הרעה: "בדעת שלמה"</h3>
+      <p><mark class="key">הלכה שנייה,</mark> בהלכות ברכות:</p>
+      <blockquote class="story-quote">חייב אדם לברך על הרעה <mark class="key">בדעת שלמה ובנפש חפצה</mark>, כדרך שמברך <mark class="key">בשמחה</mark> על הטובה.</blockquote>
+      <p>השולחן ערוך אינו חוזר על לשון המשנה, "כשם שמברך על הטובה". הוא משנה את המילים בכוונה.</p>
+      <p>כשנולד לאדם ילד, רואים עליו שמחה. הוא מחלק ממתקים, והוא קורן.</p>
+      <p>האם אפשר לדרוש מאב ששכל את בנו שיהיה באותו מצב?</p>
+      <p>זה לא מציאותי. היו אבות שכולים שקיבלו את הדין בצורה מעוררת השתאות. הם המשיכו לקיים מצוות, לא שקעו בייאוש, ואף חיזקו אחרים. אבל שמחים לא היו.</p>
+      <p>לכן מדייק השולחן ערוך. על הטובה: "<mark class="key">בשמחה</mark>". על הרעה: "<mark class="key">בדעת שלמה ובנפש חפצה</mark>".</p>
+      <p>פירושו: אני מבין שיש כאן מעשה אלוקי. אינני יודע למה. אבל לא אירע כאן מקרה עיוור. ה' יודע מה הוא עושה, ואני מקבל זאת בלב שלם.</p>
+      <p>זו דרגה של שמחה, אבל היא איננה צהלה.</p>
+      <p class="bold-para">השולחן ערוך מדייק: על הטובה מברכים "בשמחה", ועל הרעה "בדעת שלמה ובנפש חפצה", כלומר בקבלה ולא בצהלה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · ארבע הלכות של שמחה</div>
+      <h3 class="story-title">🔒 הריקוד בתא הכלא</h3>
+      <p>השולחן ערוך מוסיף טעם, והוא איננו הטעם הרגיל של "הכול לטובה":</p>
+      <blockquote class="story-quote">כי הרעה לעובדי ה' היא שמחתם וטובתם. כיוון שמקבל מאהבה מה שגזר עליו ה', נמצא שבקבלת רעה זו הוא <mark class="key">עובד את ה', שהיא שמחה לו</mark>.</blockquote>
+      <p>הוא אינו שמח ברעה. הוא שמח בכך שזכה לעבוד את ה' בקבלתה.</p>
+      <p>סיפור חסידי ממחיש זאת.</p>
+      <p>האחים הקדושים, <mark class="key">רבי זושא מאניפולי ורבי אלימלך מליז'נסק</mark>, נדדו בגלות. בעיירה אחת העלילו עליהם והשליכו אותם לבית הסוהר. בתא הצר עמד דלי שופכין.</p>
+      <p>רבי אלימלך ישב עצוב. במקום כזה אסור להתפלל, אסור ללמוד ואסור להניח תפילין.</p>
+      <p>אמר לו רבי זושא: כל חיינו עבדנו את ה' בתפילה ובתפילין. עכשיו נזדמנה לנו עבודה שלא הייתה לנו מעולם: לעבוד את ה' ב<mark class="key">לא להתפלל</mark>. מי שאסר להתפלל כאן הוא אותו בורא. בוא נשמח במצווה הזאת!</p>
+      <p>הוא אחז ביד אחיו, והם יצאו בריקוד סביב הדלי.</p>
+      <p>הסוהר שמע, נכנס ושאל מה השמחה. הצביעו על הדלי. הוא רטן: אצלי לא ישמחו, והוציא את הדלי מהתא.</p>
+      <p class="bold-para">השולחן ערוך: קבלת הדין באהבה היא עצמה עבודת ה' ולכן היא שמחה, כמו רבי זושא שרקד בכלא על שזכה לעבוד את ה' בדרך חדשה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · ארבע הלכות של שמחה</div>
+      <h3 class="story-title">👰 "בואי כלה"</h3>
+      <p><mark class="key">הלכה שלישית,</mark> בהלכות שבת:</p>
+      <blockquote class="story-quote">ילבש בגדים נאים, <mark class="key">וישמח בביאת שבת</mark> כיוצא לקראת המלך, וכיוצא לקראת חתן וכלה.</blockquote>
+      <p>הגמרא מספרת על יחידים שנהגו כך. רבי חנינא היה מתעטף בערב שבת ואומר: "בואו ונצא לקראת שבת המלכה". רבי ינאי היה אומר: "בואי כלה, בואי כלה".</p>
+      <p>אבל תפילה מסודרת של קבלת שבת לא הייתה. מי שרצה אמר לעצמו שיר השירים. הציבור פתח את השבת ב"ברכו".</p>
+      <p>רק לפני כחמש מאות שנה, <mark class="key">בצפת</mark>, התחדש הדבר. האר"י הקדוש יצא עם תלמידיו אל השדה לקבל את השבת. רבי שלמה אלקבץ חיבר את "לכה דודי". ולאט לאט נעשה הדבר לסדר של כל ישראל.</p>
+      <p>והיום קבלת שבת מכניסה באדם את ההרגשה שהוא נכנס אל יום גדול.</p>
+      <p>כך אפשר גם במצוות אחרות. במושב קוממיות נהג רב המקום לכנס את החקלאים בערב ראש השנה של שנת השמיטה. היו שרים יחד שירי אמונה וביטחון, ו<mark class="key">מקבלים עליהם את השביעית בשירה</mark>.</p>
+      <p class="bold-para">השולחן ערוך: ישמח בביאת השבת כיוצא לקראת המלך; סדר קבלת שבת שבידינו נקבע רק לפני כחמש מאות שנה, בצפת.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · ארבע הלכות של שמחה</div>
+      <h3 class="story-title">🎡 כרטיסים לגן החיות</h3>
+      <p><mark class="key">הלכה רביעית,</mark> בהלכות יום טוב:</p>
+      <blockquote class="story-quote">חייב אדם להיות <mark class="key">שמח וטוב לב במועד</mark>, הוא ואשתו ובניו וכל הנלווים אליו.</blockquote>
+      <p>וההלכה מפרטת כיצד. לקטנים נותנים קליות ואגוזים, ובימינו ממתקים ומשחקים. לנשים קונים בגדים ותכשיטים. ולעצמו, בשר ויין. ובכלל המצווה: לשמח גם יתומים ואלמנות.</p>
+      <p>מסופר על <mark class="key">רבי שלמה זלמן אוירבך</mark> שפגש לפני החג ילדים ושאל אותם: לאן ילדים הולכים לטייל בחול המועד? אמרו: לגן החיות. הוציא כסף וביקש מאחד מהם שיקנה לו כמה כרטיסים.</p>
+      <p>הילד התפלא. פוסק הדור הולך לגן החיות?</p>
+      <p>התברר שהרב דאג למשפחה של אלמנה. הוא ידע שאם ייתן לה כסף, היא תחסוך אותו לצרכים דחופים יותר, והילדים לא יטיילו.</p>
+      <p>אז הוא נתן <mark class="key">כרטיסים</mark>.</p>
+      <p>על כך נאמר בתהילים: "<mark class="key">אשרי משכיל אל דל</mark>". צדקה צריך לתת בשכל.</p>
+      <p class="bold-para">"חייב אדם להיות שמח וטוב לב במועד" כולל לשמח יתומים ואלמנות, כפי שעשה רבי שלמה זלמן אוירבך בחוכמה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · ארבע הלכות של שמחה</div>
+      <h3 class="story-title">🎭 למה אין "הלכות אדר"</h3>
+      <p>שאלה ידועה: "משנכנס אב ממעטין בשמחה" היא הלכה בשולחן ערוך. "<mark class="key">משנכנס אדר מרבין בשמחה</mark>" איננה מופיעה בו. למה?</p>
+      <p>כדי להבין, צריך לשים לב מה כתוב בשולחן ערוך בכלל.</p>
+      <p><mark class="key">השולחן ערוך פוסק מעשים.</mark> מה עושים בידיים, ברגליים ובפה. רגשות אינם כתובים בו.</p>
+      <p>אין זה משום שהרגש אינו חשוב. התורה מסכמת את כל המצוות במילים "לאהבה את ה' אלוקיך", ואנחנו אומרים "ואהבת" פעמיים ביום. אבל הלכות אהבת ה' לא תמצאו בשולחן ערוך.</p>
+      <p>גם ההלכות שראינו מנוסחות כמעשה: כיצד מברכים, מה לובשים, ממה מתחילים את התפילה.</p>
+      <p>"ממעטין בשמחה" באב מתורגם למעשים. לא מסתפרים, לא אוכלים בשר, לא שותים יין, לא מנגנים.</p>
+      <p>"שמח במועד" מתורגם למעשים. קונים, נותנים, מזמינים.</p>
+      <p>ו"מרבין בשמחה" באדר? <mark class="key">אין מעשה מוגדר.</mark> לכן לא נכתב.</p>
+      <p>מה שאינו כתוב בשולחן ערוך איננו בהכרח פחות חשוב. לפעמים פשוט אי אפשר לנסח אותו כסעיף.</p>
+      <p class="bold-para">"משנכנס אב ממעטין בשמחה" נפסק בשולחן ערוך ו"משנכנס אדר מרבין" לא, כי השולחן ערוך פוסק מעשים ולא רגשות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · ארבע הלכות של שמחה</div>
+      <h3 class="story-title">💪 שמחה היא עבודה</h3>
+      <p>יש כאן עוד נקודה. קל יותר להיות עצוב מלהיות שמח.</p>
+      <p>האדם נוטה בטבעו לצד השלילי. <mark class="key">שמחה היא עבודה.</mark></p>
+      <p>זה אחד הדברים הראשונים שמלמדים במחקר על האושר: האם השמחה היא מזג שנולדים איתו, או דבר שאפשר לעבוד עליו?</p>
+      <p>החוקרים מעריכים שכמחצית תלויה <mark class="key">במזג המולד</mark>, וכמחצית <mark class="key">בעבודה עצמית</mark>. ויש הסבורים שחלקו של האדם גדול הרבה יותר.</p>
+      <p>כך או כך, אין לאדם תירוץ. מי שאינו עובד, נשאר עם מה שנולד. מי שעובד, משתנה.</p>
+      <p>נסכם את מה שראינו. בתפילה, בברכה על הרעה, בקבלת שבת ובמועד, <mark class="key">השמחה היא מעלה</mark>. מצווה לעשותם בשמחה, אבל מי שלא שמח לא ביטל את המצווה.</p>
+      <p>ועכשיו אל היוצאת מן הכלל.</p>
+      <p class="bold-para">האדם נוטה בטבעו לעצבות; לפי החוקרים כמחצית מהשמחה תלויה במזג המולד ומחציתה בעבודה עצמית.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/d2etytoqoYA" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המצווה שהפנים קובעות בה</div>
+      <h3 class="story-title">😠 "הפסיד זכותו"</h3>
+      <p>השולחן ערוך, בהלכות צדקה:</p>
+      <blockquote class="story-quote">צריך ליתן הצדקה <mark class="key">בסבר פנים יפות, בשמחה ובטוב לבב</mark>, ומתאונן עם העני בצערו, ומדבר לו דברי תנחומים. ואם נתנה בפנים זועפות ורעות, <mark class="key">הפסיד זכותו</mark>.</blockquote>
+      <p>המקור הוא ברמב"ם: "כל הנותן צדקה לעני בסבר פנים רעות ופניו כבושות בקרקע, אפילו נתן לו אלף זהובים, איבד זכותו והפסידה".</p>
+      <p>העני קיבל את הכסף. ובכל זאת, הנותן <mark class="key">לא קיים את המצווה</mark>.</p>
+      <p>והגר"א מציין שם את המקור: הוא עובר משום "ולא ירע לבבך בתיתך לו".</p>
+      <p>זו המצווה היחידה שבה השמחה איננה תוספת יפה. היא חלק מגוף המצווה.</p>
+      <p>מעשה שהיה. אדם חיכה בביתו לקונה שהודיע שהוא בדרך. נקשו בדלת, והוא פתח בחום: ברוך הבא, שב, מה תשתה? האורח ישב נבוך, ואחר כך הוציא דף: הוא אוסף צדקה. אחרי קבלת פנים כזאת אי אפשר היה שלא לתת ביד רחבה.</p>
+      <p>והאיש ישב שם מאושר, ולא רצה לקום. בדרך כלל משאירים אותו ליד הדלת.</p>
+      <p><mark class="key">חלק גדול מהצדקה איננו מה נותנים, אלא איך.</mark></p>
+      <p class="bold-para">בהלכות צדקה נפסק: הנותן בפנים זועפות, אפילו נתן אלף זהובים, איבד את זכותו; כאן השמחה מעכבת.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המצווה שהפנים קובעות בה</div>
+      <h3 class="story-title">❤️ שלוש פעמים לב</h3>
+      <p>המקור בתורה הוא בפרשת ראה:</p>
+      <blockquote class="story-quote">כי יהיה בך אביון... <mark class="key">לא תאמץ את לבבך</mark> ולא תקפוץ את ידך... כי פתוח תפתח את ידך לו... הישמר לך פן יהיה <mark class="key">דבר עם לבבך</mark> בלייעל לאמור: קרבה שנת השבע... נתון תיתן לו, <mark class="key">ולא ירע לבבך</mark> בתיתך לו. כי בגלל הדבר הזה יברכך ה' אלוקיך.</blockquote>
+      <p>הלב מוזכר כאן שלוש פעמים.</p>
+      <p><mark class="key">בפעם הראשונה,</mark> לפני הנתינה: אל תקשה את ליבך, אל תקמץ. פתח את היד.</p>
+      <p><mark class="key">בפעם השנייה,</mark> החשבון: אל תימנע מלהלוות מפני שהשמיטה קרבה והחוב יישמט.</p>
+      <p>ובפעם השלישית האדם כבר נותן. "נתון תיתן לו". ועדיין התורה מזהירה: "ולא ירע לבבך <mark class="key">בתיתך</mark> לו".</p>
+      <p>יש מי שנותן, ותוך כדי כך אומר: למה אינך הולך לעבוד? יש מי שנותן, ומיד אחר כך כועס על העני שביקש.</p>
+      <p>הכסף עבר מיד ליד. אבל התורה אינה מסתפקת בזה.</p>
+      <p>למה חשוב לה כל כך מה מרגיש הנותן?</p>
+      <p>על כך יש שתי תשובות, של שניים מגדולי הראשונים.</p>
+      <p class="bold-para">בפרשת הצדקה שבפרשת ראה מוזכר הלב שלוש פעמים: לפני הנתינה, בחשבון השמיטה, וגם בשעת הנתינה עצמה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המצווה שהפנים קובעות בה</div>
+      <h3 class="story-title">💵 הרמב"ן: אינך מפסיד</h3>
+      <p><mark class="key">הרמב"ן</mark> מונה זאת כמצווה בפני עצמה:</p>
+      <blockquote class="story-quote">שנמנענו שלא יחר בעינינו לתת צדקה לעניים, ולא ניתן אותה בעין רעה ונחשוב אותה מיעוט לנו. אבל יהיה זה בעינינו <mark class="key">שכר ותועלת ותוספת בממוננו</mark>, לפי שהוא יתברך ישלם עלינו הכול בכמה כפלים.</blockquote>
+      <p>לפי הרמב"ן, הנותן צריך לדעת שאינו מפסיד דבר. "כי בגלל הדבר הזה יברכך". אם אין הפסד, אין סיבה לפנים חמוצות.</p>
+      <p>אדם שהפסיד פעם סכום גדול סיפר שהחל לעקוב אחרי החשבונות. הוא גילה שבכל תקופה שבה לא הפריש מעשר, היו לו הפסדים והוצאות פתאומיות בגובה המעשר בערך. מאז הוא מקפיד.</p>
+      <p>ומי שמתבונן בחייו רואה כמה מהר כסף בא והולך. פעם החזר שלא ציפה לו. פעם תיקון שיניים שלא תכנן. הקדוש ברוך הוא שולח וחוסך בדרכים רבות.</p>
+      <p><mark class="key">הצדקה היא השקעה, ולא הוצאה.</mark></p>
+      <p class="bold-para">הרמב"ן: נצטווינו לא לראות בצדקה חיסרון אלא תוספת, כי ה' משלם כפליים; אין על מה להצטער.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המצווה שהפנים קובעות בה</div>
+      <h3 class="story-title">🌱 רבנו יונה: שתהיה נדיב</h3>
+      <p><mark class="key">רבנו יונה</mark> מסביר אחרת:</p>
+      <blockquote class="story-quote">"ולא ירע לבבך בתיתך לו": הוזהרנו בזה להרחיק מנפשנו צרות העין, ולהיות טובי עין, כעניין שנאמר "טוב עין הוא יבורך". <mark class="key">ולא די במתנת היד לבד</mark>, כי אם אשר ניטע בנפשותינו מידת הנדיבות.</blockquote>
+      <p>רבנו יונה אינו מדבר על שכר. הוא מדבר על <mark class="key">הנותן עצמו</mark>.</p>
+      <p>התורה אינה מסתפקת בכך שכסף יעבור מהעשיר לעני. היא רוצה שהנותן ייעשה אדם אחר. שיהיה טוב עין ונדיב לב.</p>
+      <p>ואם נתן בפנים זועפות? הכסף הגיע ליעדו, אבל הנדיבות לא נבנתה בו. המטרה לא הושגה.</p>
+      <p>מכאן מובנת ההלכה. בתפילין, המעשה הוא המצווה והשמחה היא מעלה. בצדקה, <mark class="key">הלב הטוב הוא מן המטרה עצמה</mark>.</p>
+      <p>זה ההבדל בין השניים. לפי הרמב"ן שמחים כי לא מפסידים. לפי רבנו יונה, המצווה היא לשמוח לתת.</p>
+      <p class="bold-para">רבנו יונה: התורה רוצה לא רק את מעשה הנתינה אלא שתיקבע בנפש מידת הנדיבות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המצווה שהפנים קובעות בה</div>
+      <h3 class="story-title">🚩 מה שסטלין לא הבין</h3>
+      <p>לפי רבנו יונה מתברר הבדל יסודי בין צדקה של תורה לבין הסוציאליזם.</p>
+      <p>יש המספרים שסטלין תמך בהקמת מדינת ישראל מתוך טעות. הוא חשב שהיהודים, עם מסורת של עזרה לחלש, יקימו לו כאן שלוחה. הקיבוצים של אותם ימים חיזקו אצלו את הרושם.</p>
+      <p><mark class="key">הוא טעה בהבנת היהדות.</mark></p>
+      <p>הסוציאליזם רצה לדאוג לעניים על ידי שוויון, ולא עניין אותו מה קורה לנותן. וכידוע, גם זה לא הצליח. הכול זרם אל השלטון. והתברר שאדם שאין לו עניין אישי בעבודתו אינו עובד.</p>
+      <p>התורה אומרת במפורש: "<mark class="key">כי יהיה בך אביון</mark>". יש עני ויש עשיר. היא אינה מבטלת את המעמדות. היא רוצה שהעשיר <mark class="key">ייתן</mark>. העני מרוויח פרנסה, והעשיר מרוויח לב טוב.</p>
+      <p>זו גם תשובתו של רבי עקיבא לטורנוסרופוס הרשע, ששאל: אם אלוקיכם אוהב עניים, למה אינו מפרנסם? הוא ענה: כדי לזכות אותנו בנתינה.</p>
+      <p class="bold-para">הסוציאליזם רצה שוויון בשביל העניים; התורה אינה מבטלת את המעמדות, כי היא רוצה גם את תיקונו של הנותן.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המצווה שהפנים קובעות בה</div>
+      <h3 class="story-title">🔨 אישור שאין מסמרים</h3>
+      <p><mark class="key">רבי יצחק זילבר</mark> סיפר על ימיו ברוסיה הסובייטית.</p>
+      <p>מנהל העבודה שלח אותו להביא מסמרים. הוא הלך לחנות, ואמרו לו שאין. ביקש: תכתבו לי שאין. כתבו. במרחק כמה צעדים עמדה חנות נוספת, אבל למה לטרוח? יש לו <mark class="key">אישור שאין מסמרים</mark>. חזר והגיש את הפתק.</p>
+      <p>באותו ערב חלה בנו. הרופא רשם תרופה. בבית המרקחת הראשון לא הייתה. הוא עבר מבית מרקחת לבית מרקחת, עד קצה העיר, ו<mark class="key">מצא</mark>.</p>
+      <p>מה ההבדל? בבוקר היה מוכרח. בערב רצה.</p>
+      <p>כך גם במצוות, אמר. יש מי שמקיים כי הוא מוכרח, ומחפש רק את הפתק. ויש מי שרוצה קרבת אלוקים, והוא הופך את העיר.</p>
+      <p>ומכאן גם הערה על טבע האדם. קשה מאוד לעבוד בלי שום מניע אישי. אומרים בשם אחד מגדולי הדור שבא לפניו עסקן והעיד שכל עמלו לשם שמיים בלבד. אמר לו: חבל. אילו היה בך גם מעט "לשם עצמך", המוסד היה פורח יותר.</p>
+      <p>התורה מכירה את האדם, ורוצה שהנתינה תהיה <mark class="key">רצון שלו</mark>.</p>
+      <p class="bold-para">רבי יצחק זילבר המחיש את ההבדל בין מי שמקיים כי הוא מוכרח לבין מי שרוצה: האחד מסתפק באישור, והשני הופך את העיר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המצווה שהפנים קובעות בה</div>
+      <h3 class="story-title">🌾 למה לא מס אחד?</h3>
+      <p>החקלאי בארץ ישראל מפריש ביכורים. אחר כך תרומה גדולה. מעשר ראשון. תרומת מעשר. מעשר שני או מעשר עני. חלה מהעיסה. בשדה: לקט, שכחה ופאה. ומהבהמה: זרוע, לחיים וקיבה.</p>
+      <p><mark class="key">למה לא לומר: תן חמישית, ונגמר?</mark></p>
+      <p>גם רשויות המס גובות בהרבה סעיפים קטנים. אבל שם הטעם הוא שסכום אחד גדול היה מקומם את האזרח. בתורה הטעם הפוך.</p>
+      <p><mark class="key">הרמב"ם</mark> קובע כלל מפורסם: הכול <mark class="key">לפי רוב המעשה</mark>. לא נעשים נדיבים מנתינה אחת גדולה. נעשים נדיבים כשנותנים פעם, ועוד פעם, ועוד פעם.</p>
+      <p>לכן פיזרה התורה את הנתינה. פעם לכהן ופעם ללוי, פעם לעני בשדה ופעם לעני בגורן. עוד פעם ועוד פעם.</p>
+      <p>המטרה היא <mark class="key">שתהיה אדם שנותן</mark>.</p>
+      <p>ורות המואבייה כבר ראתה את הצד השני. היא חוזרת משדה בועז ואומרת לנעמי: "שם האיש <mark class="key">אשר עשיתי עמו</mark> היום, בועז". לא "אשר עשה עמי", אלא "אשר עשיתי עמו". בזכותי קיים היום מצוות צדקה.</p>
+      <p>העני, כמובן, חייב להכיר טובה. אבל האמת היא ששניהם קיבלו.</p>
+      <p class="bold-para">התורה פיצלה את המתנות לביכורים, תרומה, מעשרות ועוד, כי לפי הרמב"ם הנדיבות נקנית מריבוי המעשים.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/d2etytoqoYA" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+          <a href="#story-21">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-21" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שמונה מעלות</div>
+      <h3 class="story-title">🏪 המעלה העליונה: עבודה</h3>
+      <p><mark class="key">הרמב"ם</mark> כותב: "שמונה מעלות יש בצדקה, זו למעלה מזו".</p>
+      <blockquote class="story-quote">מעלה גדולה שאין למעלה ממנה: זה המחזיק ביד ישראל שמך, ונותן לו מתנה או הלוואה, או עושה עמו שותפות, <mark class="key">או ממציא לו מלאכה</mark>, כדי לחזק את ידו עד שלא יצטרך לבריות לשאול.</blockquote>
+      <p>"והחזקת בו": החזק בו לפני שייפול.</p>
+      <p>בבני ברק היה בעל רשת חנויות, אדם אמיד, שהכיר נזקקים רבים. הוא לא חילק להם כסף. הוא העסיק אותם בסניף שלו.</p>
+      <p>לא כולם היו עובדים מצטיינים, והסניף הזה לא היה הרווחי ברשת. אבל כל אחד מהם חזר הביתה בסוף החודש עם <mark class="key">משכורת</mark>, ולא עם נדבה.</p>
+      <p>הוא מרגיש בליבו: עבדתי, הרווחתי. את הכבוד הזה אי אפשר לקנות בשום סכום.</p>
+      <p>זו הצדקה שאין למעלה ממנה. מי שקיבל אותה אינו יודע בכלל שקיבל צדקה.</p>
+      <p class="bold-para">המעלה הגבוהה בצדקה לפי הרמב"ם היא לתת לאדם עבודה או שותפות, כדי שלא יצטרך לבריות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-20">⟶ הקודם</a>
+          <a href="#story-22">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(21, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-22" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שמונה מעלות</div>
+      <h3 class="story-title">🤫 נתינה בסתר</h3>
+      <p><mark class="key">המעלה השנייה:</mark> הנותן אינו יודע למי נתן, והעני אינו יודע ממי קיבל. כמו "לשכת חשאים" שבמקדש, שצדיקים נתנו לתוכה בחשאי ועניים בני טובים התפרנסו ממנה בחשאי.</p>
+      <p>קרוב לזה: <mark class="key">קופת צדקה</mark>, ובלבד שהממונה נאמן וחכם. כיום יש קופה כזאת כמעט בכל עיר, והן מפרנסות משפחות רבות. העני מקבל מהקופה, ולא מאדם שפניו מוכרות לו.</p>
+      <p><mark class="key">המעלה השלישית:</mark> הנותן יודע, והעני אינו יודע. גדולי החכמים היו מניחים מעות בפתחי העניים.</p>
+      <p>יש כאלה גם היום. אדם קם מוקדם ושומע רחש ליד הדלת. הוא פותח, ומוצא שטר שמישהו דחף מתחתיה.</p>
+      <p>ויש מי שעובר בחנויות המכולת ומשלם בשקט חובות של משפחות שקשה להן. החכמים שבהם אינם מוחקים את כל החוב. הם משאירים מעט, כדי שבעל החוב לא ירגיש.</p>
+      <p><mark class="key">המעלה הרביעית:</mark> העני יודע ממי קיבל, והנותן אינו יודע למי נתן. חכמים היו צוררים מעות בסדין שעל כתפם, והעניים נוטלים מאחוריהם.</p>
+      <p class="bold-para">המעלות הבאות הן מתן בסתר: שלא יידע הנותן למי נתן ולא העני ממי קיבל, כמו קופות הצדקה ואנשים שמשלמים חובות בחשאי.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-21">⟶ הקודם</a>
+          <a href="#story-23">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(22, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-23" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שמונה מעלות</div>
+      <h3 class="story-title">😶 המעלה השמינית: "בעצב"</h3>
+      <p><mark class="key">המעלות הבאות:</mark> שייתן לעני בידו לפני שיבקש. שייתן אחרי שביקש. שייתן פחות מן הראוי, אבל בסבר פנים יפות.</p>
+      <p><mark class="key">והשמינית, האחרונה:</mark> "שייתן לו <mark class="key">בעצב</mark>".</p>
+      <p>כאן שואלים המפרשים. הרמב"ם מנה זאת בין שמונה מעלות <mark class="key">בצדקה</mark>. משמע שגם הנותן בעצב קיים מצווה, אם כי בדרגה הנמוכה ביותר. והרי הרמב"ם עצמו פסק שהנותן בפנים רעות "איבד זכותו"!</p>
+      <p><mark class="key">הש"ך מיישב:</mark> יש הבדל בין הלב לבין הפנים.</p>
+      <p>"בעצב" פירושו שהוא מצטער בליבו על הנתינה, אבל אינו מראה זאת. פניו אינן זועפות. העני אינו מרגיש. זו מעלה נמוכה, אבל היא מצווה.</p>
+      <p>"איבד זכותו" נאמר על מי שהעצב עלה אל <mark class="key">פרצופו</mark>. הוא נותן בפנים חמוצות, והעני רואה. כאן אין מצווה כלל.</p>
+      <p>הלימוד המעשי: גם מי שעוד לא הגיע ללב שמח, על הפנים שלו הוא יכול לשלוט.</p>
+      <p>והלב הולך אחר כך אחרי הפנים.</p>
+      <p class="bold-para">המעלה האחרונה היא הנותן בעצב, והש"ך מיישב: עצב שבלב עדיין מצווה, אבל פנים זועפות מפסידות אותה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/d2etytoqoYA" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-22">⟶ הקודם</a>
+          <a href="#story-24">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(23, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-24" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · ים שנותן, ים שרק מקבל</div>
+      <h3 class="story-title">🔑 מה אדם מחפש</h3>
+      <p>למה דווקא במצוות הצדקה נקשרה השמחה?</p>
+      <p>כי <mark class="key">הנתינה היא אחד המקורות הגדולים של השמחה</mark>.</p>
+      <p><mark class="key">ויקטור פרנקל</mark>, בספרו "האדם מחפש משמעות", טען שבני אדם אינם מחפשים באמת כסף. זה רק נדמה. מה שהאדם מחפש הוא משמעות: מה אני עושה בעולם? למי אני מועיל?</p>
+      <p>כשאדם תורם למישהו, הוא מרגיש שעשה דבר חיובי. זה נותן לו סיפוק ושמחה, כבר כאן בעולם הזה.</p>
+      <p>חכם אחד ניסח זאת כך: יותר ממה שארגוני החסד הגדולים נותנים לחולים ולנזקקים, הם נותנים לבריאים <mark class="key">את האפשרות לתת</mark>.</p>
+      <p>אלפי מתנדבים פועלים בארגונים האלה. רבים מהם יצאו לגמלאות, ויש להם זמן וכוח. הארגון נותן להם סיבה לקום בבוקר.</p>
+      <p>זה גם מסביר את החילוק של הש"ך. ככל שאדם חש את הנתינה ונותן מתוך מודעות, כך הוא נעשה שמח יותר. הפנים המאירות הן הדרך אל השמחה.</p>
+      <p class="bold-para">ויקטור פרנקל: האדם מחפש משמעות; מי שתורם לאחר מרגיש סיפוק, וארגוני החסד נותנים למתנדבים לא פחות משהם נותנים לנזקקים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-23">⟶ הקודם</a>
+          <a href="#story-25">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(24, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-25" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · ים שנותן, ים שרק מקבל</div>
+      <h3 class="story-title">🧂 שני ימים, מקור אחד</h3>
+      <p>מי ששוחה בים המלח יכול להיבהל מגוש לבן שצף במים, ולחשוב שזו מדוזה. אבל בים המלח אין מדוזות. אין שם שום יצור חי. זה ים המוות.</p>
+      <p><mark class="key">מה לומדים מים המלח?</mark></p>
+      <p>בארץ ישראל יש שני ימים פנימיים: הכינרת וים המלח. שניהם ניזונים מאותו מקור, מי החרמון שיורדים בירדן.</p>
+      <p><mark class="key">הכינרת</mark> מתוקה. שותים ממנה, דגים שוחים בה, וסביבה הכול ירוק.</p>
+      <p><mark class="key">ים המלח</mark> מר ומלוח, ואין בו חיים.</p>
+      <p>מה ההבדל?</p>
+      <p>הכינרת מקבלת מים מצפון, ו<mark class="key">מוציאה אותם</mark> מדרום. נכנס ויוצא.</p>
+      <p>ים המלח מקבל, ואינו מוציא. הרים סוגרים עליו מכל צד. כל מה שנכנס, נשאר.</p>
+      <p>אדם שמקבל מבורא עולם ונותן לאחרים הוא כינרת. הוא חי, פורח ומתוק.</p>
+      <p>ואדם שרק מקבל? "מגיע לי". "כולם חייבים לי". "למה לא נתנו לי". יש לו אולי הרבה. אבל הוא ים המוות. <mark class="key">הכול אצלו מר.</mark></p>
+      <p class="bold-para">הכינרת מקבלת ונותנת והיא ים של חיים; ים המלח רק מקבל והוא ים המוות. כך גם בני אדם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-24">⟶ הקודם</a>
+          <a href="#story-26">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(25, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-26" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · ים שנותן, ים שרק מקבל</div>
+      <h3 class="story-title">🏡 שתי משפחות בדירת אירוח</h3>
+      <p>מעשה בבעל דירת אירוח.</p>
+      <p>משפחה אחת עזבה, והשאירה אחריה אשפה, כלים מלוכלכים ומצעים על הרצפה. <mark class="key">שילמנו, מגיע לנו.</mark></p>
+      <p>בשבוע שאחריו באה משפחה אחרת. כשעזבה, הפח היה ריק, הרצפה שטופה, והכול במקומו. נעים היה להיכנס.</p>
+      <p>חובה לנקות אין. אבל יש לכך מקור בתורה.</p>
+      <p>בפרשת ראה: אדון שעבדו העברי סיים שש שנים, מצוּוה: "<mark class="key">הענק תעניק לו</mark>, מצאנך ומגורנך ומיקבך".</p>
+      <p>למה? הרי העבד קיבל את כל המגיע לו.</p>
+      <p><mark class="key">ספר החינוך</mark> מסביר: כדי שנקנה מידת נדיבות. שילמת, נכון. אבל גם נהנית. אל תסיים בזה. תן עוד משהו.</p>
+      <p>והדבר המעניין: שאלו את שתי המשפחות איך היה.</p>
+      <p>הראשונים אמרו: לא משהו. כאן היה חסר, ושם היה ריח.</p>
+      <p>האחרונים אמרו: נהדר. נחזור בשנה הבאה, ונמליץ לאחרים.</p>
+      <p>זה לא מקרה. מי שחי ב"מגיע לי" חי בים המלח, והכול מר לו. מי שנותן חי בכינרת.</p>
+      <p><b>מידת הנדיבות היא חיים טובים בעולם הזה, וחיים טובים בעולם הבא.</b></p>
+      <p class="bold-para">מי שעזב דירה מלוכלכת כי "שילמתי" גם לא נהנה בה, ומי שהשאיר אותה נקייה נהנה; וכך מצוות הענקה מלמדת לתת מעבר לחיוב.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/d2etytoqoYA" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-25">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(26, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/d2etytoqoYA · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"עבודה גדולה","icon":"🎺","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"📖"},{"id":2,"title":"\"עבודה גדולה היא\"","icon":"📜"},{"id":3,"title":"שני שכנים, שתי שבתות","icon":"🕯️"},{"id":4,"title":"הדור שמחפש ליהנות","icon":"🎯"},{"id":5,"title":"פרוסת עוגה בברית","icon":"🍰"},{"id":6,"title":"\"ראוי להיפרע ממנו\"","icon":"⚠️"}]},{"id":2,"name":"ארבע הלכות של שמחה","icon":"📚","color":"#6d28d9","stories":[{"id":7,"title":"להתפלל מתוך שמחה","icon":"🙏"},{"id":8,"title":"על הרעה: \"בדעת שלמה\"","icon":"⚖️"},{"id":9,"title":"הריקוד בתא הכלא","icon":"🔒"},{"id":10,"title":"\"בואי כלה\"","icon":"👰"},{"id":11,"title":"כרטיסים לגן החיות","icon":"🎡"},{"id":12,"title":"למה אין \"הלכות אדר\"","icon":"🎭"},{"id":13,"title":"שמחה היא עבודה","icon":"💪"}]},{"id":3,"name":"המצווה שהפנים קובעות בה","icon":"🤝","color":"#e08e00","stories":[{"id":14,"title":"\"הפסיד זכותו\"","icon":"😠"},{"id":15,"title":"שלוש פעמים לב","icon":"❤️"},{"id":16,"title":"הרמב\"ן: אינך מפסיד","icon":"💵"},{"id":17,"title":"רבנו יונה: שתהיה נדיב","icon":"🌱"},{"id":18,"title":"מה שסטלין לא הבין","icon":"🚩"},{"id":19,"title":"אישור שאין מסמרים","icon":"🔨"},{"id":20,"title":"למה לא מס אחד?","icon":"🌾"}]},{"id":4,"name":"שמונה מעלות","icon":"🪜","color":"#1e88b8","stories":[{"id":21,"title":"המעלה העליונה: עבודה","icon":"🏪"},{"id":22,"title":"נתינה בסתר","icon":"🤫"},{"id":23,"title":"המעלה השמינית: \"בעצב\"","icon":"😶"}]},{"id":5,"name":"ים שנותן, ים שרק מקבל","icon":"🌊","color":"#c62b6b","stories":[{"id":24,"title":"מה אדם מחפש","icon":"🔑"},{"id":25,"title":"שני ימים, מקור אחד","icon":"🧂"},{"id":26,"title":"שתי משפחות בדירת אירוח","icon":"🏡"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
