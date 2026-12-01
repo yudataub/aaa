@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 על כל טיפה וטיפה</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 על כל טיפה וטיפה</h1>
+  <p>הלכות הגשמים: מתי מתחילים לשאול טל ומטר בארץ ובחוץ לארץ, איך מחשבים שישים יום אחר התקופה, מי מברך את ברכת הגשמים, ומה עושה מי ששכח</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ על כל טיפה וטיפה" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/3ERft65SK0g?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/3ERft65SK0g/hqdefault.jpg" alt="על כל טיפה וטיפה" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=3ERft65SK0g" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שני תאריכים לגשם אחד</div>
+      <h3 class="story-title">📖 לפני שמתחילים</h3>
+      <p>בליל ז' בחשוון משתנה משהו קטן בתפילה. בברכת השנים מתחילים לומר: <mark class="key">"ותן טל ומטר לברכה על פני האדמה"</mark>.</p>
+      <p>זה קורה <mark class="key">בארץ ישראל</mark>. יהודי שמתפלל באותו לילה בחוץ לארץ עדיין אינו מבקש גשם. הוא יחכה עוד כחודש, עד תחילת דצמבר.</p>
+      <p>וכאן מתחילות השאלות.</p>
+      <p><mark class="key">למה שני תאריכים?</mark> למה בארץ התאריך עברי, ובחוץ לארץ הוא לועזי? ואיך בדיוק מגיעים ללילה שבין הרביעי לחמישי בדצמבר?</p>
+      <p>כדי לענות נצטרך קצת גמרא, קצת חשבון וקצת היסטוריה של לוחות שנה. בדרך נגלה מדוע הלוח העברי אינו טועה כבר אלפי שנים.</p>
+      <p>ואחר כך, כשהגשם כבר יורד, נפגוש ברכה שכמעט אין מי שמכיר: <mark class="key">ברכת ההודאה על הגשמים</mark>. מי מברך אותה, מתי, ובאיזה נוסח.</p>
+      <p>ונסיים במי שעמד בתפילה, התבלבל, ואמר "ותן ברכה" כמו בקיץ.</p>
+      <p><b>הכול מתחיל ונגמר בהודאה אחת: על כל טיפה וטיפה.</b></p>
+      <p class="bold-para">בארץ ישראל מתחילים לבקש גשם בז' בחשוון, ובחוץ לארץ רק בתחילת דצמבר, והספר יוצא לברר מדוע ומה נוהג כשהגשם יורד.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שני תאריכים לגשם אחד</div>
+      <h3 class="story-title">☀️ ארבע תקופות</h3>
+      <p><mark class="key">במסכת תענית</mark>, מיד אחרי המשנה שקובעת את זמן השאלה בארץ ישראל, אומרת הגמרא משפט קצר: בגולה שואלים את הגשמים <mark class="key">"שישים יום אחר התקופה"</mark>.</p>
+      <p>איזו תקופה?</p>
+      <p>שנת החמה מתחלקת ל<mark class="key">ארבע תקופות</mark>:</p>
+      <ul class="story-list">
+        <li><b>תקופת תשרי</b> ו<b>תקופת ניסן</b>: הימים שבהם היום והלילה שווים.</li>
+        <li><b>תקופת טבת</b>: הלילה הארוך ביותר בשנה.</li>
+        <li><b>תקופת תמוז</b>: היום הארוך ביותר בשנה.</li>
+      </ul>
+      <p>הגמרא מדברת על <mark class="key">תקופת תשרי</mark>. בלוח הלועזי, היום שבו היום והלילה שווים בסתיו חל ב-21 או ב-22 בספטמבר.</p>
+      <p>עכשיו נסו לחשב בעצמכם. שישים יום אחרי ה-21 בספטמבר יוצא בערך ב-21 בנובמבר.</p>
+      <p>אבל כל מי שהתפלל פעם בחוץ לארץ יודע: מתחילים לשאול גשם רק <mark class="key">בתחילת דצמבר</mark>. כשבועיים מאוחר יותר.</p>
+      <p>לאן נעלמו השבועיים האלה?</p>
+      <p class="bold-para">השנה מתחלקת לארבע תקופות לפי השמש, והגמרא קובעת שבגולה שואלים גשמים שישים יום אחרי תקופת תשרי.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שני תאריכים לגשם אחד</div>
+      <h3 class="story-title">🧮 הכלל של שמואל</h3>
+      <p>התשובה מתחילה במשפט אחד של האמורא <mark class="key">שמואל</mark>, שמובא <mark class="key">במסכת עירובין</mark>:</p>
+      <blockquote class="story-quote">"אין בין תקופה לתקופה אלא תשעים ואחד יום ושבע שעות ומחצה."</blockquote>
+      <p>נכפיל בארבע תקופות, ונקבל את אורך השנה: <mark class="key">365 יום ועוד רבע יום</mark>.</p>
+      <p>ומה עושים ברבע היום הזה?</p>
+      <p>אוספים אותו. רבע ועוד רבע ועוד רבע, ואחרי ארבע שנים מצטבר יום שלם. לכן פעם בארבע שנים מוסיפים יום לשנה, וחודש פברואר מקבל 29 ימים במקום 28.</p>
+      <p>זה בדיוק החשבון של הלוח שנהג בעולם בימי שמואל, <mark class="key">הלוח היוליאני</mark>. הוא נקבע כמה עשרות שנים לפני הספירה, וכך מנו בכל מקום.</p>
+      <p>שמואל נתן כלל פשוט וקל לחישוב. מיום התקופה מונים תשעים ואחד יום ושבע שעות ומחצה, ומגיעים לתקופה הבאה. ומשם הלאה, שוב ושוב.</p>
+      <p>כלל פשוט. אבל הסתתרה בו <mark class="key">טעות קטנטנה</mark>.</p>
+      <p class="bold-para">שמואל קבע שבין תקופה לתקופה יש תשעים ואחד יום ושבע שעות ומחצה, כלומר שנה של 365 יום ורבע.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שני תאריכים לגשם אחד</div>
+      <h3 class="story-title">⏳ אחד עשר ימים שנעלמו</h3>
+      <p>עברו כאלף וחמש מאות שנה.</p>
+      <p>הנוצרים שמו לב שהחג שלהם, שאמור לחול סמוך ליום שבו היום והלילה שווים באביב, מתרחק ממנו. הפער כבר הגיע ל<mark class="key">אחד עשר יום</mark>.</p>
+      <p>חכמיהם התכנסו, ישבו וחישבו, והגיעו למסקנה: שנת החמה איננה 365 יום ורבע. היא <mark class="key">קצת פחות מרבע</mark>.</p>
+      <p>ההפרש זעיר. אבל הוא מצטבר: <mark class="key">כל 128 שנה, יום שלם של טעות</mark>. אלף וחמש מאות שנה, ואחד עשר ימים.</p>
+      <p>מה עשו?</p>
+      <p><mark class="key">דבר ראשון:</mark> דילגו בבת אחת על אחד עשר ימים בלוח.</p>
+      <p><mark class="key">דבר שני:</mark> קבעו כלל חדש. בשנה של מאה עגולה אין מוסיפים יום לפברואר, אף שהיא מתחלקת בארבע. אבל בשנה שמתחלקת בארבע מאות, כמו שנת 2000, כן מוסיפים.</p>
+      <p>כך נולד <mark class="key">הלוח הגרגוריאני</mark>, הלוח הלועזי של ימינו.</p>
+      <p>לא כולם הסכימו. היו מקומות שסירבו לשנות ("כך נהגו אבותינו"), בעיקר בארצות המזרח. עד היום יש קהילות נוצריות, גם בארץ, שחוגגות את ראש השנה שלהן כשבועיים אחרי כולם. הפער ביניהם רק הלך וגדל.</p>
+      <p class="bold-para">שנת החמה קצרה מעט מ-365 יום ורבע, ולכן הלוח היוליאני צבר יום טעות בכל 128 שנה, עד שתוקן בלוח הגרגוריאני.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/3ERft65SK0g" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שישים יום, אבל ממתי?</div>
+      <h3 class="story-title">📐 התקופה שזזה</h3>
+      <p>עכשיו אפשר לחזור להלכה.</p>
+      <p>הגמרא אמרה: שישים יום אחר התקופה. ואת אורך התקופה לימד שמואל: תשעים ואחד יום ושבע שעות ומחצה.</p>
+      <p>וכאן החידוש. להלכה <mark class="key">איננו בודקים מתי היום והלילה שווים בפועל</mark>. אנחנו ממשיכים למנות, משמואל ועד היום, תקופה אחרי תקופה, לפי הכלל שלו.</p>
+      <p>והמניין הזה, כמו הלוח הישן, התרחק מהשמש. <mark class="key">תקופת תשרי של שמואל</mark> חלה היום ב-7 באוקטובר, כשבועיים אחרי היום שבו היום והלילה שווים באמת.</p>
+      <p>מוסיפים שישים יום, ומגיעים ל<mark class="key">לילה שבין הרביעי לחמישי בדצמבר</mark>. בשנה שאחריה יהיו לפברואר 29 ימים, מתחילים יום אחד מאוחר יותר: בלילה שבין החמישי לשישי בדצמבר.</p>
+      <p>הנה השבועיים שחיפשנו.</p>
+      <p>אנחנו יודעים שהתקופה האמיתית מוקדמת יותר. ובכל זאת, כך אמרה הגמרא, וכך נוהגים <mark class="key">עד היום הזה</mark>.</p>
+      <p class="bold-para">להלכה ממשיכים למנות לפי הכלל של שמואל, ולכן השאלה בחוץ לארץ מתחילה בלילה שבין הרביעי לחמישי בדצמבר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שישים יום, אבל ממתי?</div>
+      <h3 class="story-title">🔭 מה יקרה בשנת 2100</h3>
+      <p>מי שלמד בילדותו <mark class="key">קיצור שולחן ערוך</mark> זוכר אולי שורה מוזרה לילד: שמתחילים לשאול גשם בחוץ לארץ בתחילת דצמבר.</p>
+      <p>ילד קטן לא תמיד יודע מה זה בכלל "דצמבר" בתוך ספר הלכה. אבל התאריך שלמדנו אז נכון גם היום.</p>
+      <p><mark class="key">איך ייתכן שהוא לא זז?</mark></p>
+      <p>הרי ראינו שהמניין של שמואל מתרחק מהלוח הלועזי. בכל שנה של מאה עגולה, שבה אין מוסיפים יום לפברואר, הפער גדל ביום.</p>
+      <p>התשובה: <mark class="key">שנת 2000 מתחלקת בארבע מאות</mark>. בשנה כזו כן מוסיפים יום לפברואר, כמו בכל שנה רביעית, ולכן לא נוצר שום פער חדש.</p>
+      <p>אבל <mark class="key">בשנת 2100</mark> זה יקרה. לפברואר יהיו רק 28 ימים, והתאריך של שאלת הגשמים בחוץ לארץ יזוז ביום אחד קדימה. יצטרכו לעדכן את הלוחות.</p>
+      <p>נקווה שעד אז כבר לא יישארו שם יהודים, וכולם יבקשו גשם כאן, בז' בחשוון.</p>
+      <p>רב שרוצה לפסוק את ההלכה הקטנה הזאת צריך אפוא לדעת גמרא, חשבון, וגם את תולדות הלוח הלועזי.</p>
+      <p class="bold-para">התאריך הלועזי של תחילת השאלה אינו קבוע לעולם: בכל מאה שאינה מעוברת הוא זז ביום, וכך יהיה בשנת 2100.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שישים יום, אבל ממתי?</div>
+      <h3 class="story-title">🌞 פעם בעשרים ושמונה שנה</h3>
+      <p>כמעט כל ההלכות שלנו תלויות בלוח העברי. שאלת הגשמים בחוץ לארץ היא יוצאת דופן, כי היא תלויה בשנת החמה.</p>
+      <p>ויש לה אחות אחת: <mark class="key">ברכת החמה</mark>.</p>
+      <p>פעם <mark class="key">בעשרים ושמונה שנה</mark>, כשתקופת ניסן חלה בזמן המיוחד שלה, יוצאים בבוקר, רואים את השמש ומברכים עליה.</p>
+      <p>גם כאן החשבון הוא חשבון התקופות, אותו חשבון שעשינו עכשיו. <mark class="key">אין לברכה הזאת תאריך עברי קבוע.</mark></p>
+      <p>ברכת החמה האחרונה הייתה בשנת 2009. רבים זוכרים אותה היטב, כי היא חלה אז בדיוק בערב פסח. מניינים גדולים התאספו במגרשים עם שחר.</p>
+      <p>אבל זה היה צירוף מקרים. הברכה שלפניה, עשרים ושמונה שנה קודם, חלה בתאריך עברי אחר לגמרי. התקופה שייכת לשמש, והחודש העברי שייך ללבנה, והם אינם צמודים זה לזה.</p>
+      <p>מי שיזכה, יעמוד בעוד שנים לא רבות שוב מול השמש, ויעשה את החשבון מחדש.</p>
+      <p class="bold-para">גם ברכת החמה, הנאמרת פעם ב-28 שנה, נקבעת לפי תקופת ניסן ולא לפי תאריך עברי.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שישים יום, אבל ממתי?</div>
+      <h3 class="story-title">🌙 הלוח שלא טועה</h3>
+      <p>יש כאן דבר שראוי לעצור עליו.</p>
+      <p>אומות העולם קבעו לוח, ואחרי אלף וחמש מאות שנה גילו שטעו באחד עשר יום. והם נאלצו לתקן.</p>
+      <p><mark class="key">הלוח העברי</mark> עתיק הרבה יותר. והוא מסובך הרבה יותר, כי הוא צריך להתאים גם ללבנה וגם לחמה. כמה היה אמור לטעות עד היום?</p>
+      <p><mark class="key">ואיך הוא עדיין מדויק?</mark></p>
+      <p>כדי לדעת ששנת החמה קצרה במשהו זעיר מרבע יום, צריך מאות שנים של תצפית. אדם אינו יכול להגיע לזה מעצמו. גם אומות העולם גילו את זה רק כשהטעות כבר הצטברה לימים שלמים.</p>
+      <p>התשובה נמצאת <mark class="key">במסכת ראש השנה</mark>. שם מובא חשבון אורך החודש של הלבנה, מדויק עד חלקי חלקים של שעה. והוא נמסר במילים: <mark class="key">"כך מקובלני מבית אבי אבא"</mark>.</p>
+      <p>מקובלני. לא מדדתי ולא חישבתי. קיבלתי.</p>
+      <p>ממי? מדור לדור, עד משה רבנו. ומשה קיבל מפי בורא העולם, כשנאמר לו: "החודש הזה לכם ראש חודשים" (שמות יב, ב).</p>
+      <p>קשה מאוד לנחש מבחוץ איך פועלת מערכת. אבל <mark class="key">מי שיצר אותה יודע את הנוסחה</mark>. הוא מסר לנו אותה, ולכן הלוח שלנו לא נזקק לשום תיקון.</p>
+      <p class="bold-para">הלוח העברי אינו צובר טעויות משום שחשבונו לא נמדד בידי אדם אלא נמסר במסורת ממשה רבנו, מפי בורא העולם.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/3ERft65SK0g" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · ארץ אשר עיני ה' בה</div>
+      <h3 class="story-title">👁️ למה בארץ לפי חשוון?</h3>
+      <p>נשארה השאלה הפשוטה מכולן.</p>
+      <p>גשם יורד לפי השמש. אף אחד אינו מודד כמה גשם ירד "בחודש חשוון". העונות, הרוחות והעננים הולכים אחרי החמה.</p>
+      <p>אז הדבר הטבעי היה לקבוע את שאלת הגשמים בכל מקום לפי שנת החמה. <mark class="key">למה בארץ ישראל הולכים לפי תאריך עברי?</mark></p>
+      <p>נתחיל מחוץ לארץ. שם מאחרים, כי שם אין מחסור. יש שפע של מים, ואין צורך בעונת גשמים ארוכה. וגשם, בסופו של דבר, אינו הדבר הנוח ביותר.</p>
+      <p>ועל ארץ ישראל אומרת התורה: <mark class="key">"ארץ אשר ה' אלוקיך דורש אותה, תמיד עיני ה' אלוקיך בה"</mark> (דברים יא, יב).</p>
+      <p>הארץ הזאת אינה מתנהלת לפי כוכבים ומזלות. היא מתנהלת לפי מה ש<mark class="key">בורא עולם מחליט</mark>.</p>
+      <p>וכשחכמים קובעים את הזמנים, וקובעים שעכשיו הגיע החורף, הקדוש ברוך הוא מנהיג את ארצו לפי קביעתם.</p>
+      <p>לכן בחוץ לארץ, שמתנהגת לפי הטבע, מבקשים לפי השמש. ובארץ ישראל מבקשים <mark class="key">לפי הלוח של התורה</mark>.</p>
+      <p>ומה יעשה מי שנוסע באמצע מכאן לשם? ומה עושים בארצות שבהן החורף חל בחודשי הקיץ שלנו? אלה שאלות בפני עצמן, שכל אחת מהן צריכה עיון נפרד.</p>
+      <p class="bold-para">חוץ לארץ מתנהגת לפי הטבע והשמש, ואילו ארץ ישראל מונהגת בידי ה' לפי הזמנים שקבעו חכמים, ולכן שואלים בה גשם לפי תאריך עברי.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · ארץ אשר עיני ה' בה</div>
+      <h3 class="story-title">🚶 עד שיגיע האחרון</h3>
+      <p>ולמה דווקא <mark class="key">ז' בחשוון</mark>?</p>
+      <p>המשנה במסכת תענית מסבירה: מחכים חמישה עשר יום אחרי חג הסוכות, <mark class="key">"כדי שיגיע אחרון שבישראל לנהר פרת"</mark>.</p>
+      <p>עולי הרגל היו בירושלים בחג. עכשיו הם בדרך הביתה, והרחוק שבהם גר על גבול הארץ שהובטחה לאברהם אבינו, "עד הנהר הגדול נהר פרת" (בראשית טו, יח). מחכים לו. שלא יירטב בדרך.</p>
+      <p>עם שלם מעכב את בקשת הגשם שלו בשביל יהודי אחד שעוד לא הגיע הביתה.</p>
+      <p>אבל המשנה נכתבה אחרי החורבן. כבר לא היה מקדש, ולא הייתה עלייה לרגל. למה נשאר הדין?</p>
+      <p><mark class="key">הר"ן</mark> עונה תשובה מעשית מאוד: גם אחרי החורבן <mark class="key">המשיכו ישראל לעלות לירושלים ברגלים</mark>, זכר למקדש.</p>
+      <p>המנהג לעלות אל הכותל בסוכות ובפסח אינו המצאה של ימינו. הוא עתיק מאוד.</p>
+      <p>והיום העולים כבר אינם צריכים שבועיים. הנביא שאל: "מי אלה כעב תעופינה, וכיונים אל ארובותיהם" (ישעיהו ס, ח). יהודים חוזרים לארץ ישראל <mark class="key">כעננים שעפים בשמיים</mark>. ברוך ה', הדברים מתקיימים לנגד עינינו.</p>
+      <p class="bold-para">בארץ ישראל מחכים חמישה עשר יום אחרי החג כדי שהאחרון שבעולי הרגל יגיע לביתו בלי להירטב, ולדעת הר"ן כך נהגו גם אחרי החורבן.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · ארץ אשר עיני ה' בה</div>
+      <h3 class="story-title">🙅 וכהן גדול מתפלל להפך</h3>
+      <p>ילד שלמד מסכת יומא שאל פעם שאלה מצוינת.</p>
+      <p>ביום הכיפורים, כשהכהן הגדול יוצא מן הקודש, הוא מתפלל תפילה קצרה. ובין השאר הוא מבקש: <mark class="key">שלא תיכנס לפני ה' תפילת עוברי דרכים</mark>. כל הולך דרך מבקש שלא ירד גשם, והכהן הגדול מבקש שלא ישמעו לו.</p>
+      <p><mark class="key">ואיך זה מסתדר?</mark></p>
+      <p>כאן כל ישראל מחכים שבועיים כדי שיהודי אחד לא יירטב, ושם הכהן הגדול מתפלל שלא יתחשבו בו בכלל.</p>
+      <p>התשובה פשוטה.</p>
+      <p>תמיד יש מישהו בדרך. זה קנה עכשיו בגדים, זה נושא ספרים, זה סוחב שמיכת פוך, וכולם מפחדים שהסחורה תירטב. אם נקשיב לכל אחד מהם, <mark class="key">לא ירד גשם אף פעם</mark>.</p>
+      <p>לכן הכהן הגדול מתפלל שהגשם של כולם לא יידחה מפני הנוחות של יחיד.</p>
+      <p>אבל <mark class="key">פעם אחת בשנה</mark>, בתחילת החורף, כשעם שלם חוזר מן המקדש, אפשר לחכות. עדיין לא ביקשנו דבר, ורק דוחים מעט את ההתחלה.</p>
+      <p>דואגים לכל יהודי שיגיע הביתה בשלום. ומיד אחר כך מבקשים גשם לכולם.</p>
+      <p class="bold-para">דוחים את בקשת הגשם פעם אחת בשנה למען עולי הרגל, אבל אי אפשר להיענות תמיד לכל הולך דרך, כי אז לא ירד גשם לעולם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · ארץ אשר עיני ה' בה</div>
+      <h3 class="story-title">🧥 ולמה לא בפסח?</h3>
+      <p>ומכאן עוד שאלה יפה.</p>
+      <p>אם דואגים כל כך לעולי הרגל שחוזרים מסוכות, <mark class="key">למה לא דואגים לעולים לפסח?</mark></p>
+      <p>ממשיכים לשאול גשם עד היום הראשון של פסח. היהודי שגר ליד נהר פרת יוצא לדרך כבר בתחילת ניסן. למה שלא נפסיק לבקש כבר אז, כדי שלא יירטב בדרכו לירושלים?</p>
+      <p><mark class="key">תשובה ראשונה:</mark> בתשרי חם. גם כשהתחזית מודיעה על גשם, אף אחד אינו יוצא מהבית עם מעיל. הגשם תופס את האדם לא מוכן. בסוף החורף כולם מצוידים מראש, וגם הגשם כבר מועט.</p>
+      <p><mark class="key">תשובה שנייה:</mark> יש הבדל גדול בין לדחות התחלה לבין לעצור. קל לומר "עוד לא נתחיל". קשה הרבה יותר להפסיק בקשה שכבר מבקשים.</p>
+      <p><mark class="key">תשובה שלישית</mark>, ויש בה יסוד גדול בנפש האדם.</p>
+      <p>מי שהולך <mark class="key">אל מטרה</mark> אינו מרגיש בקשיים. העולים לבית המקדש צועדים בשמחה ובשירה, והגשם אינו מפריע להם כלל.</p>
+      <p>אבל מי שכבר חוזר הביתה, והמטרה מאחוריו, מתלונן על כל דבר קטן. חם לו, קר לו, חסר לו.</p>
+      <p>ועוד: בזיכרון נשאר הסוף. מי שהדרך אל המקדש הייתה לו קשה, יזכור את המקדש. מי שנרטב בדרך חזרה, יזכור את הגשם.</p>
+      <p><b>תנו לאדם מטרה, והוא לא ירגיש את הגשם.</b></p>
+      <p class="bold-para">בסוף החורף אין מפסיקים לשאול גשם לכבוד העולים לפסח, כי הם מוכנים לגשם, כי קשה לעצור בקשה שהתחילה, וכי מי שהולך אל מטרה אינו מרגיש בקושי.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/3ERft65SK0g" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/A6B8nn--im8" target="_blank" rel="noopener">שיעור 2</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ברכה שכמעט נשכחה</div>
+      <h3 class="story-title">🌾 שלוש ברכות על גשם אחד</h3>
+      <p>לא על ברק ולא על רעם. על הגשם עצמו.</p>
+      <p><mark class="key">המשנה במסכת ברכות</mark> קובעת שכאשר יורדים גשמים, מברכים. זו הלכה שכמעט אינה ידועה, כי פרטיה נראים מסובכים. ננסה לעשות בה סדר.</p>
+      <p>הגמרא מונה <mark class="key">שלוש אפשרויות</mark>:</p>
+      <ul class="story-list">
+        <li>מי שיש לו שדה משלו מברך <mark class="key">שהחיינו</mark>.</li>
+        <li>מי שיש לו שדה בשותפות עם אחר מברך <mark class="key">הטוב והמטיב</mark>. טוב לו, ומטיב גם לחברו.</li>
+        <li>ומי שאין לו שדה כלל? גם הוא מודה. הוא אומר נוסח מיוחד, שפותח במילים <mark class="key">מודים אנחנו לך</mark>.</li>
+      </ul>
+      <p>וזו לשונו:</p>
+      <blockquote class="story-quote">"מודים אנחנו לך ה' אלוקינו ואלוקי אבותינו, על כל טיפה וטיפה שהורדת לנו."</blockquote>
+      <p>משם ממשיכים במילים המוכרות מתפילת "נשמת כל חי": "ואילו פינו מלא שירה כים...", ומסיימים בברכה: "ברוך אתה ה', א-ל רוב ההודאות".</p>
+      <p>"שדה" פירושו קרקע חקלאית שזקוקה לגשם. ומה דינו של מי שיש לו רק גינה ליד הבית, עם כמה עצי פרי? זה כבר אינו פשוט, והדבר צריך בירור.</p>
+      <p>דבר אחד ברור: כל אחד מודה. גם מי שאין לו רגב אדמה אחד שמח בגשם שירד לעולם.</p>
+      <p class="bold-para">על הגשמים מברך בעל שדה "שהחיינו", שותף בשדה "הטוב והמטיב", ומי שאין לו שדה אומר "מודים אנחנו לך על כל טיפה וטיפה".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ברכה שכמעט נשכחה</div>
+      <h3 class="story-title">🐓 גם על שכל של תרנגול</h3>
+      <p>למה <mark class="key">"על כל טיפה וטיפה"</mark>? למה לא פשוט "על הגשם"?</p>
+      <p>כי כך מודים. מי שמודה באמת אינו מודה רק על הסך הכול. הוא מודה <mark class="key">גם על הדבר הקטן ביותר</mark>.</p>
+      <p>אנחנו מכירים את זה מן הבוקר.</p>
+      <p>הברכה הראשונה בברכות השחר היא "הנותן לשכוי בינה להבחין בין יום ובין לילה". <mark class="key">השכוי הוא התרנגול</mark>.</p>
+      <p>ולמה פותחים את היום בתודה על התרנגול?</p>
+      <p>לפני שאדם מודה על עיניו, על בגדיו ועל צעדיו, עליו להודות על <mark class="key">השכל</mark>. בלי שכל אין מי שיודה.</p>
+      <p>ועל איזה שכל מודים קודם? לא על המוח שיודע לחשב תקופות ולוחות שנה. מתחילים מן השכל הפשוט ביותר שיש בבריאה. שכל של תרנגול, שכל מה שהוא יודע הוא להבחין בין יום ללילה.</p>
+      <p>גם על זה צריך להודות. גם מי שזה כל שכלו חייב תודה לבורא עולם.</p>
+      <p>וכך בגשם. אין מחכים לסוף החורף כדי לסכם כמה ירד. מודים על <mark class="key">כל טיפה, אחת אחת</mark>.</p>
+      <p class="bold-para">מודים על כל טיפה לחוד, כשם שבברכות השחר מתחילים להודות מן השכל הפשוט ביותר, זה שמבחין בין יום ללילה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ברכה שכמעט נשכחה</div>
+      <h3 class="story-title">📅 מתי מברכים בשם ומלכות?</h3>
+      <p>הגמרא לא פירשה מתי בדיוק מברכים. על כל גשם? רק על הראשון?</p>
+      <p>היסוד הוא שהגשם <mark class="key">חסד ומתנה מיוחדת</mark>. בשנה שבה הורגש מחסור, תיקנו חכמים שכל אחד ואחד יודה כשהגשם מגיע.</p>
+      <p>ומכאן שלושה כללים.</p>
+      <p><mark class="key">כלל ראשון:</mark> לא ירד גשם עד י"ז בחשוון, ואחר כך ירד. מברכים בשם ומלכות.</p>
+      <p>מניין התאריך? מן המשנה בתענית. מי"ז בחשוון, אם לא ירדו גשמים, היחידים מתחילים להתענות. משמע שמאותו יום כבר שרויים בצער.</p>
+      <p><mark class="key">כלל שני:</mark> ירדו גשמים, ואז באה הפסקה של <mark class="key">ארבעים יום</mark> באמצע החורף, או שהייתה מצוקה מחמת עצירת גשמים. כשהגשם חוזר, מברכים בשם ומלכות.</p>
+      <p><mark class="key">כלל שלישי:</mark> בארץ ישראל, הגשם הראשון שיורד אחרי סוכות, גם אם ירד לפני י"ז בחשוון. כאן יש ספק. מצד אחד עוד לא הגענו לצער. מצד שני, בארץ מחכים לגשם כל כך, שתמיד שמחים בגשם הראשון. לכן ראוי להודות, אבל <mark class="key">בלי שם ומלכות</mark>.</p>
+      <p>ואם ירד גשם בתוך חג הסוכות או לפניו, אין מברכים כלל.</p>
+      <p>בקיצור: לא ירד עד י"ז בחשוון, בשם. ירד קודם, בלי שם. ירד לפני סוף סוכות, לא מברכים.</p>
+      <p class="bold-para">מברכים בשם ומלכות כשהגשם יורד אחרי י"ז בחשוון בלי שירד קודם, או אחרי הפסקה של ארבעים יום, ובגשם ראשון מוקדם יותר מודים בלי שם ומלכות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ברכה שכמעט נשכחה</div>
+      <h3 class="story-title">💧 חתן לקראת כלה</h3>
+      <p>כמה גשם צריך לרדת כדי לברך?</p>
+      <p>כמה טיפות על החלון אינן מספיקות. הגמרא נותנת סימן, ובלשון ציורית מאוד: <mark class="key">"משיצא חתן לקראת כלה"</mark>.</p>
+      <p>מה פירוש?</p>
+      <p>כשהגשם יורד בכמות יפה, נקווית על האדמה <mark class="key">שכבה של מים</mark>. כל טיפה שנופלת לתוכה מקפיצה מן המים בועות וטיפות קטנות, שעולות מלמטה לקראת הטיפה היורדת מלמעלה.</p>
+      <p>זו יורדת וזו עולה כנגדה. כחתן שיוצא לקראת כלתו.</p>
+      <p><mark class="key">ועד מתי אפשר לברך?</mark></p>
+      <p>אין צורך לברך דווקא ברגע שרואים את הגשם. הזמן נמשך <mark class="key">כל אותו היום, עד השקיעה</mark>. מי שנזכר אחר כך, יאמר את ההודאה בלי שם ומלכות.</p>
+      <p>כדי להבין עד כמה הברכה הזאת אמיתית, די להיזכר בשנה שבה פרצה השרפה הגדולה בכרמל. חודשים לא ירדה טיפה. האוויר היה יבש, הצומח היה יבש, וגפרור אחד הספיק להצית יער שלם.</p>
+      <p>הגשם הראשון ירד באותה שנה רק סביב חנוכה.</p>
+      <p>ביום כזה אין צורך להסביר לאיש מה פירוש "מודים אנחנו לך". ביום כזה כולם יכלו לברך, <mark class="key">בשם ומלכות</mark>.</p>
+      <p>הנוסח ארוך, וקשה לאומרו בעל פה. כדאי להכין אותו מראש, כדי שיהיה מוכן ליום שבו יצא החתן לקראת הכלה.</p>
+      <p class="bold-para">שיעור הגשם לברכה הוא כשהמים עומדים על האדמה והטיפות מעלות בועות לקראתן, ואפשר לברך כל אותו היום עד השקיעה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · ברכה שכמעט נשכחה</div>
+      <h3 class="story-title">🫒 ומה בשנת השמיטה?</h3>
+      <p>שאלה מעניינת: בשנת השמיטה, כשאין עובדים את האדמה, <mark class="key">האם היו מתענים על עצירת גשמים?</mark></p>
+      <p>ייתכן שהתשובה קשורה למחלוקת גדולה בהלכות שביעית.</p>
+      <p>ההלכה מתירה להשקות עצים בשמיטה כדי להעמיד אותם, שלא ימותו. אבל מה פירוש "שלא ימותו"?</p>
+      <p>רוב העצים, כמו עץ הזית, אינם מתים משנה אחת בלי השקיה. רק היבול קטֵן, או שהפירות אובדים.</p>
+      <p><mark class="key">הרב קוק</mark> סבר שההיתר נאמר רק כדי שהעץ עצמו לא ימות. בשביל הפירות אסור להשקות.</p>
+      <p><mark class="key">החזון איש</mark> חידש חידוש גדול: מותר להשקות <mark class="key">גם כדי שהפירות לא יאבדו</mark>.</p>
+      <p>מדוע הקל כל כך? החזון איש רצה שתהיה דרך של ממש לקיים את השמיטה בלי היתר המכירה. לשם כך חיפש צדדים להקל בנושאים רבים, כדי שחקלאי שומר שביעית יוכל להתקיים.</p>
+      <p>ועל החידוש הזה נשען <mark class="key">אוצר בית דין</mark>. בלי השקיה לא היו פירות, ולא היה לבית הדין מה לחלק.</p>
+      <p>ומכאן לשאלתנו. אם הפירות אינם מעניינו של החקלאי בשמיטה, מי ידאג לגשם? ואם מותר ואף ראוי לקיים אותם, ודאי שיתפללו עליהם.</p>
+      <p>השאלה לא הוכרעה כאן. ורבים סוברים שגם בשמיטה התענו.</p>
+      <p class="bold-para">השאלה אם התענו על גשמים בשמיטה נוגעת למחלוקת הרב קוק והחזון איש, אם מותר להשקות בשביעית גם כדי להציל את הפירות.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/A6B8nn--im8" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · אמרתי "ותן ברכה"</div>
+      <h3 class="story-title">🛤️ ארבע תחנות לתיקון</h3>
+      <p>מז' בחשוון אומרים "ותן טל ומטר לברכה". אבל הלשון רגילה לנוסח הקיץ, ובשבועות הראשונים קל מאוד להתבלבל.</p>
+      <p>מה עושה מי שאמר <mark class="key">"ותן ברכה"</mark>? הכול תלוי היכן נזכר.</p>
+      <p><mark class="key">תחנה ראשונה:</mark> נזכר בעודו בתוך ברכת השנים. חוזר, אומר "ותן טל ומטר לברכה", וממשיך.</p>
+      <p><mark class="key">תחנה שנייה:</mark> כבר חתם את הברכה והמשיך הלאה. לא קרה אסון. הוא לא אמר דבר רע, רק החסיר בקשה. הוא ממשיך בתפילתו, וכשמגיע ל"שמע קולנו", לפני המילים "כי אתה שומע", מוסיף שם: "ותן טל ומטר לברכה".</p>
+      <p><mark class="key">תחנה שלישית:</mark> שכח גם שם, ונזכר ב"רצה" או ב"מודים". עכשיו כבר חייבים לחזור. ולאן? אל <mark class="key">ברך עלינו</mark>.</p>
+      <p>ולמה לא אל "שמע קולנו"? אם כבר חוזרים, חוזרים אל המקום שבו תיקנו חכמים את הבקשה מלכתחילה.</p>
+      <p><mark class="key">תחנה רביעית:</mark> סיים את התפילה כולה. חוזר ומתפלל מן ההתחלה.</p>
+      <p class="bold-para">מי ששכח "ותן טל ומטר" מתקן לפי המקום שבו נזכר: בתוך הברכה, בשמע קולנו, בחזרה לברך עלינו, או בתפילה חוזרת.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · אמרתי "ותן ברכה"</div>
+      <h3 class="story-title">🔁 תשעים פעמים בדרך</h3>
+      <p>ומה עושה מי שסיים את הברכה, ופשוט <mark class="key">אינו זוכר מה אמר</mark>?</p>
+      <p>כאן הולכים אחרי ההרגל. <mark class="key">עד שלושים יום</mark> מתחילת השאלה, חזקה על הלשון שאמרה מה שהורגלה לומר כל הקיץ. לכן הוא נוהג כמי ששכח.</p>
+      <p>אחרי שלושים יום, הלשון כבר התרגלה לנוסח החדש, ואינו צריך לחזור.</p>
+      <p>ויש מי שאינו רוצה לחיות חודש שלם בספק. הוא מקצר את הדרך: אומר את הנוסח <mark class="key">תשעים פעמים</mark> ברצף.</p>
+      <p>אפשר לעשות זאת בהליכה מן הבית לבית הכנסת. אומרים את סוף המשפט הקודם יחד עם הבקשה: "ואת כל מיני תבואתה לטובה, ותן טל ומטר לברכה". שוב ושוב, תשעים פעם.</p>
+      <p>בנוסח הספרדים, שבו ברכת השנים בחורף פותחת במילים "ברך עלינו", מחברים את סוף הברכה הקודמת אל תחילת הברכה הזאת: "רופא חולי עמו ישראל, ברך עלינו".</p>
+      <p>מי שעשה כך, לשונו כבר <mark class="key">רגילה בנוסח החורף</mark>, ושוב אינו צריך לחשוש.</p>
+      <p class="bold-para">מי שמסופק מה אמר בתוך שלושים יום חוזר, ויש נוהגים לומר את הנוסח תשעים פעמים כדי להרגיל את הלשון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · אמרתי "ותן ברכה"</div>
+      <h3 class="story-title">😅 ומי ששכח גם בפעם השנייה?</h3>
+      <p>יש שאלות שנולדות רק בדור של אנשים מפוזרים.</p>
+      <p>מעשה באדם שבא אל הרב, נבוך כולו.</p>
+      <p>"התפללתי שמונה עשרה. בברך עלינו ריחפתי, ואמרתי 'ותן ברכה'. לא נורא, אמרתי לעצמי, אשלים בשמע קולנו. אבל גם שם ריחפתי.</p>
+      <p>נזכרתי במודים. ידעתי את ההלכה, וחזרתי אל ברך עלינו. ו... שוב אמרתי 'ותן ברכה'.</p>
+      <p>התעוררתי ב'תקע בשופר'. <mark class="key">מה אני עושה עכשיו?</mark>"</p>
+      <p>ולשאלה יש שני צדדים.</p>
+      <p><mark class="key">צד אחד:</mark> ימשיך כרגיל עד שמע קולנו, ויבקש שם. אבל את הברכות שבדרך כבר אמר פעם אחת. למה לומר אותן שוב? אולי ידלג היישר לשמע קולנו.</p>
+      <p><mark class="key">צד שני:</mark> אולי אדם כזה, שכבר הוכיח את עצמו, צריך לחזור דווקא אל ברך עלינו. ואולי להפך: אם נחזיר אותו, הוא רק ישכח שוב.</p>
+      <p>וההכרעה: <mark class="key">אין משנים את ההלכה</mark> בשביל מקרים משונים. הוא נוהג ככל אדם שחתם את ברכת השנים בלי הבקשה. ממשיך ברכה אחר ברכה, ובשמע קולנו אומר "ותן טל ומטר לברכה".</p>
+      <p>ובתקווה שזה לא יקרה שוב.</p>
+      <p>ויהי רצון שיהיה לכולנו חורף טוב ובריא, ושנזכה להודות לקדוש ברוך הוא על כל טיפה וטיפה.</p>
+      <p class="bold-para">גם מי שחזר לברך עלינו ושוב שכח, נוהג כהלכה הרגילה: ממשיך ומבקש בשמע קולנו.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/A6B8nn--im8" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/3ERft65SK0g · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"שני תאריכים לגשם אחד","icon":"🗓️","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"📖"},{"id":2,"title":"ארבע תקופות","icon":"☀️"},{"id":3,"title":"הכלל של שמואל","icon":"🧮"},{"id":4,"title":"אחד עשר ימים שנעלמו","icon":"⏳"}]},{"id":2,"name":"שישים יום, אבל ממתי?","icon":"🧭","color":"#6d28d9","stories":[{"id":5,"title":"התקופה שזזה","icon":"📐"},{"id":6,"title":"מה יקרה בשנת 2100","icon":"🔭"},{"id":7,"title":"פעם בעשרים ושמונה שנה","icon":"🌞"},{"id":8,"title":"הלוח שלא טועה","icon":"🌙"}]},{"id":3,"name":"ארץ אשר עיני ה' בה","icon":"🏞️","color":"#e08e00","stories":[{"id":9,"title":"למה בארץ לפי חשוון?","icon":"👁️"},{"id":10,"title":"עד שיגיע האחרון","icon":"🚶"},{"id":11,"title":"וכהן גדול מתפלל להפך","icon":"🙅"},{"id":12,"title":"ולמה לא בפסח?","icon":"🧥"}]},{"id":4,"name":"ברכה שכמעט נשכחה","icon":"🙏","color":"#1e88b8","stories":[{"id":13,"title":"שלוש ברכות על גשם אחד","icon":"🌾"},{"id":14,"title":"גם על שכל של תרנגול","icon":"🐓"},{"id":15,"title":"מתי מברכים בשם ומלכות?","icon":"📅"},{"id":16,"title":"חתן לקראת כלה","icon":"💧"},{"id":17,"title":"ומה בשנת השמיטה?","icon":"🫒"}]},{"id":5,"name":"אמרתי \"ותן ברכה\"","icon":"🤦","color":"#c62b6b","stories":[{"id":18,"title":"ארבע תחנות לתיקון","icon":"🛤️"},{"id":19,"title":"תשעים פעמים בדרך","icon":"🔁"},{"id":20,"title":"ומי ששכח גם בפעם השנייה?","icon":"😅"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
