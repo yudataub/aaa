@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 הבאר ששרה</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 הבאר ששרה</h1>
+  <p>מרים הנביאה, באר המים שליוותה את ישראל במדבר, ושלוש האהבות שמחברות את עם ישראל לבוראו: מה אפשר ללמוד מהאישה שידעה תמיד שעוד יהיה טוב</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ הבאר ששרה" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/M9-i27qpR7c?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/M9-i27qpR7c/hqdefault.jpg" alt="הבאר ששרה" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=M9-i27qpR7c" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנערה שלא התייאשה</div>
+      <h3 class="story-title">📖 לפני שמתחילים</h3>
+      <p>ארבעים שנה הלכו ישראל במדבר. בלי נהר, בלי גשם, בלי ברז.</p>
+      <p>ובכל זאת היו להם מים. <mark class="key">באר אחת</mark>, שהלכה איתם ממקום למקום.</p>
+      <p>חז"ל קוראים לה על שם אישה אחת: <mark class="key">בארה של מרים</mark>.</p>
+      <p>הספר הזה שואל שאלה פשוטה: <mark class="key">מה הקשר בין מרים לבאר?</mark> למה דווקא בזכותה זכו ישראל למים?</p>
+      <p>כדי לענות נכיר קודם את מרים עצמה. ילדה שעומדת מול אביה, גדול הדור, ואומרת לו: אל תתייאש. נערה שעומדת על שפת היאור ומחכה לנס. אישה שיוצאת ממצרים עם תוף ביד, עוד לפני שידעה על מה תשיר.</p>
+      <p>משם נגיע לנשות ישראל שהלכו בדרכה, ולשאלה קטנה ומפתיעה: למה נשים אוהבות פרחים?</p>
+      <p>ובסוף נלמד מ<mark class="key">המהר"ל</mark> שהמן, ענני הכבוד והבאר הם שלוש אהבות. אהבת ה' אלינו, האהבה שבינינו, ו<mark class="key">האהבה שלנו אליו</mark>.</p>
+      <p>את האהבה השלישית מסמלת הבאר. היא עולה מלמטה למעלה, עד שהלב עולה על גדותיו ופורץ בשיר.</p>
+      <p class="bold-para">מרים הנביאה מלמדת לראות טוב ולקוות, ובזכותה ליוותה את ישראל באר שמסמלת את האהבה שעולה מלמטה למעלה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנערה שלא התייאשה</div>
+      <h3 class="story-title">🏜️ הגזירה שפסחה על הנשים</h3>
+      <p>בפרשת שלח נגזרה גזירה קשה. אחרי חטא המרגלים ימותו כל הגברים במדבר, חוץ מ<mark class="key">כלב בן יפונה ויהושע בן נון</mark>.</p>
+      <p>אבל הגזירה הזאת לא חלה על כולם.</p>
+      <p><mark class="key">על נשות ישראל לא נגזר.</mark> הנשים שיצאו ממצרים נכנסו לארץ. היוצאת מן הכלל היא מרים, שעליה הייתה גזירה מיוחדת מאת ה'.</p>
+      <p>חז"ל מדייקים זאת מלשון הכתוב על דור המדבר: "ולא נותר מהם איש". <mark class="key">איש, ולא אישה.</mark></p>
+      <p>למה? מה ראו הנשים שהגברים לא ראו?</p>
+      <p>מי שעובר על החומש בעיניים פקוחות מגלה שזה לא מקרה. מיציאת מצרים ועד הכניסה לארץ, בכל פעם שהגברים מתייאשים, הנשים ממשיכות להאמין.</p>
+      <p>גם לגברים יש הרבה מה ללמוד מהן.</p>
+      <p>וכמו שיש שלושה אבות, אברהם, יצחק ויעקב, כך יש לנשות ישראל אם שממנה הכול מתחיל: <mark class="key">מרים</mark>.</p>
+      <p class="bold-para">על הגברים נגזר למות במדבר אחרי חטא המרגלים, ואילו נשות ישראל נכנסו לארץ.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנערה שלא התייאשה</div>
+      <h3 class="story-title">👧 "למה התייאשת?"</h3>
+      <p>מצרים. פרעה גוזר: "כל הבן הילוד היאורה תשליכוהו".</p>
+      <p><mark class="key">עמרם, גדול הדור</mark>, שומע ואומר: בשביל מה להביא ילדים לעולם? הוא מגרש את אשתו. וכל ישראל הולכים בעקבותיו.</p>
+      <p>עם שלם מתייאש. עם ישראל עומד לפני כליה.</p>
+      <p>ואז באה <mark class="key">נערה צעירה</mark>, שיודעת תמיד לראות טוב. היא בטוחה שבורא עולם לא עוזב אותנו לעולם.</p>
+      <p>היא עומדת מול אביה הגדול ושואלת: <mark class="key">למה התייאשת?</mark></p>
+      <p>וכי בת לא שווה? היא לא תוכל לקיים מצוות?</p>
+      <p>ועוד: אפילו תינוק שנולד ומת מיד, כבר יש לו שכר.</p>
+      <p>ומי אמר שכולם ימותו? בעזרת ה' חלק יינצלו.</p>
+      <p>וכך היה. עמרם קיבל את דבריה ו<mark class="key">נשא בחזרה את יוכבד</mark>. וכל ישראל אחריו החזירו את נשותיהם.</p>
+      <p>ילדה אחת, שלא הסכימה להתייאש, החזירה עם שלם לחיים.</p>
+      <p class="bold-para">כשעמרם גירש את אשתו בגלל גזירת פרעה, בתו מרים שכנעה אותו לחזור, וכל ישראל חזרו בעקבותיו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנערה שלא התייאשה</div>
+      <h3 class="story-title">✨ אחות אהרן</h3>
+      <p>העם בגלות, ומצב הרוח ירוד. ומרים מגיעה עם נבואה שהפיחה רוח חיים בכולם: <mark class="key">עתידה אמי שתלד בן שיושיע את ישראל</mark>.</p>
+      <p>חז"ל לומדים זאת מן הפסוק "ותיקח מרים הנביאה אחות אהרן". למה <mark class="key">אחות אהרן, ולא אחות משה?</mark> משום שהתנבאה כשהייתה עדיין אחות אהרן בלבד, לפני שנולד משה.</p>
+      <p>וכשנולד משה <mark class="key">התמלא כל הבית כולו אור</mark>. עמד אביה ונשקה על ראשה. אמר לה: בתי, נתקיימה נבואתך.</p>
+      <p>ולמה מזכירה התורה את הנבואה דווקא אחרי שירת הים?</p>
+      <p>כי שם נאמר: "ויושע ה' ביום ההוא את ישראל". שם ראתה מרים בעיניה איך התקיימה נבואתה עד תומה. הבן שהבטיחה אכן הושיע את ישראל.</p>
+      <p>היא הייתה מלאה הודיה לבורא עולם. <mark class="key">לקחה את התוף ושרה.</mark></p>
+      <p class="bold-para">מרים התנבאה שאמה תלד את מושיע ישראל, ואת התגשמות הנבואה ראתה במלואה על שפת הים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנערה שלא התייאשה</div>
+      <h3 class="story-title">🌾 מרחוק, לדעה</h3>
+      <p>עברו שלושה חודשים, ואי אפשר עוד להסתיר את התינוק. צריך להניח את משה ביאור.</p>
+      <p>שוב כולם מתייאשים.</p>
+      <p>אותו אב שנשק לה על ראשה עומד עכשיו ו<mark class="key">טופח לה על ראשה</mark>: בתי, היכן נבואתך?</p>
+      <p>ומה עושה מרים?</p>
+      <p>"ותתצב אחותו מרחוק <mark class="key">לדעה מה ייעשה לו</mark>".</p>
+      <p>היא לא הולכת לבכות. היא הולכת לדעת. היא בטוחה שעכשיו יקרה נס, ובאה לראות <mark class="key">איך הוא יקרה</mark>.</p>
+      <p>והנס קרה. בת פרעה מוצאת את התיבה, ומרים פונה אליה בחוכמה ודואגת ש<mark class="key">אמו של התינוק היא שתניק אותו</mark>.</p>
+      <p>קל להאמין אחרי שהישועה באה. מרים האמינה כשהתיבה עוד שטה בין קני הסוף.</p>
+      <p class="bold-para">כשהושלך משה ליאור ואביה התייאש, מרים עמדה מרחוק בביטחון גמור שיקרה נס.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנערה שלא התייאשה</div>
+      <h3 class="story-title">🥁 תופים מהבית</h3>
+      <p>ישראל יוצאים ממצרים בחיפזון. אין זמן אפילו לבצק להחמיץ.</p>
+      <p>ומה לוקחות הנשים? <mark class="key">תופים.</mark></p>
+      <p>למה תופים? אמרה להן מרים: נשים יקרות, עוד יהיו ניסים. עוד נצטרך לשיר לבורא עולם. בואו נכין כבר עכשיו את התופים.</p>
+      <p><mark class="key">זו מהותה של מרים.</mark> תמיד לראות טוב. עוד יהיה טוב. ודאי בורא עולם אוהב אותנו. לכן לוקחים תופים מראש.</p>
+      <p>וכשנקרע הים זה כבר היה מוכן: "ותיקח מרים הנביאה אחות אהרן את התוף בידה, <mark class="key">ותצאן כל הנשים אחריה</mark> בתופים ובמחולות".</p>
+      <p>מאז ועד היום יוצאות נשות ישראל בדרכה של מרים, לשיר לבורא עולם.</p>
+      <p><b>אמונה אמיתית מכינה את התוף עוד לפני שרואים את הים נקרע.</b></p>
+      <p class="bold-para">נשות ישראל הכינו תופים עוד במצרים, כי מרים לימדה אותן שהניסים עוד יבואו וצריך להתכונן לשיר.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/M9-i27qpR7c" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · למה נשים אוהבות פרחים</div>
+      <h3 class="story-title">🪞 בזכות נשים צדקניות</h3>
+      <p>מרים לא נשארה לבדה. היא השפיעה על כל נשות דורה.</p>
+      <p><mark class="key">דרש רבי עקיבא:</mark> בזכות נשים צדקניות שהיו באותו הדור נגאלו ישראל ממצרים.</p>
+      <p>מה עשו?</p>
+      <p>הגברים חוזרים מעבודת הפרך שבורים ועייפים. אין להם כוח לכלום, ודאי לא לחשוב על ילדים.</p>
+      <p>והנשים היו יוצאות אליהם לשדה ומביאות להם מאכל ומשתה. נוטלות את <mark class="key">המראות</mark> ומשדלות אותם בדברים: בואו נביא ילדים לעולם.</p>
+      <p>על כך נאמר: "<mark class="key">תחת התפוח עוררתיך</mark>".</p>
+      <p>הן לא התייאשו. בעיצומו של השעבוד, כשנראה שאין עתיד, הן בנו את העתיד.</p>
+      <p class="bold-para">כשהגברים במצרים כבר לא יכלו, הנשים לא התייאשו ודאגו שיהיה לעם ישראל המשך.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · למה נשים אוהבות פרחים</div>
+      <h3 class="story-title">🌙 הנזמים שנשארו על האוזן</h3>
+      <p>חטא העגל. אהרן אומר לעם: "<mark class="key">פרקו נזמי הזהב</mark> אשר באוזני נשיכם".</p>
+      <p>אבל הנשים לא רצו. הן לא נתנו את תכשיטיהן לעגל.</p>
+      <p>גם כשמשה מתעכב, והמחנה כולו נבהל ומחפש תחליף, הן נשארות נאמנות.</p>
+      <p>ומה קיבלו בזכות זה? <mark class="key">את ראש חודש.</mark></p>
+      <p>ומה שמחים בראש חודש?</p>
+      <p>בקידוש לבנה אנחנו אומרים: "וללבנה אמר שתתחדש, עטרת תפארת לעמוסי בטן, שהם <mark class="key">עתידים להתחדש כמותה</mark>".</p>
+      <p>הלבנה אומרת לנו: גם אם אתה רואה עכשיו חושך גדול, אל תדאג. עוד יפציע האור. עוד הכול יזרח.</p>
+      <p>זו מהותה של האישה. לכן היא שקיבלה את ראש חודש, היום שמסמל את <mark class="key">הישועה שוודאי תגיע</mark>.</p>
+      <p class="bold-para">בחטא העגל סירבו הנשים לתת את תכשיטיהן, ובזכות זה קיבלו את ראש חודש.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · למה נשים אוהבות פרחים</div>
+      <h3 class="story-title">⛰️ "תנה לנו אחוזה"</h3>
+      <p>המרגלים חוזרים ואומרים: "לא נוכל לעלות".</p>
+      <p>הגברים שומעים ובוכים. ומה אומרות הנשים? מה שבורא עולם הבטיח, בורא עולם יקיים. <mark class="key">אין ייאוש בעולם.</mark></p>
+      <p>חז"ל מדגישים את ההבדל. <mark class="key">רבי נתן אומר:</mark> יפה כוח נשים מכוח אנשים.</p>
+      <p>אנשים אומרים: "<mark class="key">נתנה ראש ונשובה מצרימה</mark>".</p>
+      <p>ונשים אומרות: "<mark class="key">תנה לנו אחוזה</mark> בתוך אחי אבינו".</p>
+      <p>אלה בנות צלפחד. הארץ עוד רחוקה, והדור כולו נע במדבר. והן כבר עומדות ומבקשות את חלקן בה.</p>
+      <p>גם כשכולם מתייאשים, הנשים נשארות נאמנות להבטחה. ה' אמר שיביא אותנו, והוא יביא. מחכים ומצפים לישועתו, ובשום אופן לא מתייאשים.</p>
+      <p>זו מעלתן של נשות ישראל. ובגללה לא נגזרה עליהן הגזירה.</p>
+      <p class="bold-para">בחטא המרגלים אמרו האנשים "נתנה ראש ונשובה מצרימה", והנשים ביקשו נחלה בארץ.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · למה נשים אוהבות פרחים</div>
+      <h3 class="story-title">🌷 פרח, כשמו</h3>
+      <p>שאלה קטנה, שכל בעל שואל את עצמו לפחות פעם אחת: <mark class="key">למה נשים אוהבות פרחים?</mark></p>
+      <p>פרח לא אוכלים. מחר או מחרתיים הוא נובל. מה יש בו?</p>
+      <p>התשובה נמצאת בכל מה שראינו עד כאן.</p>
+      <p>אישה רוצה תמיד לחשוב ש<mark class="key">עוד יהיה טוב</mark>. החיים יהיו פורחים. הנישואין יהיו פורחים. העולם כולו יפרח ויתחדש.</p>
+      <p><mark class="key">פרח, כשמו: הכול פורח.</mark></p>
+      <p>מרים עם התוף. הנשים עם המראות. בנות צלפחד עם האחוזה. הלבנה שמתחדשת. כולן אומרות אותו דבר: גם אם עכשיו יש מדבר, עוד תהיה כאן פריחה.</p>
+      <p>ואת זה צריכים הגברים ללמוד מהן.</p>
+      <p>מי שמביא הביתה פרחים מביא בעצם <mark class="key">תקווה</mark>.</p>
+      <p class="bold-para">אישה אוהבת פרחים כי היא רוצה תמיד לחשוב שעוד יהיה טוב ושהכול עוד יפרח.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · למה נשים אוהבות פרחים</div>
+      <h3 class="story-title">💪 קווה, ושוב קווה</h3>
+      <p>דוד המלך אומר: "<mark class="key">קוה אל ה', חזק ויאמץ לבך, וקוה אל ה'</mark>".</p>
+      <p>למה פעמיים "קוה"?</p>
+      <p><mark class="key">המלבי"ם מסביר</mark> שהתקווה לה' שונה מתקווה לבשר ודם בשני דברים.</p>
+      <p><mark class="key">הראשון:</mark> מי שמקווה לאדם, "תוחלת ממושכה מחלה לב". הציפייה מחלישה אותו. אבל המקווה לה', אדרבה: "חזק ויאמץ לבך". הקיווי עצמו נותן חוזק ואומץ.</p>
+      <p><mark class="key">השני:</mark> בתקווה לאדם, התקווה היא רק אמצעי להשיג את המבוקש. אבל הקיווי לה' הוא תכלית לעצמו. מקווים, מתחזקים, וחוזרים ומקווים.</p>
+      <p>ולמה? כי הקיווי נוטע באדם ידיעה נפלאה: יש בורא לעולם שרוצה בהצלחתך, <mark class="key">שאוהב אותך</mark> ורוצה להיטיב לך יותר ממה שאתה רוצה בעצמך.</p>
+      <p>ואולי זו גופא המטרה של הקושי. אילו היה הכול טוב, היינו שוכחים את בורא עולם ולא מצפים לו. עכשיו, כשקשה, אנחנו מצפים.</p>
+      <p>נלמד מהנשים שלא האמינו למרגלים. בורא עולם הבטיח, בורא עולם יקיים. בסוף הכול יפרח.</p>
+      <p class="bold-para">המלבי"ם מבאר שהתקווה לה' שונה מכל תקווה: היא מחזקת את הלב, והיא תכלית בפני עצמה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/M9-i27qpR7c" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מוביל המים של המדבר</div>
+      <h3 class="story-title">🎁 שלושה פרנסים, שלוש מתנות</h3>
+      <p><mark class="key">במדרש אומר רבי יוסי:</mark> שלושה פרנסים טובים עמדו לישראל, ואלו הם: משה, אהרן ומרים.</p>
+      <p>ובזכותם ניתנו לישראל שלוש מתנות טובות: <mark class="key">הבאר, המן וענני הכבוד</mark>.</p>
+      <p>המן בזכות משה. ענני הכבוד בזכות אהרן. הבאר בזכות מרים.</p>
+      <p><mark class="key">מתה מרים, פסקה הבאר.</mark> זה מה שקוראים בפרשת חוקת: "ותמת שם מרים", ומיד אחר כך: "ולא היה מים לעדה". והבאר חזרה בזכות משה ואהרן.</p>
+      <p>מת אהרן, נסתלקו ענני הכבוד. וחזרו שניהם, הבאר והענן, בזכות משה.</p>
+      <p>מת משה, נסתלקו שלושתם ולא חזרו עוד. ישראל עמדו כבר על סף הארץ, ולא נזקקו להם עוד.</p>
+      <p>המתנות האלה אינן מקריות. מידתו של הקדוש ברוך הוא היא <mark class="key">מידה כנגד מידה</mark>. אם המים באו בזכות מרים, יש קשר בין מרים למים.</p>
+      <p>נחפש אותו.</p>
+      <p class="bold-para">המן ניתן בזכות משה, ענני הכבוד בזכות אהרן והבאר בזכות מרים, וכשמתו נסתלקו המתנות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מוביל המים של המדבר</div>
+      <h3 class="story-title">🌵 המדבר שפורח</h3>
+      <p>כדי להבין מה הייתה הבאר, צריך להבין מה הוא מדבר.</p>
+      <p>במדבר אי אפשר לגדל כלום. גם לגור בו כמעט אי אפשר. אלפי שנים חיו שם רק נוודים מעטים, בדוחק.</p>
+      <p>ועם שלם חי שם ארבעים שנה. איך? הייתה להם באר. <mark class="key">מוביל המים הארצי</mark> של אותם ימים.</p>
+      <p>הנביא אומר: "ישושום מדבר וצייה, ותגל ערבה <mark class="key">ותפרח כחבצלת</mark>".</p>
+      <p>הנבואה הזאת יכלה להתקיים רק בימינו. פעם לא היה מוביל מים, ולא הייתה דרך להפריח מדבר.</p>
+      <p>מי שרוצה לראות אותה בעיניו, שייסע ל<mark class="key">מעלה אדומים</mark>. מקום מדברי לגמרי. ובלב המדבר עומדת עיר יפה ופורחת.</p>
+      <p>ואולי זה גם ההסבר לשאלה ישנה. בפרשת מסעי נגמר גבול הארץ מעט מדרום לים המלח, ובמקומות אחרים בתורה הגבול מגיע עד ים סוף. אחד מרבני דורנו מציע: משה לא בא לומר שהארץ נגמרת שם. הוא חילק לשבטים את <mark class="key">המקומות שאפשר היה לגור בהם</mark>. נחלה במדבר, בלי מים, לא רצה אף שבט.</p>
+      <p>זו רק אפשרות אחת, והנושא רחב. אבל היא ממחישה היטב מה שווים מים במדבר.</p>
+      <p class="bold-para">בלי מים אין חיים במדבר; הבאר הייתה מוביל המים של דור המדבר, וכמוה המדבר שפורח בימינו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מוביל המים של המדבר</div>
+      <h3 class="story-title">👀 מי שעמדה על המים</h3>
+      <p><mark class="key">רבנו בחיי</mark> כותב בפרשת חוקת: כשמתה מרים הסתלקה הבאר מיד, כי הבאר הייתה בזכותה. ומה הייתה זכותה במים? "ותתצב אחותו מרחוק".</p>
+      <p>התינוק הושלך ליאור. והיא <mark class="key">עמדה על המים</mark> לראות מה יהיה איתו.</p>
+      <p>זו לא הייתה סתם סקרנות של אחות. אביה כעס עליה: איפה הנבואה שלך? והיא לא התייאשה. היא האמינה בישועת ה' והלכה לראות את חסדיו.</p>
+      <p>ובאמת זכתה לסייע בהצלה. בחוכמתה דאגה שהתינוק יינק מאמו.</p>
+      <p>מרים עבדה את ה' על המים. שם התגלתה האמונה שלה, ושם ניצל מושיעם של ישראל.</p>
+      <p>לכן <mark class="key">מידה כנגד מידה</mark>: היא שעמדה על המים בשביל ילד אחד, זכתה שבזכותה יהיו מים <mark class="key">לרווח ולהצלה בלב המדבר</mark> לעם שלם שצמא.</p>
+      <p class="bold-para">רבנו בחיי: מרים עמדה על היאור לשמור על אחיה והאמינה בישועה, ולכן בזכותה היו לישראל מים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מוביל המים של המדבר</div>
+      <h3 class="story-title">🍼 מים, ילדים ושירה</h3>
+      <p>ויש עוד שני טעמים.</p>
+      <p><mark class="key">טעם שני:</mark> מרים זכתה לבאר בזכות מה שהשתדלה בהצלת הילדים במצרים. היא ואמה היו מספקות להם <mark class="key">מים ומזון</mark>, ומחביאות אותם כדי שלא יושלכו ליאור. היא שדאגה שיהיו מים לתינוקות ישראל, זכתה שיבואו מים לישראל בזכותה.</p>
+      <p><mark class="key">טעם שלישי, במדרש תנחומא:</mark> בזכות מרים שאמרה <mark class="key">שירה על המים</mark>. על שפת ים סוף היא לא רק שרה. היא הוציאה אחריה את כל הנשים, בתופים ובמחולות.</p>
+      <p>המים גם מתאימים לשירה. מי באר <mark class="key">מתחדשים כל הזמן</mark>, וכך ישראל אומרים שירה כל הזמן.</p>
+      <p>שלושת הטעמים נכונים ויפים. שלושתם מספרים על מעשה טוב שעשתה מרים ליד מים.</p>
+      <p>אבל המהר"ל, כדרכו, לא מסתפק בכך. הוא שואל שאלה רחבה יותר: למה מן למשה, ענן לאהרן ובאר למרים? הוא מראה שכל מתנה מגלה את התפקיד המיוחד של בעליה בעבודת ה'.</p>
+      <p>אליו נגיע בפרק הבא. קודם נראה לאן הלכה הבאר.</p>
+      <p class="bold-para">עוד שני טעמים: מרים הצילה את ילדי ישראל והשקתה אותם, והיא שאמרה שירה על המים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מוביל המים של המדבר</div>
+      <h3 class="story-title">🎻 הבאר שבכינרת</h3>
+      <p>לאן נעלמה הבאר כשנכנסו ישראל לארץ?</p>
+      <p>חז"ל אומרים שהיא <mark class="key">נגנזה בטבריה</mark>, בכינרת.</p>
+      <p>ולמה דווקא שם?</p>
+      <p>חז"ל דורשים: למה נקרא שמה <mark class="key">טבריה</mark>? ש<mark class="key">טובה ראייתה</mark>.</p>
+      <p>אין מקום מתאים ממנה לבארה של מרים. האישה שכל חייה ראתה טוב, הבאר שלה שוכנת במקום שראייתו טובה.</p>
+      <p>ולמה <mark class="key">כינרת</mark>? מלשון כינור. האדם צריך לשיר ולזמר לה' תמיד.</p>
+      <p>מקור המים של ארץ ישראל הוא הכינרת. מקור השפע של ישראל הוא הכינור, <mark class="key">השירה לבורא עולם</mark>.</p>
+      <p>זו מהותה של מרים: עין שרואה טוב, ופה ששר.</p>
+      <p>והבאר שלה עדיין כאן, בלב הארץ, והארץ כולה שותה ממנה.</p>
+      <p class="bold-para">חז"ל אומרים שבאר מרים נגנזה בים של טבריה, מקום ששמו מדבר על ראייה טובה ועל שירה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/flmdVkt8ABE" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/M9-i27qpR7c" target="_blank" rel="noopener">שיעור 2</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שלוש אהבות</div>
+      <h3 class="story-title">🧭 המפתח של המהר"ל</h3>
+      <p><mark class="key">המהר"ל</mark> מגלה כאן דבר נפלא.</p>
+      <p>שלושה היו שהגישו את ישראל אל הקדוש ברוך הוא: משה, אהרן ומרים. והם כנגד <mark class="key">שלושה חיבורים</mark> שיש לעם ישראל.</p>
+      <ul class="story-list">
+        <li><mark class="key">חיבור ראשון, מלמעלה למטה:</mark> האהבה שהקדוש ברוך הוא אוהב את ישראל. זה משה, וזה המן.</li>
+        <li><mark class="key">חיבור שני, באמצע:</mark> האהבה שישראל אוהבים זה את זה. זה אהרן, ואלה ענני הכבוד.</li>
+        <li><mark class="key">חיבור שלישי, מלמטה למעלה:</mark> האהבה שישראל אוהבים את הקדוש ברוך הוא ומשתוקקים אליו. זו מרים, וזו הבאר.</li>
+      </ul>
+      <p>שלוש המתנות שבמדבר לא היו רק אוכל, צל ומים. כל אחת מהן היא ציור של אהבה אחת.</p>
+      <p>המהר"ל חוזר אל היסוד הזה במקומות רבים. לפעמים בלשון אחרת: האהבה שאדם מאמין שאוהבים אותו, האהבה שהוא אוהב את זולתו, והאהבה שהוא אוהב את בוראו.</p>
+      <p>נעבור עליהן אחת אחת.</p>
+      <p class="bold-para">המהר"ל מבאר שמשה, אהרן ומרים הם כנגד שלושה חיבורים של אהבה שיש לישראל, ושלוש המתנות מסמלות אותם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שלוש אהבות</div>
+      <h3 class="story-title">🍞 לחם מן השמיים</h3>
+      <p><mark class="key">משה</mark> מסמל את החיבור שבא <mark class="key">מלמעלה למטה</mark>: האהבה שהקדוש ברוך הוא אוהב את עמו.</p>
+      <p>כך אנחנו מברכים בכל יום: "<mark class="key">הבוחר בעמו ישראל באהבה</mark>".</p>
+      <p>זו האמונה הראשונה של יהודי. בורא עולם אוהב אותו. בכל מצב ובכל שעה.</p>
+      <p>ולכן בזכות משה בא <mark class="key">המן</mark>. מהו מן? לחם שיורד מן השמיים. האדם לא חרש, לא זרע ולא קצר. הוא יוצא בבוקר, והלחם מחכה לו על הארץ.</p>
+      <p>אין ציור ברור מזה לאהבה שיורדת מלמעלה.</p>
+      <p>מי שיודע שאוהבים אותו, הולך בעולם אחרת. גם במדבר.</p>
+      <p class="bold-para">המן שבא בזכות משה מסמל את אהבת ה' לישראל, אהבה שיורדת מלמעלה ושיהודי מאמין בה בכל מצב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שלוש אהבות</div>
+      <h3 class="story-title">🕊️ למה אתה לא מפחד?</h3>
+      <p>סיפור מן הימים שלפני <mark class="key">מלחמת ששת הימים</mark>.</p>
+      <p>ערבי אחד פגש בצפת <mark class="key">חסיד סלונים</mark>, ושאל אותו: תגיד, למה אתה לא מפחד? כל הערבים סביבכם אומרים שעוד רגע הם זורקים את כולכם לים. הם רבים מכם פי ארבעה ופי חמישה. יש להם יותר נשק, יותר מטוסים, יותר אנשים. איך אתה רגוע?</p>
+      <p>ענה החסיד: אלוקים שלנו אוהב אותנו. הוא ישמור עלינו.</p>
+      <p>הערבי לא ויתר, ושאל שאלה קשה: אם הוא אוהב אתכם, איפה הוא היה בשואה?</p>
+      <p>אמר לו החסיד: יש הבדל עצום בין חוץ לארץ לבין ארץ ישראל. בגמרא במסכת כתובות כתוב: "<mark class="key">אין אדם טורח בסעודה ומפסידה</mark>". מי שטרח והכין סעודת חתונה, לא יהרוס אותה במו ידיו.</p>
+      <p>בחוץ לארץ זו גלות. התורה כתבה מראש, בפרשת כי תבוא, את הצרות שיבואו שם. אבל על החזרה לארץ כתוב בפרשת ניצבים שה' מקבץ אותנו <mark class="key">כדי לגאול אותנו</mark>.</p>
+      <p>הקדוש ברוך הוא טרח, קיבץ את נדחי עמו מכל העולם, ועשה ניסים ונפלאות. <mark class="key">הוא לא הביא אותנו לכאן כדי להרוס.</mark> לכן אני לא מפחד.</p>
+      <p class="bold-para">חסיד בצפת ענה לערבי ערב מלחמת ששת הימים: ה' לא טרח להביא אותנו לארץ כדי להפסיד; "אין אדם טורח בסעודה ומפסידה".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שלוש אהבות</div>
+      <h3 class="story-title">🌅 מבט אחר על החדשות</h3>
+      <p>מהתשובה של החסיד יוצא דבר חשוב לחיי היומיום.</p>
+      <p>חשוב לדעת שעצם היותנו כאן הוא חלק מ<mark class="key">קיבוץ גלויות</mark>, חלק מ<mark class="key">אתחלתא דגאולה</mark>.</p>
+      <p>זה נותן לאדם מבט אחר על החיים.</p>
+      <p>יש ראש ממשלה כזה ויש אחר. יש שר ביטחון כזה ושר אוצר כזה. יש גם צרות, והיו גם עקירות של יישובים. וצריך להתפלל על הכול.</p>
+      <p>אבל מי שיודע שהוא נמצא בתוך מהלך של גאולה, רואה גם את הקשיים בעיניים אחרות. איך בדיוק, מתי בדיוק, בכמה שלבים? <mark class="key">את זה לא יודעים.</mark></p>
+      <p>מה שיודעים: <mark class="key">הכול הולך לקראת "בונה ירושלים ה'"</mark>.</p>
+      <p>זו האהבה הראשונה, אהבת ה' לעמו. היא מורגשת כשהמן יורד בכל בוקר, והיא קיימת גם כשהחדשות קשות.</p>
+      <p class="bold-para">מי שיודע שאנחנו בתוך תהליך של גאולה מקבל מבט אחר על כל מה שקורה, גם על הקשיים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+          <a href="#story-21">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-21" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שלוש אהבות</div>
+      <h3 class="story-title">☁️ הענן ששורה על אחדות</h3>
+      <p><mark class="key">אהרן</mark> מסמל את החיבור שבתוך ישראל עצמם: <mark class="key">האהבה שאוהבים זה את זה</mark>.</p>
+      <p>הוא הקו האמצעי, מי שמחבר את כולם. "הוי מתלמידיו של אהרן, <mark class="key">אוהב שלום ורודף שלום</mark>". הוא היה מקרב את הבריות זה לזה, ובעבודתו במשכן ובמזבח איחד את כל ישראל.</p>
+      <p>חסיד ברסלב נשאל פעם: רבכם נפטר לפני שנים רבות. איך אתה קורא לעצמך תלמיד שלו? ענה: הלוא משנה מפורשת באבות, "הוי מתלמידיו של אהרן". הרי שאפשר להיות תלמיד של רב שכבר אינו בעולם.</p>
+      <p>ולמה דווקא <mark class="key">ענני הכבוד</mark> בזכותו?</p>
+      <p>כי השכינה שורה על ישראל כשהם באחדות. כשכולם אוהבים זה את זה, פורש עליהם ה' את ענן כבודו.</p>
+      <p>רואים זאת בחג הסוכות. הסוכה היא זכר לענני הכבוד, ועליה אומרים: "ופרוש עלינו <mark class="key">סוכת שלומך</mark>". ובאותו חג נוטלים ארבעה מינים שונים זה מזה, ואוגדים אותם יחד.</p>
+      <p>ענן אחד פרוש מעל כל המחנה. מי שיושב תחתיו יושב יחד עם כולם.</p>
+      <p class="bold-para">ענני הכבוד באו בזכות אהרן אוהב השלום, כי השכינה שורה על ישראל כשהם אוהבים זה את זה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-20">⟶ הקודם</a>
+          <a href="#story-22">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(21, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-22" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שלוש אהבות</div>
+      <h3 class="story-title">⚖️ את מי אוהבים</h3>
+      <p>"<mark class="key">ואהבת לרעך כמוך, אני ה'</mark>". מה הקשר בין שני חלקי הפסוק?</p>
+      <p>זה הטעם: למה תאהב כל יהודי? כי אני ה'. כולם בנים שלי. אני אוהב אותם, ולכן אהוב אותם גם אתה.</p>
+      <p>ויש באהבה הזאת מדרגות. בראש עומדים תלמידי חכמים ויראי אלוקים. אחריהם כל יהודי שומר מצוות. וגם מי שעדיין אינו שומר תורה ומצוות. מידתו של אהרן הייתה "<mark class="key">אוהב את הבריות</mark> ומקרבן לתורה". "בריות" הן כל מי שבורא עולם ברא.</p>
+      <p>פעם עמדו יחד על במה אחת זמר חסידי וזמר שנודע בעבר בהתבטאויות קשות נגד הדת. הוא חבש כיפה, ושניהם שרו "מי האיש החפץ חיים". אדם מתקרב לאט לאט, ושמחים בו. זה "אוהב את הבריות".</p>
+      <p>אבל אסור לבלבל בין מושגים. יש אדם אחד שהתורה מוציאה מן הכלל: <mark class="key">מסית ומדיח</mark>. הוא אינו חוטא לעצמו. הוא בא לעקור את דת משה וישראל מאחרים. עליו נאמר "לא תאבה לו", ו<mark class="key">רש"י מפרש:</mark> אף שנאמר "ואהבת לרעך כמוך", את זה לא תאהב.</p>
+      <p>בן לא מסוגל לאהוב את מי שתולה כרזות נגד אביו. מי שרוצה להתקרב, מקרבים אותו באהבה. מי שבא להרוס, המילה "אחדות" לא נאמרה עליו.</p>
+      <p class="bold-para">"ואהבת לרעך כמוך אני ה'": אוהבים כל יהודי כי כולנו בני ה', ורק מסית ומדיח יצא מן הכלל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-21">⟶ הקודם</a>
+          <a href="#story-23">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(22, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-23" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שלוש אהבות</div>
+      <h3 class="story-title">🚰 מים שעולים מלמטה</h3>
+      <p>ועכשיו <mark class="key">מרים</mark>.</p>
+      <p>המהר"ל כותב: כמו שהקדוש ברוך הוא חפץ בדבקות ישראל, כך ישראל חפצים ומשתוקקים אליו. "<mark class="key">דודי לי ואני לו</mark>". ולכן היה גואל שלישי, מרים, כנגד ישראל שמשתוקקים אל ה'.</p>
+      <p>זו <mark class="key">אהבה מלמטה למעלה</mark>. אנחנו רואים כמה בורא עולם מיטיב איתנו, ומתוך כך אוהבים אותו. מחפשים איך לתת לו, איך להתפלל ואיך להודות.</p>
+      <p>ולמה הגואל השלישי הוא אישה? כי בחיבור הזה ישראל הם כמו כלה אל מול הקדוש ברוך הוא. בעולם הזה האישה היא שמסמלת את התשוקה שעולה מלמטה: "ואל אישך תשוקתך".</p>
+      <p>ולמה באר? כי <mark class="key">הבאר נובעת ועולה מלמטה למעלה</mark>. "עלי באר". המים שמתחת לארץ מתרוממים ועולים.</p>
+      <p>הענן יורד מן השמיים, והמן יורד מן השמיים. רק הבאר עולה.</p>
+      <p>לכן נמשלה האישה בכתובים לבאר: "באר מים חיים". ולכן מצאו האבות את נשותיהם דווקא <mark class="key">על הבאר</mark>.</p>
+      <p>המהר"ל חותם: ואלו דברים נאמנים מאוד, אין ספק בהם.</p>
+      <p class="bold-para">מרים והבאר מסמלות את ההשתוקקות של ישראל אל ה', כי באר נובעת ועולה מלמטה למעלה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-22">⟶ הקודם</a>
+          <a href="#story-24">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(23, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-24" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · שלוש אהבות</div>
+      <h3 class="story-title">🏛️ שלושה עמודים</h3>
+      <p>המהר"ל מוצא את שלוש האהבות גם במשנה מפורסמת:</p>
+      <p>"על שלושה דברים העולם עומד: <mark class="key">על התורה, ועל העבודה, ועל גמילות חסדים</mark>".</p>
+      <p><mark class="key">התורה</mark> היא משה. היא האהבה שיורדת מלמעלה, מה שבורא עולם נתן לנו מתוך אהבתו.</p>
+      <p><mark class="key">גמילות חסדים</mark> היא אהרן. האהבה שבין אדם לחברו.</p>
+      <p><mark class="key">העבודה</mark> היא מרים. בקרבנות ובתפילה אנחנו נותנים כביכול לבורא עולם. הלב עולה מלמטה למעלה.</p>
+      <p>כך מתחבר הכול. שלושה פרנסים, שלוש מתנות, שלוש אהבות, שלושה עמודים. וגם שלושה אבות.</p>
+      <p>וכשנוטלים מן העולם את שלוש האהבות האלה, מקבלים את שלוש העבירות החמורות. גם אותן מבאר המהר"ל על פי אותו מפתח.</p>
+      <p>העולם עומד על אהבה. אהבה שמקבלים, אהבה שנותנים לזולת, ואהבה שמחזירים למי שנתן הכול.</p>
+      <p class="bold-para">שלוש האהבות הן גם שלושת הדברים שהעולם עומד עליהם: תורה, עבודה וגמילות חסדים.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/flmdVkt8ABE" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-23">⟶ הקודם</a>
+          <a href="#story-25">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(24, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-25" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הלב שעולה על גדותיו</div>
+      <h3 class="story-title">🎵 למה שרו רק על הבאר?</h3>
+      <p>בפרשת חוקת יש שירה קצרה: "אז ישיר ישראל את השירה הזאת: <mark class="key">עלי באר, ענו לה</mark>".</p>
+      <p><mark class="key">למה שרו רק על הבאר?</mark> על המן לא מצאנו שירה. על ענני הכבוד לא מצאנו שירה.</p>
+      <p>לפי המהר"ל התשובה פשוטה.</p>
+      <p>המן והענן הם אהבה שיורדת אלינו. הבאר היא האהבה שעולה מאיתנו. ושירה היא בדיוק זה: <mark class="key">הביטוי לחיבור ולהשתוקקות</mark> של ישראל אל בוראם.</p>
+      <p>כך אומר הזוהר הקדוש. למה נקרא שבט המשוררים <mark class="key">לוי</mark>? שכל השומע את קולם, נפשו נלווית ונדבקת למעלה, בה'.</p>
+      <p>השירה היא הדרך של אדם להיכסף ולהידבק בבורא עולם.</p>
+      <p>לכן הבאר באה בזכות מרים, האישה ששרה. ולכן דווקא הבאר, מכל המתנות, עוררה את ישראל לשיר.</p>
+      <p class="bold-para">ישראל אמרו שירה רק על הבאר ולא על המן והענן, כי שירה היא ביטוי להשתוקקות שעולה מלמטה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-24">⟶ הקודם</a>
+          <a href="#story-26">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(25, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-26" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הלב שעולה על גדותיו</div>
+      <h3 class="story-title">🌋 עלה בליבו</h3>
+      <p>על המילים "אז ישיר משה" <mark class="key">רש"י כותב:</mark> כשראה את הנס, <mark class="key">עלה בליבו שישיר שירה</mark>.</p>
+      <p>מה פירוש "עלה בליבו"?</p>
+      <p>המהר"ל מסביר ששירה איננה ללחוץ על כפתור ולשמוע שיר. לשיר שירה פירושו שאדם מרגיש אהבה גדולה כל כך לבורא עולם, שהוא לא יכול לעצור. הלב זועק שירה.</p>
+      <p>יש רגעים כאלה. משהו גדול קורה, והאדם מחפש איך להוציא את מה שגועש בו. דיבור רגיל לא מספיק. חייבים לשיר.</p>
+      <p>זה "עלה בליבו". <mark class="key">הלב עלה על גדותיו.</mark></p>
+      <p>ישראל ראו את ניסי קריעת ים סוף, והלב התמלא עד שנשפך החוצה בשיר.</p>
+      <p>וזה בדיוק הדמיון לבאר. באר היא מעיין שבאדמה, שמרוב מים הוא <mark class="key">עולה על גדותיו</mark> ופורץ אל היבשה.</p>
+      <p>"עלי באר". ומיד אחר כך: "ענו לה".</p>
+      <p>הבאר עולה, והלב עולה איתה.</p>
+      <p class="bold-para">רש"י: "אז ישיר", כשראה את הנס עלה בליבו שישיר; שירה אמיתית פורצת מלב מלא אהבה שאי אפשר לעצור.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-25">⟶ הקודם</a>
+          <a href="#story-27">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(26, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-27" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הלב שעולה על גדותיו</div>
+      <h3 class="story-title">📜 מצווה לשיר</h3>
+      <p><mark class="key">ספר חרדים</mark> כותב דבר מפתיע: השירה היא <mark class="key">ענף של מצוות אהבת ה'</mark>. יש עיתים שבהן מצווה לשיר.</p>
+      <p>איפה זה כתוב בתורה? הוא מסביר: דרך החושק לשורר. מי שאוהב באמת, שר. וכיוון שאהבת יוצרנו נפלאה מכל אהבה שבעולם, "<mark class="key">האוהב אותו בלב שלם ישיר לפניו יתברך</mark>".</p>
+      <p>כך שרו משה ובני ישראל, מרים, דבורה, יהושע, בני קורח, ודוד ושלמה ברוח הקודש. כך נקרא מזמור בתהילים "שיר ידידות", וכך "שיר השירים אשר לשלמה".</p>
+      <p>ומוסיף החרדים: מתוקף החשק בו יתברך שרו לפניו גם הראשונים. <mark class="key">רבי יהודה הלוי, רבי יהודה החסיד, רבי אברהם אבן עזרא</mark> וחבריהם.</p>
+      <p>מהם קיבלנו את "אנעים זמירות":</p>
+      <p>"אנעים זמירות ושירים אארוג, <mark class="key">כי אליך נפשי תערוג</mark>".</p>
+      <p>זה לא קישוט לתפילה. זו אהבת ה' שיוצאת מן הלב אל הפה.</p>
+      <p class="bold-para">ספר חרדים מונה את השירה לה' כענף של מצוות אהבת ה', וכך נהגו גדולי הראשונים שחיברו פיוטים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-26">⟶ הקודם</a>
+          <a href="#story-28">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(27, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-28" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הלב שעולה על גדותיו</div>
+      <h3 class="story-title">🧵 זמירות ושירים אארוג</h3>
+      <p>"<mark class="key">אנעים זמירות ושירים אארוג</mark>". מה ההבדל בין זמר לשיר?</p>
+      <p><mark class="key">זמר הוא המנגינה. שיר הוא המילים.</mark></p>
+      <p>את הזמר מנעימים. מי שקולו נעים מרגש את השומעים גם בניגון בלי מילים.</p>
+      <p>ואת השיר <mark class="key">אורגים</mark>. כמו אריגה, שחוט מקביל לחוט וחוט נכנס בתוך חוט, כך שורה מקבילה לשורה במשקל ובחרוז.</p>
+      <p>המשוררים הראשונים היו אומנים בזה. על רבי אברהם אבן עזרא מספרים שענה גם תשובות בחרוזים, במהירות. מיוחסת לו חידוד על הפסוק "לא תחרוש בשור ובחמור יחדיו": אל תחרוז שור עם חמור, כי זה חרוז דל של הברה אחת. את החמור שלח למישור, ואת השור להר המור.</p>
+      <p>פעם למדו את מלאכת השיר כמקצוע של ממש, עם כללים של משקל וחריזה.</p>
+      <p>וגם <mark class="key">ספר תהילים</mark> בנוי כך. לא רק דברי שבח יש בו, אלא גם משקל, תקבולות, ומילים שחוזרות בתחילת המזמור ובסופו.</p>
+      <p>ולמה כל זה טוב? השירה נובעת מן הלב, אבל גם להפך: <mark class="key">הצורה היפה פותחת את הלב</mark>.</p>
+      <p class="bold-para">זמר הוא המנגינה ושיר הוא המילים; את המנגינה מנעימים ואת המילים אורגים במשקל ובחרוז.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-27">⟶ הקודם</a>
+          <a href="#story-29">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(28, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-29" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · הלב שעולה על גדותיו</div>
+      <h3 class="story-title">🔁 שוב, ושוב, ושוב</h3>
+      <p>נסו לומר לאדם אותו משפט חמש פעמים. בפעם השלישית הוא כבר יעצור אתכם: שמעתי, די.</p>
+      <p>אבל שיר יפה? שומעים אותו חמש פעמים, שש, שבע. מפעילים אותו מחדש. ובתוך השיר עצמו הפזמון חוזר שוב ושוב, ואף אחד לא מתלונן.</p>
+      <p><mark class="key">מה ההבדל?</mark></p>
+      <p><mark class="key">ידיעה נובעת מהשכל.</mark> והשכל, ברגע שהבין, סיים. פעם אחת, לכל היותר פעמיים.</p>
+      <p><mark class="key">שירה נובעת מהלב.</mark> והלב לא שבע. אהבה אפשר לומר עוד פעם ועוד פעם.</p>
+      <p>וכאן חוזרים לשאלה שבה פתחנו: למה דווקא נשים שרו עם מרים בתופים ובמחולות?</p>
+      <p>הקדוש ברוך הוא ברא בכל אדם שכל ורגש. השאלה היא איזה כוח בולט יותר. גברים רבים נהנים במיוחד מהפעלת השכל: קושיה, תירוץ, בניין שלם כמו זה של המהר"ל. נשים רבות נהנות יותר מהפעלת הרגש. לכן הן שרות יותר, וקרובות יותר להודיה.</p>
+      <p>כל אדם צריך את שניהם. ועליו לפתח במיוחד את הכוח שבורא עולם נתן לו.</p>
+      <p><b>ומי שרוצה לאהוב את ה', ילמד ממרים: לראות טוב, לקוות, ולשיר.</b></p>
+      <p class="bold-para">ידיעה נובעת מהשכל ודי לה בפעם אחת, ושירה נובעת מהלב ולכן אפשר לחזור עליה שוב ושוב.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/flmdVkt8ABE" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-28">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(29, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/M9-i27qpR7c · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"הנערה שלא התייאשה","icon":"🥁","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"📖"},{"id":2,"title":"הגזירה שפסחה על הנשים","icon":"🏜️"},{"id":3,"title":"\"למה התייאשת?\"","icon":"👧"},{"id":4,"title":"אחות אהרן","icon":"✨"},{"id":5,"title":"מרחוק, לדעה","icon":"🌾"},{"id":6,"title":"תופים מהבית","icon":"🥁"}]},{"id":2,"name":"למה נשים אוהבות פרחים","icon":"🌸","color":"#6d28d9","stories":[{"id":7,"title":"בזכות נשים צדקניות","icon":"🪞"},{"id":8,"title":"הנזמים שנשארו על האוזן","icon":"🌙"},{"id":9,"title":"\"תנה לנו אחוזה\"","icon":"⛰️"},{"id":10,"title":"פרח, כשמו","icon":"🌷"},{"id":11,"title":"קווה, ושוב קווה","icon":"💪"}]},{"id":3,"name":"מוביל המים של המדבר","icon":"💧","color":"#e08e00","stories":[{"id":12,"title":"שלושה פרנסים, שלוש מתנות","icon":"🎁"},{"id":13,"title":"המדבר שפורח","icon":"🌵"},{"id":14,"title":"מי שעמדה על המים","icon":"👀"},{"id":15,"title":"מים, ילדים ושירה","icon":"🍼"},{"id":16,"title":"הבאר שבכינרת","icon":"🎻"}]},{"id":4,"name":"שלוש אהבות","icon":"❤️","color":"#1e88b8","stories":[{"id":17,"title":"המפתח של המהר\"ל","icon":"🧭"},{"id":18,"title":"לחם מן השמיים","icon":"🍞"},{"id":19,"title":"למה אתה לא מפחד?","icon":"🕊️"},{"id":20,"title":"מבט אחר על החדשות","icon":"🌅"},{"id":21,"title":"הענן ששורה על אחדות","icon":"☁️"},{"id":22,"title":"את מי אוהבים","icon":"⚖️"},{"id":23,"title":"מים שעולים מלמטה","icon":"🚰"},{"id":24,"title":"שלושה עמודים","icon":"🏛️"}]},{"id":5,"name":"הלב שעולה על גדותיו","icon":"🎶","color":"#c62b6b","stories":[{"id":25,"title":"למה שרו רק על הבאר?","icon":"🎵"},{"id":26,"title":"עלה בליבו","icon":"🌋"},{"id":27,"title":"מצווה לשיר","icon":"📜"},{"id":28,"title":"זמירות ושירים אארוג","icon":"🧵"},{"id":29,"title":"שוב, ושוב, ושוב","icon":"🔁"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
