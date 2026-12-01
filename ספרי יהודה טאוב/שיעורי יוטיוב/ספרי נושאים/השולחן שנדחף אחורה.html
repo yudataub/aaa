@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 השולחן שנדחף אחורה</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 השולחן שנדחף אחורה</h1>
+  <p>שאלות ותשובות מן החיים: שולחן שחציו מחוץ לסוכה, רגליים שיוצאות מן המרפסת, עלים לקשירת הלולב, ולמי מותר להשכיר דירה</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ השולחן שנדחף אחורה" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/KJKZI57fdd4?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/KJKZI57fdd4/hqdefault.jpg" alt="השולחן שנדחף אחורה" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=KJKZI57fdd4" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שאלות מן הסוכה</div>
+      <h3 class="story-title">📏 ארבעים וארבעה סנטימטר</h3>
+      <p>יש שאלות שנולדות בבית המדרש, ויש שנולדות ליד שולחן האוכל. הספר הקצר הזה אוסף כמה שאלות מן הסוג השני, שעלו בחג הסוכות אחד, ועוד אחת שעולה כל השנה.</p>
+      <p>הראשונה התחילה בסרט מדידה.</p>
+      <p>סוכה במרפסת של בניין ישן. מעל המרפסת בולט מעט <mark class="key">הגגון של הבניין</mark>. בעל הסוכה היה בטוח תמיד שמדובר בעשרים וחמישה סנטימטר בערך. פחות משלושה טפחים, דבר שאינו פוסל.</p>
+      <p>שנה אחת עלה ומדד. <mark class="key">ארבעים וארבעה סנטימטר.</mark></p>
+      <p>זה כבר יותר מארבעה טפחים. מה שנמצא מתחת לגגון הזה, עומד תחת סכך פסול. אינו בסוכה.</p>
+      <p>האדם עצמו יושב בפנים, תחת הסכך הכשר. אבל השולחן, שולחן מטבח רגיל ברוחב שמונים סנטימטר, צמוד לקיר. <mark class="key">רובו נמצא מתחת לגגון.</mark></p>
+      <p>ועכשיו מה?</p>
+      <p>זו שאלה שמצויה היום מאוד. הדירות גדולות, ומרפסות הסוכה קטנות. לפעמים כל רוחבן שבעים סנטימטר, המינימום ההכרחי. והשולחן, או הרגליים, גולשים החוצה.</p>
+      <p>ועל זה יש משנה מפורשת.</p>
+      <p class="bold-para">גגון שבולט מעל הסוכה יותר מארבעה טפחים פוסל את מה שתחתיו, ומכאן השאלה מה דין שולחן שרובו עומד שם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שאלות מן הסוכה</div>
+      <h3 class="story-title">⚖️ הלכה כבית שמאי</h3>
+      <p><mark class="key">המשנה במסכת סוכה</mark> אומרת:</p>
+      <blockquote class="story-quote">"מי שהיה ראשו ורובו בסוכה ושולחנו בתוך הבית, בית שמאי פוסלין ובית הלל מכשירין."</blockquote>
+      <p>וכאן דבר נדיר. <mark class="key">ההלכה כבית שמאי.</mark> זו אחת ההלכות הבודדות שנפסקו כמותם.</p>
+      <p>ולמה פסול? הרי האדם יושב בסוכה!</p>
+      <p><mark class="key">גזרה, שמא יימשך אחר שולחנו.</mark> אדם אוכל, מושיט יד אל הקערה שבקצה, מתקרב, ובלי משים מוצא את עצמו אוכל מחוץ לסוכה. ולאכול סעודה מחוץ לסוכה, אסור.</p>
+      <p>הגמרא מוסיפה שהמחלוקת נוהגת גם בסוכה גדולה. גם אם יש בה מקום לעשרה שולחנות, אם השולחן שאתה אוכל עליו עומד בבית, לא יצאת.</p>
+      <p>וכמה מן השולחן צריך להיות בסוכה?</p>
+      <p>המשנה ברורה מביא שתי דעות.</p>
+      <p><mark class="key">הדעה העיקרית:</mark> די ב<mark class="key">טפח</mark>. כשמונה סנטימטר. אם יש בתוך הסוכה מקום להניח עליו צלחת קטנה, השולחן נחשב שולחן של סוכה.</p>
+      <p><mark class="key">הדעה השנייה:</mark> צריך ש<mark class="key">רוב השולחן</mark> יהיה בסוכה.</p>
+      <p>(לפי הדעה הזאת יוצא דבר משונה. שולחן קטן יהיה כשר, ושולחן גדול באותו מקום יהיה פסול. ואפשר שמודדים רק את חלק השולחן שכנגד האדם.)</p>
+      <p>מעיקר הדין השולחן שבמרפסת כשר. ומי שרוצה להחמיר, ידחוף אותו אחורה, עד שרובו יהיה תחת הסכך.</p>
+      <p class="bold-para">מי שיושב בסוכה ושולחנו בבית לא יצא, כבית שמאי, מחשש שיימשך אחר שולחנו, ולדעה העיקרית די שטפח מן השולחן יהיה בסוכה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שאלות מן הסוכה</div>
+      <h3 class="story-title">📚 ומי שרק לומד?</h3>
+      <p>וכך היה. בכל פעם שישב בסוכה, דחף את השולחן אחורה. זה לא היה נוח. מאחור מונח המזרן, והמקום צר.</p>
+      <p>ואז עלתה שאלה חדשה. המשנה מדברת על מי ש<mark class="key">אוכל</mark>. מה הדין כשהוא יושב ליד השולחן <mark class="key">ולומד</mark>?</p>
+      <p>נחשוב על הטעם. הגזרה היא שמא יימשך אחר שולחנו ויאכל בחוץ, ויעבור על איסור. אבל מי שלומד, אם יימשך אחר הסטנדר, מה יקרה? כלום.</p>
+      <p>ביום שבת פגש את הרב בבית הכנסת ושאל. הרב ענה: מעיקר הדין השולחן כשר, ואם אתה מחמיר, תדחוף. ולגבי הלימוד, <mark class="key">לא נראה לי שיש חילוק</mark>.</p>
+      <p>חזר הביתה וחיפש. ומצא, בספר "פסקי תשובות", שהשאלה כבר נשאלה. ושני גדולי הדור, <mark class="key">הרב נסים קרליץ והרב ואזנר</mark>, השיבו שניהם: הגזרה נאמרה רק בשעה שאוכלים אכילה שחייבת בסוכה. מי שלומד, או אוכל פירות, אין עליו שום גזרה.</p>
+      <p>עוד באותו לילה התקשר אל הרב. הרב שמע ואמר: "זה חידוש גדול מאוד. אבל אם הם אמרו, אינני יכול לחלוק עליהם. הם גדולים ממני הרבה."</p>
+      <p>ומאז ישב בסוכה ולמד בנחת, והשולחן במקומו.</p>
+      <p>כך לומדים. שואלים, מחפשים, חוזרים ושואלים. וגם הרב שמח כשמביאים לו מקור.</p>
+      <p class="bold-para">לדעת הרב נסים קרליץ והרב ואזנר הגזרה נאמרה רק בשעת אכילה, ומי שלומד או אוכל פירות ליד שולחן כזה אינו צריך לחשוש.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שאלות מן הסוכה</div>
+      <h3 class="story-title">👩 סוכה של אישה</h3>
+      <p>מן התשובה הזאת נולדה שאלה נוספת, שנשמעת תחילה כמו חידה.</p>
+      <p><mark class="key">האם תיתכן סוכה שאיש אינו יוצא בה ידי חובה, ואישה שיושבת בה לצידו מקיימת מצווה?</mark></p>
+      <p>אותה סוכה, אותו שולחן, אותו רגע.</p>
+      <p>נחשוב. למה פסלו חכמים את הסוכה כשהשולחן בחוץ? שמא יימשך אחריו, ויאכל חוץ לסוכה, ויעבור על איסור.</p>
+      <p>אבל אישה פטורה ממצוות סוכה. אם תימשך אחר השולחן ותאכל בבית, לא עשתה שום איסור.</p>
+      <p>אם הגזרה נאמרה רק במקום שיש חשש איסור, כמו שראינו לגבי לימוד, אולי <mark class="key">על האישה לא גזרו כלל</mark>.</p>
+      <p>ואם כן, יוצא דבר מפליא. האיש היושב שם לא קיים מצווה, ואינו יכול לברך. והאישה, שאינה חייבת, קיימה מצווה. ולמנהג בנות אשכנז, שמברכות על מצוות שהזמן גרמן, היא אף מברכת "לישב בסוכה".</p>
+      <p>מצד שני, אפשר לומר <mark class="key">לא פלוג</mark>. חכמים פסלו את הסוכה הזאת, ולא חילקו בין יושב ליושב.</p>
+      <p>השאלה לא הוכרעה. היא נשארת כאן כדוגמה למה שקורה כשמבינים את טעמה של הלכה: מיד נפתחות ממנה שאלות חדשות.</p>
+      <p class="bold-para">לפי אותו טעם אפשר שהגזרה אינה חלה על אישה שאינה חייבת בסוכה, ושאלה זו נשארת בצריך עיון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שאלות מן הסוכה</div>
+      <h3 class="story-title">🦶 כל האיברים</h3>
+      <p>ומה עם הרגליים?</p>
+      <p>בסוכה צרה, מי ששוכב לישון מגלה שראשו ורוב גופו תחת הסכך, ורגליו כבר בחדר. האם גם כאן גזרו?</p>
+      <p>הפוסקים כותבים: <mark class="key">לא גזרו.</mark> הגזרה נאמרה על השולחן בלבד, כי דרכו של אדם להימשך אחר מאכלו. על שינה, ועל רגליים, לא גזרו.</p>
+      <p>והאם יש לפחות הידור שכל הגוף יהיה בפנים?</p>
+      <p>ב"ילקוט יוסף" כתוב ש<mark class="key">ראשו ורובו</mark> הוא ישיבה כשרה למהדרין, בלי שום חיסרון. מי שרובו בסוכה, נמצא בסוכה.</p>
+      <p>ועם זאת, מוסרים בשם <mark class="key">הגאון מווילנה</mark> דבר יפה.</p>
+      <p>יש שתי מצוות בלבד שהאדם מקיים בכל גופו, שהוא נכנס כולו לתוכן: <mark class="key">סוכה, וארץ ישראל</mark>.</p>
+      <p>ורמז לדבר בפסוק: "ויהי בשלם סוכו, ומעונתו בציון" (תהלים עו, ג). "בשלם", בשלמות. סוכו, ומעונתו בציון.</p>
+      <p>שאלו: והמקווה? גם לתוכו נכנסים בכל הגוף.</p>
+      <p>אלא שלמקווה נכנסים ויוצאים. הסוכה והארץ הן מצוות ש<mark class="key">נכנסים אליהן כדי להישאר</mark>. בסוכה דרים. ולארץ ישראל באים כדי לשבת בה, לא כדי לבקר ולחזור.</p>
+      <p>לכן, להלכה אין שום צורך להחמיר. אבל יש טעם טוב למי שמכניס גם את רגליו: שכל האיברים יקבלו מקדושת הסוכה.</p>
+      <p class="bold-para">מי שראשו ורובו בסוכה ורגליו בחוץ יצא לכתחילה, ועם זאת מובא בשם הגר"א שסוכה וארץ ישראל הן שתי מצוות שנכנסים בהן בכל הגוף.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שאלות מן הסוכה</div>
+      <h3 class="story-title">🎋 עלים לקשור את הלולב</h3>
+      <p>שאלה קצרה, שקורית כמעט לכל אחד.</p>
+      <p>את הלולב, ההדסים והערבות אוגדים יחד, ונוהגים לקשור אותם ב<mark class="key">עלי לולב</mark>.</p>
+      <p><mark class="key">לפני החג</mark> אין שום בעיה. תולשים מן הלולב כמה עלים שרוצים, ובלבד שיישאר בו השיעור הנדרש.</p>
+      <p>אבל באמצע החג הערבות נובלות. מחליפים אותן בחדשות, והקשר הישן נפתח. צריך לקשור מחדש, ואין עלים.</p>
+      <p><mark class="key">האם מותר לתלוש עכשיו עלה מן הלולב שנוטלים בו?</mark> הרי הוא כבר הוקצה למצווה.</p>
+      <p>יש בזה דעות לכאן ולכאן. ולמעשה, לפי הסדר:</p>
+      <p><mark class="key">לכתחילה:</mark> לזכור בערב החג, ולהכין כמה עלים בצד.</p>
+      <p><mark class="key">לא הכין:</mark> ייקח עלה מלולב של קטן. הלולב ההוא משמש רק לחינוך, והדבר קל הרבה יותר.</p>
+      <p><mark class="key">ואם גם זה אין:</mark> בשעת הדחק מותר לתלוש מלולבו שלו. ויש לכך שני צירופים להקל. האחד, שהעלה ממשיך לשמש את אותה מצווה עצמה. והשני, אם תולשים מן החלק שמתחת לשיעור הלולב, אפשר שהחלק הזה כלל לא הוקצה למצווה.</p>
+      <p>כמו בשאלת השולחן, גם כאן יש הלכה של לכתחילה ויש הלכה של שעת הדחק. ומי שיודע את שתיהן, אינו נשאר בחג בלי לולב קשור.</p>
+      <p class="bold-para">עלים לקשירת הלולב מכינים לפני החג, ומי שלא הכין ייקח מלולב של קטן, ובשעת הדחק מותר ליטול גם מלולבו שלו.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/KJKZI57fdd4" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · למי משכירים דירה?</div>
+      <h3 class="story-title">🏠 מה ביקשו ממך?</h3>
+      <p>שאלה שנשאלת כל השנה, אצל כל מי שיש לו דירה להשכיר, לשבת או לשנה.</p>
+      <p>מתקשרים. <mark class="key">בני זוג שאינם נשואים</mark> מבקשים לשכור. מותר?</p>
+      <p>ומקרה אחר: <mark class="key">זוג נשוי כדת</mark>, שברור שאינו שומר טהרת המשפחה, וכנראה גם יחלל שבת בדירה. מותר?</p>
+      <p>התשובה, לדעת רוב הרבנים: לראשונים אסור, ולאחרונים מותר.</p>
+      <p>ומה ההבדל? בשני המקרים ייעשו בדירה דברים שהתורה אסרה!</p>
+      <p>ההבדל הוא בשאלה אחת: <mark class="key">מה ביקשו ממך?</mark></p>
+      <p>הזוג הנשוי ביקש דירה לגור בה. מגורים של איש ואשתו הם דבר מותר. מה שיעשו או לא יעשו אחר כך, אינו נובע מן הדירה. הם יכולים לשמור ויכולים שלא לשמור. אתה נתת קורת גג, והבחירה שלהם.</p>
+      <p>הזוג שאינו נשוי ביקש דירה <mark class="key">להיות בה יחד</mark>. הבקשה עצמה היא האיסור. איש ואישה שאינם נשואים אסורים להתייחד, מן התורה. ברגע שמסרת את המפתח, נתת בדיוק את הדבר האסור.</p>
+      <p>ולכן אסור גם בלי שכר. גם מי שיש לו דירה ריקה ונותן אותה בחינם, לזוג כזה לא ייתן.</p>
+      <p>הכלל: כשהפעולה שלך <mark class="key">מחייבת</mark> את האיסור, אסור. כשהאיסור רק אפשרי, ותלוי בבחירתם, מותר. אולי אין זה מהודר, אבל מותר.</p>
+      <p>ובזוג שנישא בנישואים אזרחיים בלבד, צריך בירור מיוחד.</p>
+      <p class="bold-para">אסור להשכיר דירה לזוג שאינו נשוי כי עצם השימוש המבוקש הוא איסור, ומותר להשכיר לזוג נשוי שאינו שומר מצוות כי מעשיהם אינם תלויים בדירה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · למי משכירים דירה?</div>
+      <h3 class="story-title">⚡ עץ וברזל</h3>
+      <p>ולמי שאינו יהודי? בזה אין השאלה הזאת קיימת כלל. הוא אינו מצוּוה על כל אלה.</p>
+      <p>ואיך מסבירים את ההבדל הזה לילד?</p>
+      <p>ילד עמד פעם עם אביו סמוך לאחד משערי הר הבית, במקום שממנו רואים את ההר מקרוב. יהודים אינם נכנסים משם. והילד ראה נוכרים נכנסים ויוצאים באין מפריע.</p>
+      <p>"אבא", שאל, "למדנו במסכת יומא כמה חמורה הכניסה אל הקודש. אפילו כהן גדול נכנס רק פעם בשנה, ובאימה. <mark class="key">איך לאלה לא קורה כלום?</mark>"</p>
+      <p>האב חשב רגע, וענה במשל.</p>
+      <p>"יש כאן חוט חשמל חשוף. אם אגע בו <mark class="key">במקל של עץ</mark>, מה יקרה?"</p>
+      <p>"כלום."</p>
+      <p>"ואם אגע בו <mark class="key">במוט של ברזל</mark>?"</p>
+      <p>הילד הבין.</p>
+      <p>"החשמל הוא אותו חשמל. אבל העץ אינו מוליך, והברזל מוליך.</p>
+      <p>כך הקדושה. מי שלא נצטווה, אינו מוליך אותה. הוא נוגע, ואין קורה דבר. היהודי מוליך. כשהוא נוגע בקודש שלא כדין, או עושה מה שנאסר עליו, הדבר פועל, בו ובעולם."</p>
+      <p>לכן שואלים כל כך הרבה שאלות לפני שמוסרים מפתח ליהודי. לא משום שהוא פחות. משום שהוא <mark class="key">הרבה יותר</mark>.</p>
+      <p class="bold-para">מעשה אסור של יהודי חמור משל מי שאינו מצוּוה, כשם שברזל מוליך חשמל ועץ אינו מוליך.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · למי משכירים דירה?</div>
+      <h3 class="story-title">🚕 עשרה קילומטר מן המכשף</h3>
+      <p>ועד כמה יהודי "מוליך"? גם כשהוא עצמו אינו יודע על כך.</p>
+      <p>סיפר נהג מונית שחזר בתשובה, מה הביא אותו לכך.</p>
+      <p>יום אחד הזמין אותו נוסע נוכרי לנסיעה ארוכה מאוד. שלוש שעות הלוך, המתנה, ושלוש שעות חזור. נסעו.</p>
+      <p>הגיעו לעיירה נידחת. הנוסע נכנס לאחד הבתים: "חכה לי חצי שעה."</p>
+      <p>אחרי עשר דקות יצא בבהילות. "סע מכאן. עשרה קילומטר לפחות. אל תשאל למה. תחזור בעוד חצי שעה."</p>
+      <p>הנהג נסע, המתין, חזר ואסף אותו. בדרך חזרה לא התאפק: "מה זה היה?"</p>
+      <p>הנוסע סיפר. הוא חולה במחלה קשה, והרופאים התייאשו. בעיירה הזאת יושב מכשף מפורסם, והוא בא אליו בתקווה אחרונה.</p>
+      <p>המכשף התחיל במעשיו, ופתאום עצר וצעק: "זה לא עובד! שום דבר לא עובד כאן היום! <mark class="key">עם מי באת?</mark>"</p>
+      <p>"עם נהג מונית."</p>
+      <p>"יהודי?"</p>
+      <p>"כן."</p>
+      <p>"עכשיו אני מבין. הכוחות שלי אינם פועלים כשיש יהודי בסביבה. שיתרחק עשרה קילומטר."</p>
+      <p>הנהג שתק זמן רב.</p>
+      <p>אני, חשב. אני, שאינני שומר דבר ואינני יודע דבר. רק מפני שאני יהודי, כוחות הטומאה אינם יכולים לעמוד לידי.</p>
+      <p><mark class="key">אם זה כוחו של יהודי רחוק, מה יכול להיות כוחו של יהודי קרוב?</mark></p>
+      <p>הוא התחיל לברר ולשאול וללמוד. ומשם, צעד אחר צעד, שב אל אביו שבשמיים.</p>
+      <p class="bold-para">נהג מונית רחוק ממצוות גילה שעצם נוכחותו כיהודי מבטלת כוחות טומאה, ומתוך כך חזר בתשובה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/KJKZI57fdd4" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/KJKZI57fdd4 · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"שאלות מן הסוכה","icon":"🛖","color":"#c62b6b","stories":[{"id":1,"title":"ארבעים וארבעה סנטימטר","icon":"📏"},{"id":2,"title":"הלכה כבית שמאי","icon":"⚖️"},{"id":3,"title":"ומי שרק לומד?","icon":"📚"},{"id":4,"title":"סוכה של אישה","icon":"👩"},{"id":5,"title":"כל האיברים","icon":"🦶"},{"id":6,"title":"עלים לקשור את הלולב","icon":"🎋"}]},{"id":2,"name":"למי משכירים דירה?","icon":"🔑","color":"#6d28d9","stories":[{"id":7,"title":"מה ביקשו ממך?","icon":"🏠"},{"id":8,"title":"עץ וברזל","icon":"⚡"},{"id":9,"title":"עשרה קילומטר מן המכשף","icon":"🚕"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
