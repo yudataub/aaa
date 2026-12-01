@@ -1,0 +1,689 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 חמש בנות וחלקת שדה</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 חמש בנות וחלקת שדה</h1>
+  <p>מה ביקשו באמת בנות צלפחד כשאמרו "תנה לנו אחוזה", למה קרקע בארץ ישראל שקולה כחלק בעולם הבא, ומה יוצא מזה למי שמשלם היום משכנתא</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ חמש בנות וחלקת שדה" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/kOvOxCfmX-A?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/kOvOxCfmX-A/hqdefault.jpg" alt="חמש בנות וחלקת שדה" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=kOvOxCfmX-A" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חמש בנות באמצע המניין</div>
+      <h3 class="story-title">📖 לפני שמתחילים</h3>
+      <p>יש מצווה אחת שעולה יותר מכל מצווה אחרת.</p>
+      <p>אנשים משלמים עליה שלושים שנה, חודש אחרי חודש, ולפעמים חצי משכורת. ורובם אינם יודעים בכלל שזו מצווה.</p>
+      <p>זו <mark class="key">קניית קרקע בארץ ישראל</mark>.</p>
+      <p>הספר הזה מגיע אליה מכיוון לא צפוי: דרך חמש אחיות שעמדו לפני משה רבנו במדבר ואמרו <mark class="key">"תנה לנו אחוזה"</mark>.</p>
+      <p>חז"ל אמרו עליהן שהן <mark class="key">חיבבו את הארץ</mark>. וכל מי שקורא את הפסוקים שואל את עצמו: מאין יודעים? אולי הן פשוט רצו נחלה, כמו כל אדם שרוצה בית?</p>
+      <p>כדי לענות נלך אל פרשת בהר, אל יעקב אבינו בשכם, אל שדה אחד בבית לחם בימי בועז, ואל משנה שכל ילד יודע בעל פה.</p>
+      <p>ובסוף נחזור אל הדירה שלנו. אל המשכנתא, אל המחירים, ואל השאלה <mark class="key">מה עושים בבית של אדם שהלך לעולמו</mark>.</p>
+      <p><b>מי שיודע מה הוא קונה, קונה משהו אחר לגמרי.</b></p>
+      <p class="bold-para">הספר שואל מה ביקשו בנות צלפחד, ומגלה דרכן מהי קרקע בארץ ישראל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חמש בנות באמצע המניין</div>
+      <h3 class="story-title">✋ התורה עוצרת את המניין</h3>
+      <p>בפרשת פנחס התורה מונה את בני ישראל. ראובן, שמעון, משפחה אחרי משפחה. רק גברים.</p>
+      <p>ופתאום, באמצע, היא עוצרת: <mark class="key">"וצלפחד בן חפר לא היו לו בנים כי אם בנות"</mark>. ומונה אותן בשמותיהן.</p>
+      <p>דף אחד אחר כך הן באות לפני משה, והתורה <mark class="key">כותבת את השמות שוב</mark>: "ואלה שמות בנותיו: מחלה, נֹעה, וחגלה, ומלכה, ותרצה". כאילו לא קראנו אותם זה עתה.</p>
+      <p>ובסוף ספר במדבר הן מופיעות <mark class="key">פעם שלישית</mark>, כשהן נישאות לבני דודיהן.</p>
+      <p>זה חריג מאוד. בדרך כלל אישה נזכרת בתורה כ"אמו של" או "אשתו של". כאן חמש נשים עומדות <mark class="key">בזכות עצמן</mark>, ושמן נחקק שלוש פעמים.</p>
+      <p>כשהתורה חורגת כך ממנהגה, היא מבקשת שנעצור. יש כאן משהו שצריך ללמוד.</p>
+      <p>ואפילו בארץ נשאר להן זכר: תרצה הייתה לימים עיר, ותקופה מסוימת בירת ממלכת ישראל.</p>
+      <p class="bold-para">התורה מפסיקה את מניין השבטים כדי לספר על חמש בנות, וכותבת את שמותיהן שוב ושוב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חמש בנות באמצע המניין</div>
+      <h3 class="story-title">🎗️ איך זוכרים חמישה שמות</h3>
+      <p>מחלה, נעה, חגלה, מלכה ותרצה. איך זוכרים?</p>
+      <p>יש סימן יפה, שמובא בשם <mark class="key">הפלא יועץ</mark>. הוא גם סימן וגם עצה לחיים.</p>
+      <p>אם יש לך, לא עלינו, <mark class="key">מחלה</mark>.</p>
+      <p>או שאתה <mark class="key">נע</mark> ממקום למקום ואין לך מנוחה.</p>
+      <p>מה תעשה? במקום לבכות, <mark class="key">חוג לה'</mark>. עשה חג. הודה לקדוש ברוך הוא, ותדע שהכול לטובה.</p>
+      <p>ואם תעשה כך, תזכה: <mark class="key">מה שלָקָה, תרצה</mark>. מה שלקית בו הוא עצמו יעשה אותך רצוי לפני ה'.</p>
+      <p>מחלה. נעה. חגלה. מלכה. תרצה.</p>
+      <p>הסימן הזה מתאים לבנות האלה יותר ממה שנראה במבט ראשון. הן היו יתומות, בלי נחלה, בסוף ארבעים שנה של נדודים. והן לא בכו. הן קמו ועשו מעשה, ומה שהיה חסרונן נעשה לשבחן לדורות.</p>
+      <p class="bold-para">סימן לשמות הבנות: מי שיש לו מחלה או נדודים יחוג לה', ומה שלקה ייהפך לו לרצון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חמש בנות באמצע המניין</div>
+      <h3 class="story-title">🏘️ אולי הן רצו נדל"ן?</h3>
+      <p>הפסוק מייחס אותן באריכות: "בנות צלפחד בן חפר בן גלעד בן מכיר בן מנשה, למשפחות מנשה בן יוסף".</p>
+      <p><mark class="key">רש"י שואל:</mark> הרי כבר נאמר "בן מנשה". למה להוסיף "בן יוסף"?</p>
+      <p>ועונה: "לומר לך, יוסף חיבב את הארץ, שנאמר והעליתם את עצמותי, ובנותיו חיבבו את הארץ, שנאמר תנה לנו אחוזה".</p>
+      <p>וכאן כל אדם שואל את עצמו: <mark class="key">מי אמר שחיבבו?</mark></p>
+      <p>היה מעשה באישה שהייתה זכאית לדיור מטעם המדינה. שלוש שנים, כמעט בכל שבוע, היא נסעה למשרד, דפקה על השולחן ושאלה: מתי אני מקבלת דירה?</p>
+      <p>האם נכתוב עליה שהיא מחבבת את ארץ ישראל? היא רוצה דירה. במקרה הדירה בארץ.</p>
+      <p>אז אולי גם בנות צלפחד? הן ידעו שמחלקים קרקעות, והבינו <mark class="key">מה שווה חלקה בארץ</mark>. זו העסקה הטובה ביותר שיש.</p>
+      <p>איפה רואים כאן חיבה?</p>
+      <p class="bold-para">רש"י אומר שבנות צלפחד חיבבו את הארץ כיוסף זקנן, והשאלה היא מאין יודעים שלא ביקשו סתם נחלה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חמש בנות באמצע המניין</div>
+      <h3 class="story-title">🗺️ התשובה של הנצי"ב</h3>
+      <p><mark class="key">הנצי"ב מוולוז'ין</mark>, בספרו העמק דבר, מדייק במילים שלהן.</p>
+      <p>הן לא אמרו רק "תנה לנו אחוזה". הן אמרו: "תנה לנו אחוזה <mark class="key">בתוך אחי אבינו</mark>".</p>
+      <p>צריך לזכור מי היה השבט שלהן. <mark class="key">שבט מנשה</mark> הוא השבט היחיד שהייתה לו ברירה: חציו נחל בעבר הירדן המזרחי וחציו בארץ כנען.</p>
+      <p>ומי שמסתכל במפת הנחלות אינו מאמין למראה עיניו. חצי שבט מנשה שבעבר הירדן קיבל <mark class="key">שטח עצום</mark>, כל הבשן. אילו ביקשו חמש הבנות נחלה שם, היו אומרים להן: כמה אתן רוצות? קחו.</p>
+      <p>אבל הן ביקשו במקום אחר. משפחת חפר, אחי אביהן, נחלה <mark class="key">ממערב לירדן</mark>, כפי שמפורש בספר יהושע. שם צפוף יותר, והחלקה קטנה יותר.</p>
+      <p>מי שמוותר על אחוזה רחבת ידיים כדי לקבל חלקה קטנה בתוך הארץ עצמה, אינו מחפש נדל"ן.</p>
+      <p>הוא מחבב את הארץ.</p>
+      <p class="bold-para">הנצי"ב מדייק שבנות צלפחד יכלו לקבל נחלה ענקית בעבר הירדן, וביקשו דווקא בתוך אחי אביהן שממערב לירדן.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/kOvOxCfmX-A" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/9OWSIoBW5ZQ" target="_blank" rel="noopener">שיעור 2</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חלקת השדה</div>
+      <h3 class="story-title">❓ שלוש שאלות על פסוק אחד</h3>
+      <p>יש תשובה נוספת, עמוקה יותר. חידש אותה <mark class="key">הרב אביגדור נבנצל</mark>, רבה של העיר העתיקה בירושלים, בשיחותיו לספר ויקרא.</p>
+      <p>היא מתחילה בפסוק מפרשת בהר: "כי ימוך אחיך ומכר מאחוזתו, ובא גואלו הקרוב אליו וגאל את ממכר אחיו".</p>
+      <p>שלוש שאלות יש כאן.</p>
+      <p><mark class="key">שאלה ראשונה:</mark> "כי ימוך". חז"ל למדו שאדם רשאי למכור שדה אחוזה רק כשהעני. למה? ירש קרקע מאביו, יש לו הצעה טובה. למה שלא ימכור?</p>
+      <p><mark class="key">שאלה שנייה:</mark> "מאחוזתו", ולא כל אחוזתו. גם העני מוכר רק חלק. למה?</p>
+      <p><mark class="key">שאלה שלישית,</mark> המוזרה מכולן: מצוות הגאולה. אדם מכר, והנה בא קרוב משפחה ומחזיר את השדה, גם שלא ברצון הקונה.</p>
+      <p>נסו לדמיין זאת ברכב. מכרתם מכונית, ואחרי שבוע בא אחיכם אל הקונה ואומר: אני גואל אותה. אין דבר כזה. מכרת, מכרת.</p>
+      <p><mark class="key">מה ראתה התורה לנהוג כך דווקא באדמה?</mark></p>
+      <p class="bold-para">הרב נבנצל שואל שלוש שאלות על דיני מכירת שדה אחוזה: למה רק עני מוכר, למה רק חלק, ולמה גואלים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חלקת השדה</div>
+      <h3 class="story-title">🌄 מה שקנה יעקב ביום שישי</h3>
+      <p>יעקב אבינו חוזר מפדן ארם. הוא ניצל מלבן, ניצל מעשו, ומגיע בשלום לשכם.</p>
+      <p>ומה הדבר הראשון שהוא עושה? "ויקן את <mark class="key">חלקת השדה</mark> אשר נטה שם אהלו... במאה קשיטה".</p>
+      <p>התורה אינה נוהגת לספר מי קנה מה ובכמה. למה כאן היא טורחת?</p>
+      <p><mark class="key">האבן עזרא</mark> עונה במשפט אחד, שכל מי שגר בארץ ראוי שיידע אותו בעל פה:</p>
+      <blockquote class="story-quote">"והזכיר זה הכתוב להודיע כי מעלה גדולה יש לארץ ישראל, ומי שיש לו בה חלק, חשוב הוא כחלק עולם הבא".</blockquote>
+      <p>לא נאמר כאן "מי שגר בה". נאמר <mark class="key">מי שיש לו בה חלק</mark>. זה חידוש בפני עצמו: גם מי שכבר יושב בארץ מוסיף מעלה כשיש לו בה אדמה משלו.</p>
+      <p>על הקנייה של יעקב ועל שלושת המקומות שנקנו בכסף מלא נכתב בהרחבה בספר אחר, "החלקה שנקנתה פעמיים". כאן נשאל שאלה אחרת: האבן עזרא אינו מביא מקור לדבריו.</p>
+      <p>מאין לו?</p>
+      <p class="bold-para">האבן עזרא לומד מקניית יעקב בשכם שמי שיש לו חלק בארץ ישראל חשוב הוא כחלק עולם הבא.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חלקת השדה</div>
+      <h3 class="story-title">🕯️ משנה שכולם יודעים בעל פה</h3>
+      <p>המקור נמצא במשנה שאומרים לפני כל פרק בפרקי אבות:</p>
+      <p>"כל ישראל יש להם חלק לעולם הבא, שנאמר: ועמך כולם צדיקים, <mark class="key">לעולם יירשו ארץ</mark>".</p>
+      <p>עצרו רגע. המשנה רוצה להוכיח שיש לישראל חלק בעולם הבא. והראיה שלה היא פסוק על <mark class="key">ירושת הארץ</mark>?</p>
+      <p>הפסוק בישעיהו מדבר על ימי הגאולה, כשישראל יירשו את ארצם ולא יגלו ממנה עוד. מה זה שייך לעולם הבא?</p>
+      <p>אלא שהתנא מניח את מה שכתב האבן עזרא. אם לכל ישראל יש חלק בארץ, ממילא יש להם חלק בעולם הבא. <mark class="key">זה מקביל לזה.</mark></p>
+      <p>וכך כתוב ב<mark class="key">זוהר</mark>: "כל מי שזוכה בארץ הקדושה הזו, יש לו חלק לעולם הבא, כמו שנאמר ועמך כולם צדיקים".</p>
+      <p>וה<mark class="key">שפת אמת</mark> מוסיף: ארץ כפשוטו, ארץ ישראל. וזהו הסימן שיש להם חלק לעולם הבא, שהם זוכים בעולם הזה להידבק בארץ ישראל.</p>
+      <p class="bold-para">המשנה לומדת שלכל ישראל חלק לעולם הבא מפסוק שמדבר על ירושת הארץ, וכך מפורש גם בזוהר ובשפת אמת.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חלקת השדה</div>
+      <h3 class="story-title">✨ גוף ונשמה</h3>
+      <p>אבל למה? מה הקשר בין רגבי אדמה לעולם שכולו רוח?</p>
+      <p>אפשר להבין משהו על דרך הפשט.</p>
+      <p>בכל פעם שהקדוש ברוך הוא נגלה לאבות, הוא הבטיח להם דבר אחד: <mark class="key">את הארץ</mark>. גם בספר דברים, שוב ושוב: שמרו את התורה, ותירשו את הארץ.</p>
+      <p>למה תמיד זה השכר? כי ארץ ישראל היא <mark class="key">ביתו של ה'</mark>. בית שהולך ומשתבח, עד ימות המשיח, עד שהארץ עצמה תיעשה מקום שכולו עונג רוחני. מי שנכנס אל הבית זוכה לכל מה שבעל הבית נותן, כאן ושם.</p>
+      <p>ויש בזה עומק נוסף. ארץ ישראל שלמטה היא <mark class="key">כגוף</mark>, והעולם הבא הוא <mark class="key">נשמתה</mark>.</p>
+      <p>כשאוהבים אדם, מה אוהבים? לא את הגוף. את הנשמה. אבל אי אפשר לפגוש נשמה אלא דרך הגוף.</p>
+      <p>כך גם כאן. מי שנקשר לארץ שלמטה, נקשר דרכה אל מה שמעליה. ומי שיש לו חלק בגוף, קנה חלק בנשמה.</p>
+      <p>יש מי שקורא לארץ ישראל בשם הזה ממש: <mark class="key">עולם הבא התחתון</mark>.</p>
+      <p class="bold-para">ארץ ישראל שלמטה היא כגוף, והעולם הבא הוא נשמתה, ולכן מי שנאחז בגוף נאחז גם בנשמה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חלקת השדה</div>
+      <h3 class="story-title">🪨 נשיקה לסלע</h3>
+      <p>הגמרא מספרת ש<mark class="key">רבי אבא היה מנשק את סלעי עכו</mark>.</p>
+      <p>וזה תמוה. אנחנו לא נוהגים לנשק דומם. מה שייך לנשק אבן?</p>
+      <p><mark class="key">רבי אליהו הכהן מאיזמיר</mark>, בעל "שבט מוסר", עונה: ארץ ישראל איננה דומם. היא כביכול גופה של השכינה.</p>
+      <p>וכדאי לדעת מי האומר. מסופר עליו שנהג לחגור אבנט לפני התפילה. פעם לא מצא את האבנט שלו, לקח מה שנראה לו כחבל, נקשר בו והתפלל בהתלהבות גדולה. כשסיים והתיר את הקשר, ה"חבל" זחל משם. זה היה נחש, שעמד דומם כל התפילה. על שם הנס קרא לאחד מספריו <mark class="key">"אזור אליהו"</mark>.</p>
+      <p>והוא מסביר: כשמנשקים ספר תורה, את מה מנשקים? את המעיל. הרי בקלף עצמו אסור לגעת. ובכל זאת כולם מבינים ש<mark class="key">הנשיקה היא לתורה</mark>.</p>
+      <p>כך מי שמנשק את אדמת הארץ. הוא מנשק את מה שבתוכה.</p>
+      <p class="bold-para">רבי אליהו הכהן מאיזמיר מסביר שמי שמנשק את אבני הארץ מנשק כביכול את השכינה, כמנשק מעיל של ספר תורה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/kOvOxCfmX-A" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/9OWSIoBW5ZQ" target="_blank" rel="noopener">שיעור 2</a> · <a href="https://youtu.be/UZcVw0cdhjY" target="_blank" rel="noopener">שיעור 3</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · גאולה של ממש</div>
+      <h3 class="story-title">🌾 שתי מילים במגילת רות</h3>
+      <p>במגילת רות עומד בועז בשער העיר ואומר לגואל:</p>
+      <p>"<mark class="key">חלקת השדה</mark> אשר לאחינו לאלימלך, מכרה נעמי השבה משדה מואב... אם תגאל, גאל".</p>
+      <p>וזה פלא. אלימלך מת. שני בניו מתו. מה כל כך דחוף לגאול שדה של אדם שאיננו? מה זה משנה אם השדה ביד יהודי זה או ביד יהודי אחר?</p>
+      <p>ועוד: בועז קושר את השדה ברות. מי שגואל את השדה, נושא את רות. <mark class="key">עסקת חבילה.</mark> למה?</p>
+      <p>הרב נבנצל מפנה אותנו לשתי מילים. "חלקת השדה". היכן פגשנו אותן? אצל יעקב בשכם, במקום שעליו כתב האבן עזרא את דבריו.</p>
+      <p><mark class="key">כשנעמי מכרה את השדה, נמכר חלקו של אלימלך בעולם הבא.</mark></p>
+      <p>עכשיו הכול מובן. מי שרוצה להציל את אלימלך צריך שני דברים. לגאול את שדהו, שהוא אחיזתו בעולם הבא. ולהקים לו זרע, שגם בו אדם נאחז בנצח.</p>
+      <p>השדה ורות אינם שתי עסקאות. הם הצלה אחת.</p>
+      <p class="bold-para">הצירוף "חלקת השדה" שבמגילת רות מלמד שגאולת שדה אלימלך הייתה גאולת חלקו בעולם הבא.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · גאולה של ממש</div>
+      <h3 class="story-title">🔑 התשובה לשלוש השאלות</h3>
+      <p>נחזור לשלוש השאלות על "כי ימוך אחיך".</p>
+      <p>אם חלקה בארץ ישראל היא חלקה בעולם הבא, מי שמוכר את אחוזתו אינו מוכר אדמה. <mark class="key">הוא מוכר את העולם הבא שלו.</mark></p>
+      <p>ומכאן הכול נפתח.</p>
+      <p><mark class="key">למה רק כשהעני?</mark> כי דבר כזה לא מוכרים בשביל רווח. רק כשאין ברירה.</p>
+      <p><mark class="key">למה רק "מאחוזתו"?</mark> כי גם כשאין ברירה, משאירים משהו. לעולם אל תמכור הכול.</p>
+      <p><mark class="key">ולמה גואלים?</mark> כי זו לא עסקה שאפשר להשלים איתה. קרוביו של אדם מצווים להשיב לו את מה שאבד, כמו שהיו ממהרים להציל את חייו. ואם לא נגאלה השדה, בא היובל ומחזיר אותה. התורה הקפידה ש"איש אל אחוזתו" ישוב.</p>
+      <p>בגאולת רכב אין שום היגיון. בגאולת נחלה יש גאולה של ממש.</p>
+      <p>וצריך לומר ביושר: הדין הזה נאמר כשהארץ הייתה מחולקת לשבטים, וכל אדם ידע היכן חלקו. <mark class="key">היום אין איסור למכור קרקע מיהודי ליהודי.</mark> אבל הארץ בכללה עדיין עומדת כנגד העולם הבא, ומי שקונה בה, קונה שם.</p>
+      <p class="bold-para">מי שמוכר את אחוזתו מוכר את חלקו בעולם הבא, ולכן התורה מגבילה את המכירה ומצווה לגאול.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/kOvOxCfmX-A" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/9OWSIoBW5ZQ" target="_blank" rel="noopener">שיעור 2</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · למה יגרע</div>
+      <h3 class="story-title">👨‍👧 מה הן רוצות מאבא?</h3>
+      <p>עכשיו אפשר לחזור אל חמש האחיות, ולקרוא לאט.</p>
+      <p>יש מי שרואה בפרשה הזאת מאבק על זכויות: לבנים מגיע, אז גם לבנות. אבל זה לא מה שכתוב.</p>
+      <p>הן לא אמרו "למה ייגרע חלקנו". הן אמרו:</p>
+      <p>"<mark class="key">למה יגרע שם אבינו</mark> מתוך משפחתו כי אין לו בן?"</p>
+      <p>מה הן רוצות מאבא? הוא מת במדבר. הוא כבר בעולם שאין בו צורך בשדות ובממון. מה ייגרע ממנו?</p>
+      <p>אחרי כל מה שלמדנו, התשובה ברורה. אם לצלפחד לא תהיה חלקה בארץ ישראל על שמו, <mark class="key">יחסר לו בעולם הבא</mark>.</p>
+      <p>זה מה שהבהיל אותן. זו לא תביעה. זו דאגה של בת לאביה.</p>
+      <p>עכשיו רואים כמה דייקו חז"ל כשאמרו שחיבבו את הארץ. הן לא רק אהבו אותה. <mark class="key">הן הבינו מה היא.</mark> הן ביקשו את קרבת האלוקים שברגבי אדמתה, בשביל נשמת אביהן.</p>
+      <p>זו גם הסיבה שלא הלכו לעבר הירדן. שם היה שפע. אבל לא שפע הן חיפשו.</p>
+      <p class="bold-para">בנות צלפחד לא טענו "מגיע לנו" אלא "למה יגרע שם אבינו", כי דאגו לחלקו של אביהן בעולם הבא.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · למה יגרע</div>
+      <h3 class="story-title">🐑 אותן מילים בפסח שני</h3>
+      <p>הביטוי "למה יגרע" מופיע בתורה עוד פעם אחת.</p>
+      <p>בשנה השנייה במדבר עשו ישראל פסח. היו אנשים שהיו טמאים לנפש אדם ולא יכלו להקריב. הם באו אל משה ואמרו:</p>
+      <p>"<mark class="key">למה נִגָרַע</mark> לבלתי הקריב את קרבן ה' במועדו בתוך בני ישראל?"</p>
+      <p>צריך להבין אותם. זה היה הפסח היחיד שנעשה במדבר. מי שהפסיד אותו, הפסיד את הפסח של חייו.</p>
+      <p>ואיש לא יחשוד בהם שרצו חתיכת בשר צלוי. הם ביקשו <mark class="key">קרבן</mark>. הם ביקשו לאכול משולחן גבוה.</p>
+      <p>התורה שמה את אותן מילים בפי בנות צלפחד, ללמדך: כמו שם, כך כאן. <mark class="key">לא ממון ביקשו. מצווה ביקשו.</mark> אלה כאבו על שולחנו של מקום, ואלה על ארצו של מקום.</p>
+      <p>ויש עוד דמיון. בשני המקרים משה לא ידע מה להשיב והביא את השאלה לפני ה'. ובשני המקרים <mark class="key">נתחדשה פרשה בתורה</mark> בזכות אנשים שלא הסכימו להפסיד.</p>
+      <p class="bold-para">הלשון "למה יגרע" חוזרת אצל הטמאים שביקשו פסח שני, ובשני המקומות המבקשים רצו מצווה ולא טובת הנאה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · למה יגרע</div>
+      <h3 class="story-title">⏳ ארבעים שנה של המתנה</h3>
+      <p>חז"ל מספרים ש<mark class="key">הקטנה שבבנות צלפחד נישאה כשהייתה בת ארבעים</mark>, והגמרא במסכת בבא בתרא אומרת שנעשה להן נס וזכו לילדים.</p>
+      <p>למה חיכו? חמש אחיות חכמות וצדקניות, ולא נמצא להן חתן?</p>
+      <p>אם הסיבה הייתה ממון, זה לא מתקבל על הדעת. אישה אינה דוחה את נישואיה בשביל כסף. ועוד: יכלו להינשא לעשירי עבר הירדן ולא היה חסר להן דבר.</p>
+      <p>יש מי שפירש כך. הן ידעו מה יקרה אם יינשאו ואחר כך יבואו לבקש נחלה. יאמרו להן: <mark class="key">יש לבעליכן. מה אתן רוצות?</mark> כך עונים עד היום לאדם נשוי שמבקש סיוע.</p>
+      <p>ואז, להן לא יחסר דבר. אבל לאבא לא תהיה חלקה.</p>
+      <p>לכן המתינו. רק כשהובטח להן שהנחלה ניתנת להן עצמן, <mark class="key">על שם אביהן</mark>, בלי קשר לבעל, הרגישו שאפשר להקים בית.</p>
+      <p>הן ויתרו על שנות חייהן היפות בשביל חלקת אדמה שתיקרא על שם אבא.</p>
+      <p class="bold-para">בנות צלפחד נישאו רק אחרי גיל ארבעים, ויש מפרשים שהמתינו כדי שנחלת אביהן תיקרא על שמו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · למה יגרע</div>
+      <h3 class="story-title">👁️ כן בנות צלפחד דוברות</h3>
+      <p>התשובה מן השמים באה בשלוש מילים: "<mark class="key">כן בנות צלפחד דוברות</mark>".</p>
+      <p>רש"י: "מגיד שראתה עינן מה שלא ראתה עינו של משה". ואמרו חז"ל: אשרי אדם שהמקום מודה לדבריו.</p>
+      <p>חז"ל הפליגו בשבחן: <mark class="key">חכמניות היו, דרשניות היו, צדקניות היו.</mark></p>
+      <p>לכאורה, מה החכמה? דיני ירושה יש בכל אומה, ובכל מקום יורשים באים לבית המשפט.</p>
+      <p>אבל עכשיו רואים. החכמה איננה בטענה המשפטית. החכמה היא ב<mark class="key">מה שהן ראו</mark>. הן ירדו לשורש. הן הבינו שארץ ישראל איננה נכס, ושחלקה בה היא חיים לנשמה.</p>
+      <p>את הפשט הזה בדבריהן, שמענו רק אחרי שלושת אלפים שנה.</p>
+      <p>והצדקות: הן לא רק הבינו. הן שילמו על ההבנה הזאת בארבעים שנה.</p>
+      <p>אולי משום כך התורה כתבה את שמותיהן שלוש פעמים. חמש בנות ביקשו שלא ייגרע שם אביהן, ו<mark class="key">שמן הוא שלא נגרע מן התורה לעולם</mark>.</p>
+      <p class="bold-para">הקדוש ברוך הוא הודה לדבריהן, וחז"ל קראו להן חכמניות, כי ירדו לשורש מהותה של ארץ ישראל.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/kOvOxCfmX-A" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/9OWSIoBW5ZQ" target="_blank" rel="noopener">שיעור 2</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · אין לה מחיר</div>
+      <h3 class="story-title">⚖️ חמישים שקל, בכל מקום</h3>
+      <p>בסוף ספר ויקרא יש דין משונה.</p>
+      <p>אדם שהקדיש חפץ, שולחן או כיסא, הולכים לשמאי ושואלים כמה הוא שווה. אבל מי ש<mark class="key">הקדיש שדה אחוזה</mark>, אין שואלים שמאי. התורה קובעת מחיר אחד:</p>
+      <p>"זרע חומר שעורים <mark class="key">בחמישים שקל כסף</mark>".</p>
+      <p>בנגב או ליד ירושלים, אדמה טובה או טרשים. אותו מחיר.</p>
+      <p>למה?</p>
+      <p>כמה פסוקים קודם יש דין דומה: מי שאומר "ערכי עליי". גם שם אין שמאי. יש טבלה קבועה לפי גיל. ושם מבינים מיד: איך תשום אדם? "כל אשר לאיש ייתן בעד נפשו". היה מי שמכר את ביתו כדי לקנות לעצמו סיכוי לחיות. <mark class="key">לאדם אין מחיר</mark>, ולכן התורה קבעה מספר.</p>
+      <p>והתורה שמה את שדה האחוזה בדיוק שם, עם אותה לשון של ערך.</p>
+      <p>ללמדך: <mark class="key">גם לקרקע בארץ ישראל אין מחיר.</mark> כמה היא שווה? בלי סוף. ומשום שאי אפשר לשום אותה, קבעה לה התורה מספר.</p>
+      <p>בדורנו לא צריך להסביר את זה. מרגישים את זה בכיס.</p>
+      <p class="bold-para">התורה קבעה מחיר אחיד לפדיון שדה אחוזה, כמו בערכי אדם, כי לקרקע בארץ ישראל אין מחיר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · אין לה מחיר</div>
+      <h3 class="story-title">🏗️ למה הדירות יקרות</h3>
+      <p>מספרים על ראשי ישיבות שנפגשו עם שר האוצר. מה לראשי ישיבות ולשר האוצר? הם באו לספר לו שתלמידיהם מתחתנים ואין להם איפה לגור. זוגות צעירים גרים במחסנים, בחניות שחולקו, במקלטים. אב שחסך עשרים שנה אינו מדביק את המחירים.</p>
+      <p>יש רבנים שאמרו: <mark class="key">המחירים עלו כדי שבני תורה יתפזרו בכל הארץ</mark> וישפיעו על סביבתם. זה טעם יפה, אבל הוא אינו מספיק. המחירים עלו בכל מקום.</p>
+      <p>אולי צריך להפוך את השאלה.</p>
+      <p>האבן עזרא לימד אותנו מה קונים כאן. תארו לעצמכם עורך דין שבידו חותמת מאושרת מבורא עולם, ואפשר לקנות אצלו <mark class="key">חלקה בעולם הבא</mark>. מי לא היה עומד בתור? ומי היה מתפלא שזה יקר?</p>
+      <p>זה עולה הרבה, כי זה שווה הרבה.</p>
+      <p>ויש כאן גם השגחה מופלאה. בארצות רבות אנשים שוכרים דירה כל חייהם. בארץ כמעט כולם, גם מי שרחוק מתורה, עושים כל מאמץ לקנות. <mark class="key">בורא עולם מזכה את כולם.</mark> וגם מצווה שנעשית בלי כוונה, משהו היא פועלת.</p>
+      <p class="bold-para">יוקר הדירות נראה אחרת למי שיודע שהוא קונה חלק בעולם הבא: זה עולה הרבה כי זה שווה הרבה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · אין לה מחיר</div>
+      <h3 class="story-title">🙏 מודה בארץ</h3>
+      <p><mark class="key">רבי חיים שמואלביץ</mark>, בשיחות המוסר שלו על מעלת ארץ ישראל, פותח ברש"י אחד.</p>
+      <p>התורה קוראת לפרת "הנהר הגדול". אבל הוא האחרון שבארבעת הנהרות, הקטן שבהם! רש"י: "לפי שהוא דבוק לארץ ישראל קוראהו גדול. משל הדיוט: עבד מלך, מלך".</p>
+      <p>נהר שרק <mark class="key">סמוך</mark> לארץ נקרא גדול. יהודי שנמצא בתוכה, על אחת כמה וכמה.</p>
+      <p>אבל רבי חיים מוסיף תנאי. כדי לזכות לכך צריך להיות <mark class="key">"מודה בארץ"</mark>. מי שמכיר בחשיבותה ומודה עליה, זוכה למעלותיה. מי שאינו מכיר, אינו זוכה.</p>
+      <p>וכך גם בדברי האבן עזרא. וזה לשונו: צריך "להרגיש את גודל חשיבות קניית חלק בארץ, ועל ידי כן חשוב הוא כחלק בעולם הבא".</p>
+      <p>כמה חבל. אדם משלם משכנתא שלושים שנה, ואין לו מושג שהוא מקיים מצווה.</p>
+      <p>לפי המחשבה, כך החלקה. מי שקנה בלי לדעת, יש לו שם מגרש. אולי בלי היתר בנייה. <mark class="key">מי שקנה מתוך הבנה ושמחה, בנה שם בית.</mark></p>
+      <p class="bold-para">רבי חיים שמואלביץ מלמד שרק מי שמכיר בחשיבות הארץ ומודה עליה זוכה למעלותיה, וכך גם בקניית קרקע.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · אין לה מחיר</div>
+      <h3 class="story-title">💗 ייסורים, או אהבה</h3>
+      <p><mark class="key">רבי שמעון בר יוחאי</mark> אמר: שלוש מתנות טובות נתן הקדוש ברוך הוא לישראל, וכולן ניתנו על ידי ייסורים. תורה, ארץ ישראל ועולם הבא.</p>
+      <p>אמר פעם יהודי: אבותיי היו מעפילים. ישבו במחנות, נלחמו, קנו את הארץ בייסורים. ואני? נולדתי כאן. היכן הייסורים שלי?</p>
+      <p>וענה לעצמו: <mark class="key">המשכנתא.</mark></p>
+      <p>אבל יש כאן קושיה. המקור של רבי שמעון הוא ארבעים שנות המדבר: "כאשר ייסר איש את בנו... כי ה' אלוקיך מביאך אל ארץ טובה". והרי אילולא חטא המרגלים, ישראל היו נכנסים לארץ <mark class="key">מיד</mark>! היכן הייסורים?</p>
+      <p>התשובה מאירה הכול. מי שמחבב את הארץ ואומר "טובה הארץ מאוד מאוד", אינו צריך ייסורים. רק מי שאינו מכיר במעלתה צריך שיזככו אותו. והראיה: על הנשים, שחיבבו את הארץ, לא נגזרה גזרת המדבר.</p>
+      <p><mark class="key">שתי דרכים יש אל הארץ: ארבעים שנות ייסורים, או אהבה והודאה.</mark></p>
+      <p>ומכאן עצה למי שמבקש דירה, לו או לילדיו. ללמוד לשמוח בארץ ולהודות עליה. יש מי שהציע לשים בבית <mark class="key">קופת ארץ ישראל</mark>, שהילד נותן בה מטבע בכל יום ואומר: כדי שנזכה לקנות דירה בארץ הקודש.</p>
+      <p class="bold-para">ארץ ישראל נקנית בייסורים רק למי שאינו מחבב אותה, ומי שאוהב אותה ומודה עליה יכול לזכות בה בלעדיהם.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/UZcVw0cdhjY" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/Gj-G85u0txw" target="_blank" rel="noopener">שיעור 2</a> · <a href="https://youtu.be/kOvOxCfmX-A" target="_blank" rel="noopener">שיעור 3</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+          <a href="#story-21">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-21" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · מה עושים עם זה</div>
+      <h3 class="story-title">📍 לא מספיק לגור</h3>
+      <p>היכן כתובה בתורה המעלה לקנות, ולא רק לגור?</p>
+      <p>"וירשתם אותה <mark class="key">וישבתם בה</mark>". מהי ישיבה?</p>
+      <p>אברהם אבינו אמר לבני חת: "גר ותושב אנוכי עמכם". רש"י: אם תרצו, הריני גר. ואם לאו, אהיה תושב. תושב הוא ההפך מגר. גר הוא עובר אורח, ותושב הוא <mark class="key">קבוע</mark>.</p>
+      <p>כשהתורה אומרת "וישבתם", היא מבקשת קביעות. ואין קביעות כמו אדמה שהיא שלך.</p>
+      <p>וצריך לשים לב: המעלה היא <mark class="key">בקרקע</mark>, לא דווקא בבית.</p>
+      <p>מספרים על <mark class="key">החזון איש</mark> שמעולם לא היה לו בית משלו. כל ימיו גר בבית שאינו שלו. אבל קרקע בארץ ישראל הוא קנה. רק כדי שיהיה לו חלק בה.</p>
+      <p>מכאן גם למי שעובר בזקנתו לדיור מוגן ומעביר את דירתו לילדיו. כדאי שיישאר על שמו משהו. זה לא חייב להיות מגרש במרכז הארץ. חלקה חקלאית קטנה בגליל עולה שבריר מזה.</p>
+      <p><mark class="key">כל עוד אדם חי, טוב שתהיה לו אחיזה באדמת הארץ.</mark></p>
+      <p class="bold-para">מלבד המצווה לגור בארץ יש מעלה שתהיה לאדם קרקע משלו, וכך נהג החזון איש שקנה קרקע אף שלא היה לו בית.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-20">⟶ הקודם</a>
+          <a href="#story-22">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(21, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-22" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · מה עושים עם זה</div>
+      <h3 class="story-title">✈️ עסקאות עושים על הקרקע</h3>
+      <p>ומה קורה כשאדם הולך לעולמו? בדרך כלל היורשים מוכרים את הדירה ומתחלקים בכסף.</p>
+      <p>אם קרקע היא אחיזה בעולם הבא, האם נכון לעשות כך?</p>
+      <p>אין לנו בזה מסורת, ויש לכך סיבה פשוטה. רק כמאה שנה ומעט יותר יש ליהודים קרקעות בארץ.</p>
+      <p>השאלה הוצגה לפני <mark class="key">הרב נבנצל</mark> עצמו, בטלפון. והוא ענה שלושה דברים.</p>
+      <p><mark class="key">ראשית:</mark> בית שעומד ריק, זה הגרוע מכול. לא משאירים בית שומם בארץ ישראל.</p>
+      <p><mark class="key">שנית:</mark> אם אחד הילדים או הנכדים יגור בבית, מצווה גדולה.</p>
+      <p><mark class="key">ושלישית,</mark> על ההצעה למכור ולקנות במקום זה קרקע אחרת: עסקאות עושים כשחיים.</p>
+      <p>וזה מזכיר מעשה. עשיר אחד היה טס תמיד במחלקה ראשונה. פעם קנה בטעות כרטיס רגיל והתיישב במקומו הקבוע. באה הדיילת וביקשה שיעבור לאחור. אמר: אין בעיה, כמה צריך להוסיף? אשלם. אמרה לו: אדוני, <mark class="key">עסקאות עושים על הקרקע. בשמים כבר לא עושים עסקאות.</mark></p>
+      <p>מה שאפשר לעשות, עושים בחיים. למשל לכתוב בצוואה שנכד שירצה לגור בדירה יקבל אותה בתנאים טובים.</p>
+      <p class="bold-para">הרב נבנצל הורה שלא להשאיר בית של נפטר שומם, שמצווה גדולה שילדיו יגורו בו, ושעסקאות עושים בחיים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-21">⟶ הקודם</a>
+          <a href="#story-23">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(22, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-23" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · מה עושים עם זה</div>
+      <h3 class="story-title">🚪 הדלת שנפתחה</h3>
+      <p>למה אין לנו מסורת בשאלות האלה?</p>
+      <p>כי במשך דורות רבים כמעט לא הייתה ליהודים קרקע בארץ. גם מי שגר בירושלים דור אחרי דור, גר על אדמה של אחרים. השלטון העות'מאני לא הניח ליהודים לקנות.</p>
+      <p>ואז קרה דבר שנראה רחוק מאוד מענייננו. <mark class="key">מושל מצרים מרד בסולטאן</mark>, והעות'מאנים לא הצליחו להתגבר עליו לבדם. הם פנו למעצמות אירופה, והעזרה ניתנה. אבל לא בחינם. בין השאר הוסכם שאזרחי צרפת ואנגליה יהיו רשאים <mark class="key">לרכוש קרקעות בארץ ישראל</mark>.</p>
+      <p>מי השתמש בסעיף הזה?</p>
+      <p><mark class="key">משה מונטיפיורי</mark>, אזרח אנגלי. והברון <mark class="key">רוטשילד</mark>, אזרח צרפתי.</p>
+      <p>חתמתם? חתמתם. והם קנו חלקה אחרי חלקה.</p>
+      <p>מלחמה בין שתי ממלכות, הסכם בין מדינאים, וכל זה כדי שתיפתח דלת אחת, ויהודים יוכלו לשוב ולקיים את "וישבתם בה".</p>
+      <p>כך עובדת ההשגחה. ומאז, לאט לאט, הארץ חוזרת לבניה.</p>
+      <p class="bold-para">יהודים החלו לקנות קרקעות בארץ כשהעות'מאנים התירו זאת לאזרחי צרפת ואנגליה, ומונטיפיורי ורוטשילד נכנסו בפתח.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-22">⟶ הקודם</a>
+          <a href="#story-24">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(23, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-24" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · מה עושים עם זה</div>
+      <h3 class="story-title">🗝️ לדעת מה קונים</h3>
+      <p>נחזור לרגע אל שלושת המקומות שנקנו בכסף מלא: מערת המכפלה, הר הבית, וחלקת השדה בשכם.</p>
+      <p>הם נקנו <mark class="key">מתוך כוונה</mark>, בידי אנשים שידעו מה הם קונים. ועד היום, אחרי אלפי שנים, יודעים בדיוק היכן הם. אפשר לנסוע אל קבר יוסף. והיכן קבורים שאר השבטים? מי יודע.</p>
+      <p><mark class="key">קנייה שיש בה מחשבה, נשארת.</mark></p>
+      <p>לכן, לפני שאדם חותם על חוזה, ולפני שהוא עוזר לילדיו לחתום, כדאי שיעצור ללמוד. לא רק את תנאי ההלוואה. גם את האבן עזרא.</p>
+      <p>כי אפשר לקנות דירה כמו אותה אישה שדפקה על שולחן המשרד. ואפשר לקנות אותה כמו <mark class="key">חמש הבנות שעמדו לפני משה</mark>.</p>
+      <p>המחיר אותו מחיר. המשכנתא אותה משכנתא.</p>
+      <p>אבל זה קנה נכס, וזה קנה נצח.</p>
+      <p>וכשהקדוש ברוך הוא רואה יהודי שיודע לומר על הארץ <mark class="key">"טובה הארץ מאוד מאוד"</mark>, ומודה על כל מטר שזכה בו, נאמר עליו מה שנאמר עליהן: "כן דוברות".</p>
+      <p><b>אשרי מי שהמקום מודה לדבריו.</b></p>
+      <p class="bold-para">לפני שקונים דירה בארץ כדאי ללמוד מהי קרקע בארץ ישראל, כדי לקנות אותה כמו בנות צלפחד.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/9OWSIoBW5ZQ" target="_blank" rel="noopener">שיעור 1</a> · <a href="https://youtu.be/siAH0mSCqDU" target="_blank" rel="noopener">שיעור 2</a> · <a href="https://youtu.be/Gj-G85u0txw" target="_blank" rel="noopener">שיעור 3</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-23">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(24, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/kOvOxCfmX-A · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"חמש בנות באמצע המניין","icon":"👭","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"📖"},{"id":2,"title":"התורה עוצרת את המניין","icon":"✋"},{"id":3,"title":"איך זוכרים חמישה שמות","icon":"🎗️"},{"id":4,"title":"אולי הן רצו נדל\"ן?","icon":"🏘️"},{"id":5,"title":"התשובה של הנצי\"ב","icon":"🗺️"}]},{"id":2,"name":"חלקת השדה","icon":"📜","color":"#6d28d9","stories":[{"id":6,"title":"שלוש שאלות על פסוק אחד","icon":"❓"},{"id":7,"title":"מה שקנה יעקב ביום שישי","icon":"🌄"},{"id":8,"title":"משנה שכולם יודעים בעל פה","icon":"🕯️"},{"id":9,"title":"גוף ונשמה","icon":"✨"},{"id":10,"title":"נשיקה לסלע","icon":"🪨"}]},{"id":3,"name":"גאולה של ממש","icon":"🌿","color":"#e08e00","stories":[{"id":11,"title":"שתי מילים במגילת רות","icon":"🌾"},{"id":12,"title":"התשובה לשלוש השאלות","icon":"🔑"}]},{"id":4,"name":"למה יגרע","icon":"🙋","color":"#1e88b8","stories":[{"id":13,"title":"מה הן רוצות מאבא?","icon":"👨‍👧"},{"id":14,"title":"אותן מילים בפסח שני","icon":"🐑"},{"id":15,"title":"ארבעים שנה של המתנה","icon":"⏳"},{"id":16,"title":"כן בנות צלפחד דוברות","icon":"👁️"}]},{"id":5,"name":"אין לה מחיר","icon":"💰","color":"#c62b6b","stories":[{"id":17,"title":"חמישים שקל, בכל מקום","icon":"⚖️"},{"id":18,"title":"למה הדירות יקרות","icon":"🏗️"},{"id":19,"title":"מודה בארץ","icon":"🙏"},{"id":20,"title":"ייסורים, או אהבה","icon":"💗"}]},{"id":6,"name":"מה עושים עם זה","icon":"🏡","color":"#6d28d9","stories":[{"id":21,"title":"לא מספיק לגור","icon":"📍"},{"id":22,"title":"עסקאות עושים על הקרקע","icon":"✈️"},{"id":23,"title":"הדלת שנפתחה","icon":"🚪"},{"id":24,"title":"לדעת מה קונים","icon":"🗝️"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
