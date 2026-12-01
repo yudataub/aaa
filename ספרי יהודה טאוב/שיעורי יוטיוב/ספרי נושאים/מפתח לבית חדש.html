@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 מפתח לבית חדש</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 מפתח לבית חדש</h1>
+  <p>מדריך הלכתי למי שנכנס לדירה: מתי קובעים מזוזה, איך ומתי עושים חנוכת הבית בארץ ישראל, מה מברכים, ומה צריך לדעת על המקרר לפני שבת ראשונה</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ מפתח לבית חדש" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/LWVgKLLHYfM?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/LWVgKLLHYfM/hqdefault.jpg" alt="מפתח לבית חדש" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=LWVgKLLHYfM" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · המזוזה קודמת</div>
+      <h3 class="story-title">📖 לפני שמתחילים</h3>
+      <p>קיבלתם מפתח. הארגזים בדרך.</p>
+      <p>ועכשיו השאלות. <mark class="key">מתי קובעים מזוזה?</mark> ביום הכניסה? בחנוכת הבית? מותר לישון לילה אחד בלי?</p>
+      <p><mark class="key">מתי עושים חנוכת הבית?</mark> מה אומרים בה? והאם זה מנהג, או מצווה של ממש?</p>
+      <p>מה מברכים? "שהחיינו" או "הטוב והמיטיב"? ומהי הברכה "מציב גבול אלמנה"?</p>
+      <p>לכל דבר יש זמן, וקל להתבלבל. הספר הזה עושה סדר בארבעת העניינים: <mark class="key">מזוזה, חנוכת הבית, הברכות</mark>, ובסוף פרק על דבר שכמעט כל מי שעובר דירה קונה: <mark class="key">מקרר</mark>. גם אותו צריך להכיר לפני השבת הראשונה.</p>
+      <p>ההלכות מובאות כאן בקיצור ולמעשה, כפי שנלמדו בשיעור. בפרק על המקרר המטרה היא להכיר את המציאות ואת השיטות, לא להכריע ביניהן.</p>
+      <p>נפתח במזוזה, שהיא מצוות עשה מן התורה. אומרים אותה פעמיים בכל יום: "וכתבתם על מזוזות ביתך".</p>
+      <p class="bold-para">מי שנכנס לדירה חדשה פוגש כמה מצוות שלכל אחת זמן משלה; הספר מסדר אותן לפי הסדר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · המזוזה קודמת</div>
+      <h3 class="story-title">🏠 בית שלך, בית שכור, צימר</h3>
+      <p>לא כל מגורים שווים לעניין מזוזה.</p>
+      <p><mark class="key">בית שקנית.</mark> חייב מן התורה לכל הדעות. "וכתבתם על מזוזות <mark class="key">ביתך</mark>".</p>
+      <p><mark class="key">בית שכור.</mark> השוכר דירה בארץ ישראל חייב מיד, אפילו לזמן קצר. אבל לדעת ראשונים רבים החיוב הוא מדרבנן, כי אין זה "ביתך".</p>
+      <p><mark class="key">אכסנאי,</mark> אורח. פטור עד שלושים יום.</p>
+      <p>מכאן שאלה מעשית. משפחה שוכרת צימר ליומיים, ובעל המקום אינו מקפיד על מזוזות כשרות. יש בפתח בית מזוזה, ואין לדעת מה בתוכו.</p>
+      <p>האם הם שוכרים, וחייבים, או אכסנאים, ופטורים? הגדר המדויק נתון בדיון. בבית מלון הדבר פשוט יותר: האורח הוא אכסנאי.</p>
+      <p>וזו אחת הסיבות לשמוח בקניית בית. מי שגר שנים בשכירות קיים מזוזה מדרבנן. מהיום שנכנס לבית משלו הוא מקיים, בכל רגע שהוא גר בו, <mark class="key">מצוות עשה מן התורה</mark>.</p>
+      <p class="bold-para">מן התורה חיוב מזוזה לפי ראשונים רבים הוא בבית שלו; שוכר חייב מדרבנן, ואכסנאי פטור עד שלושים יום.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · המזוזה קודמת</div>
+      <h3 class="story-title">📜 "ולא חנכו": לא קבע מזוזה</h3>
+      <p>בפרשת שופטים מכריזים השוטרים לפני המלחמה: "מי האיש אשר בנה בית חדש <mark class="key">ולא חנכו</mark>, ילך וישוב לביתו".</p>
+      <p>מה פירוש "חנכו"?</p>
+      <p><mark class="key">תרגום יונתן</mark> מתרגם: מי האיש שבנה בית חדש "ולא קבע ביה מזוזתא לשכללותיה". לא קבע בו מזוזה להשלימו.</p>
+      <p>לפי יונתן, חנוכת הבית היא קביעת המזוזה.</p>
+      <p>בספר "<mark class="key">עלי תמר</mark>" על הירושלמי מבואר הדבר. חנוכת הבית איננה תחילת המגורים. היא <mark class="key">השלמת הבית</mark>. וכמו שבסיום מסכת משאירים שורות אחדות, כדי לסיים אותן במעמד הסיום, כך משאירים לחנוכת הבית את הדבר שמשלים את הבית: המזוזה.</p>
+      <p>מכאן המנהג המובחר: <mark class="key">לקבוע את המזוזה בשעת חנוכת הבית</mark>.</p>
+      <p>אבל זה אפשרי רק למי שעורך את חנוכת הבית ביום שבו הוא נכנס לגור. רוב האנשים עורכים אותה אחרי שבוע, חודש או חצי שנה. הם אינם יכולים לחכות עם המזוזה.</p>
+      <p class="bold-para">תרגום יונתן מפרש "ולא חנכו" שלא קבע מזוזה; חנוכת הבית היא השלמתו, והמזוזה היא הסיום, ולכן יש מעלה לקובעה בחנוכת הבית.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · המזוזה קודמת</div>
+      <h3 class="story-title">⏰ אפילו לא לילה אחד</h3>
+      <p>ההלכה ברורה: חובה לקבוע מזוזה <mark class="key">מיד כשנכנס לדור</mark> בביתו. יש אומרים: כבר משהכניס בו את חפציו.</p>
+      <p>אסור להתעכב בזה <mark class="key">אפילו יום אחד</mark>. המשתהה מבטל מצוות עשה.</p>
+      <p>אנחנו רגילים שמזוזה היא דבר שנמצא בבית מאליו. אבל ביום המעבר זה מעשי מאוד. אי אפשר לומר: הלילה נישן, מחר נסתדר.</p>
+      <p>לכן מי שעורך את חנוכת הבית במועד מאוחר אינו מחכה לה. המזוזות נקבעות ביום הכניסה.</p>
+      <p>ולא רק בפתח הראשי. <mark class="key">כל חדר וחדר חייב</mark> במזוזה. הרעיון שדי במזוזה אחת בכניסה הוא טעות.</p>
+      <p>מה עושה מי שנתקע בלי מזוזות? בערים רבות יש גמ"ח מזוזות, שמשאיל מזוזות כשרות עד שירכוש משלו.</p>
+      <p>ומי שאין ידו משגת כרגע מזוזות מהודרות לכל הבית, יכול לקבוע בינתיים כשרות שאינן מהודרות. להשאיר פתח בלי מזוזה, אסור.</p>
+      <p><b>כמו שדואגים מראש למקרר ולמיטות, דואגים מראש למזוזות.</b></p>
+      <p class="bold-para">חובה לקבוע מזוזה מיד כשנכנס לדור; אסור להתעכב אפילו יום אחד, וכל חדר חייב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · המזוזה קודמת</div>
+      <h3 class="story-title">🔨 החתן שמגיע בשתיים בלילה</h3>
+      <p>חתן וכלה מגיעים לדירתם לראשונה אחרי החתונה, בשתיים בלילה. אסור להם לישון בלי מזוזה. האם יעמוד החתן עם פטיש ויעיר את השכנים?</p>
+      <p>הפתרון הוא לקבוע מראש. אבל כמה מראש?</p>
+      <p><mark class="key">אי אפשר לקבוע מזוזה בבית ריק.</mark> בית שעומד ריק כפי שמסר אותו הקבלן אינו בית דירה, ואינו חייב. ואם קבעו אז, וכעבור זמן באו לגור, המזוזה קדמה לחיוב.</p>
+      <p>זה הכלל הידוע מהלכות סוכה: "<mark class="key">תעשה ולא מן העשוי</mark>". קודם יהיה "ביתך", ואחר כך "מזוזות ביתך".</p>
+      <p>לכן נפסק: הזמן המובחר הוא ביום הכניסה. ואם קשה, אפשר <mark class="key">סמוך לכניסה</mark>, מהרגע שמתחילים להכניס את חפצי המגורים.</p>
+      <p>משהוכנסו המיטה, המקרר והשולחן, ונעלו את הדלת מפני שיש בפנים דברים חשובים, הבית כבר נעשה בית מגורים.</p>
+      <p>יש בזה שיטות נוספות. זו ההכרעה שרוב הרבנים מורים בה.</p>
+      <p>ועוד פרט: המזוזה צריכה להיות <mark class="key">קבועה היטב</mark>. מסמרים מחזיקים טוב יותר מדבק דו צדדי, שנופל כשרהיט נתקע בו.</p>
+      <p class="bold-para">אי אפשר לקבוע מזוזה בבית ריק, משום "תעשה ולא מן העשוי", אבל אפשר מהרגע שהכניסו את החפצים, סמוך לכניסה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/LWVgKLLHYfM" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חנוכת הבית</div>
+      <h3 class="story-title">🇮🇱 בארץ ישראל זו מצווה</h3>
+      <p>חנוכת הבית נהגו בה ישראל דורות רבים. אבל יש הבדל גדול בין המקומות.</p>
+      <p><mark class="key">בחוץ לארץ</mark> זה מנהג טוב.</p>
+      <p><mark class="key">בארץ ישראל</mark> זו סעודת מצווה. כי יש מצווה מן התורה לבנות בית בארץ ישראל, והסעודה היא הודאה על שזכה לקיים אותה. התורה רומזת לכך: "מי האיש אשר בנה בית חדש ולא חנכו".</p>
+      <p>וזה אינו דבר קטן. לפי המנהג המקובל, רוב המצוות התלויות בארץ, כמו שביעית וחלה, נוהגות בזמן הזה מדרבנן. ואילו מי שקונה בית בארץ ישראל מקיים <mark class="key">מצוות עשה מן התורה</mark>. אין לנו היום הרבה כאלה.</p>
+      <p>ומה עם מי שלא בנה בית חדש? הוא קנה דירה קיימת, או דירה שנוספה על גג בניין ישן. לארץ לא נוסף בית על הקרקע.</p>
+      <p>גם הוא מקיים מצווה. יש שני צדדים במצוות יישוב הארץ. צד אחד הוא שהארץ תהיה בנויה. והצד השני מוטל על האדם: <mark class="key">שיהיה לו בית בארץ</mark>, ויהיה מיושב בה.</p>
+      <p>לכן גם האשכנזים, שנהגו בזה פחות, צריכים לערוך סעודה. לא חייבים מיד. אבל צריך.</p>
+      <p class="bold-para">בחוץ לארץ חנוכת הבית היא מנהג טוב; בארץ ישראל היא סעודת מצווה, כי בניין בית בארץ הוא מצווה מן התורה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חנוכת הבית</div>
+      <h3 class="story-title">🎁 שלושה טעמים</h3>
+      <p>הפוסקים מנו כמה טעמים לחנוכת הבית. הם נכונים גם בחוץ לארץ.</p>
+      <p><mark class="key">טעם ראשון: הודאה.</mark> אדם זכה שיש לו בית. זה דבר יקר, והוא מודה עליו לבורא עולם.</p>
+      <p><mark class="key">טעם שני: שמחה על המצוות</mark> שהבית מביא איתו. מזוזה. מעקה לגג. הכנסת אורחים. ושמחת האיש והאישה בביתם. הרבה מצוות מתחדשות לאדם עם הבית.</p>
+      <p><mark class="key">טעם שלישי: להתחיל נכון.</mark> להשריש את הבית בקדושה ובטהרה, על ידי דברי התורה שנאמרים בסעודה, ועל ידי החסד והשפע שבעל הבית נותן למסובים. כפי שמתחילים את הבית, כך הוא נמשך.</p>
+      <p>לכן יש בחנוכת הבית שני חלקים: <mark class="key">פסוקים ולימוד</mark>, ו<mark class="key">סעודה</mark>.</p>
+      <p>הספרדים הקפידו על כך מאוד, ונוהגים לחנוך את הבית סמוך ככל האפשר לכניסה. אצל האשכנזים המנהג התפשט פחות.</p>
+      <p>ומי שקנה דירה להשקעה ואינו גר בה? הוא אינו יכול לחנוך אותה לבדו. אם ירצה, יעשה זאת יחד עם מי שנכנס לגור בה.</p>
+      <p class="bold-para">חנוכת הבית היא הודאה על הבית, שמחה על המצוות שיתקיימו בו, והתחלה של הבית בתורה ובחסד.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חנוכת הבית</div>
+      <h3 class="story-title">🕌 למה הנוסח הישן שותק על הארץ</h3>
+      <p>את הסדר הראשון לחנוכת הבית חיבר <mark class="key">החיד"א</mark>, תלמידו של האור החיים, לפני כשלוש מאות שנה.</p>
+      <p>הוא חי בירושלים. אבל את הסדר כתב בשביל יהודי חוץ לארץ. <mark class="key">ליהודי הארץ לא היו בתים משלהם.</mark></p>
+      <p>החוק העות'מאני אסר על יהודים לקנות קרקע ובתים בארץ ישראל. כולם גרו בשכירות.</p>
+      <p>מתי זה השתנה? בשנות השלושים של המאה התשע עשרה כבש מוחמד עלי המצרי את הארץ מידי הטורקים. הטורקים ביקשו עזרה מבריטניה ומצרפת. המעצמות עזרו, ובתמורה דרשו זכויות. אחת מהן: אזרחיהן יוכלו לקנות נכסים ברחבי האימפריה.</p>
+      <p>שני יהודים ניצלו זאת. האזרח הבריטי <mark class="key">משה מונטיפיורי</mark>, שקנה בירושלים ובנה את משכנות שאננים, הבתים הראשונים שהיו שם בבעלות יהודים. והאזרח הצרפתי <mark class="key">הברון רוטשילד</mark>, שקנה את אדמות המושבות.</p>
+      <p>מאז קנו וקנו.</p>
+      <p>אבל הנוסח נשאר כפי שהיה. גם היום, רבים חונכים בית בארץ ישראל בנוסח שאין בו מילה אחת על הארץ.</p>
+      <p>לכן נערך בספר "בית ראובן" נוסח שנוספו בו פסוקים על ארץ ישראל.</p>
+      <p class="bold-para">סדר חנוכת הבית של החיד"א נכתב לחוץ לארץ, כי יהודים לא יכלו לקנות בתים בארץ עד המאה התשע עשרה; לכן ראוי להוסיף בו פסוקי ארץ ישראל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חנוכת הבית</div>
+      <h3 class="story-title">📖 רבע שעה של סדר</h3>
+      <p>איך נראה סדר חנוכת הבית?</p>
+      <p><mark class="key">חלק ראשון: פסוקים.</mark> פסוקי הצלחה וברכה, ואחריהם שלושה מזמורי תהילים שקשורים לבית.</p>
+      <p><mark class="key">חלק שני: לימוד.</mark> הספרדים לומדים משלוש מסכתות שראשי התיבות שלהן <mark class="key">בי"ת</mark>: ברכות, יום טוב (היא מסכת ביצה) ותמיד. בסדר המלא זה אורך זמן רב.</p>
+      <p>מי שרוצה לקצר, וכך מתאים למי שאינו רגיל בסדר הארוך, לומד <mark class="key">שלוש משניות</mark>: אחת שפותחת באות ב', אחת באות י' ואחת באות ת'. ומוסיף את המשנה במסכת סוטה שעוסקת בבונה בית חדש.</p>
+      <p>הנוסח הקצר הזה, שלוקט מכמה ספרים, נמשך כרבע שעה. גם כשיש ילדים קטנים בחדר אפשר לעמוד בו.</p>
+      <p><mark class="key">וכמה אנשים צריך?</mark></p>
+      <p>טוב שיהיו עשרה, שהשכינה שורה בעשרה. אם אין, די בשלושה. ומי שלא מצא, יאמר בעצמו.</p>
+      <p>ואחרי הלימוד: <mark class="key">סעודה</mark>.</p>
+      <p class="bold-para">הסדר בנוי מפסוקי הצלחה, שלושה מזמורים ולימוד קצר; לאשכנזים די בשלוש משניות שראשי התיבות שלהן "בית".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · חנוכת הבית</div>
+      <h3 class="story-title">📅 עד מתי?</h3>
+      <p>מתי עורכים את חנוכת הבית?</p>
+      <p><mark class="key">לכתחילה: מיד</mark> כשנכנסים לגור. המצווה באה לידך, אל תחמיץ אותה. וטוב לפתוח את החיים בבית בדברי תורה ובחסד.</p>
+      <p><mark class="key">לא יצא מיד:</mark> יחנוך <mark class="key">בתוך שלושים יום</mark>. כל שלושים יום עדיין מרגישים את החידוש שבבית.</p>
+      <p><mark class="key">בדיעבד:</mark> אפשר <mark class="key">עד שנה</mark> מגמר בניין הבית. זה הזמן המרבי.</p>
+      <p>מי שעוד יש לו ארגזים בפינה, אינו צריך להתבייש בהם. חנוכת הבית אינה תערוכה של הדירה. היא הודאה.</p>
+      <p class="bold-para">לכתחילה חונכים מיד, אפשר בתוך שלושים יום, ובדיעבד עד שנה מגמר הבניין.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/LWVgKLLHYfM" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה מברכים</div>
+      <h3 class="story-title">🍷 שהחיינו, או הטוב והמיטיב</h3>
+      <p>משנה מפורשת, במסכת ברכות, בפרק התשיעי: "בנה בית חדש וקנה כלים חדשים, אומר: <mark class="key">ברוך שהחיינו</mark>".</p>
+      <p>המשנה מדברת על מי שהבית לו לבדו. מי שקנה בית לו ולבני ביתו, וכך ברוב המקרים, מברך "<mark class="key">הטוב והמיטיב</mark>": טוב לו, ומיטיב לאחרים.</p>
+      <p>מברכים בשעה שנכנסים לגור.</p>
+      <p>אצל חלק מהספרדים יש מנהג שלא לברך, על פי דברי הבן איש חי. רבים תמהו: הרי זו משנה מפורשת, ואין חולק עליה.</p>
+      <p>יש שהסבירו שהבן איש חי דיבר בחוץ לארץ. שם כל בית הוא בית של גלות, ואין השמחה שלמה. בארץ ישראל גם הוא מודה שמברכים. וכך נוהגים חלק מהספרדים.</p>
+      <p>ומי שאינו רוצה לשנות ממנהג אבותיו, ישתדל להביא <mark class="key">בגד חדש או פרי חדש</mark>, לברך עליו שהחיינו, ולכוון גם על הבית.</p>
+      <p>כך או כך, אין להקל ראש בברכה הזאת. היא איננה מנהג יפה. היא משנה.</p>
+      <p class="bold-para">משנה מפורשת: הבונה בית חדש מברך שהחיינו, ואם הבית גם לבני ביתו מברך הטוב והמיטיב; ויש מן הספרדים שנהגו לברך על בגד חדש.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה מברכים</div>
+      <h3 class="story-title">🧱 "מציב גבול אלמנה"</h3>
+      <p>ויש ברכה נוספת: "הרואה בתי ישראל ביישובן, אומר: ברוך... <mark class="key">מציב גבול אלמנה</mark>".</p>
+      <p>מי האלמנה?</p>
+      <p>כנסת ישראל. במגילת איכה נאמר על ירושלים: "הייתה כאלמנה". והקדוש ברוך הוא מציב מחדש את גבולה.</p>
+      <p>המנהג הרווח הוא לברך ברכה זו בשם ומלכות כש<mark class="key">מקימים יישוב חדש</mark>.</p>
+      <p><mark class="key">הרב צבי יהודה קוק</mark> היה בא לחנוכת בית ביישובים חדשים ומברך בשם ומלכות. הוא כעס מאוד על מי שנמנע. כשאמרו לו "ספק ברכות להקל", היה אומר: אלה אינם ספקות בהלכה, <mark class="key">אלה ספקות באמונה</mark>. מי שאינו מברך, אינו מכיר בחסדי הבורא.</p>
+      <p>במקום אחד בירכו כולם, מכל החוגים: בחנוכת בית הכנסת "<mark class="key">החורבה</mark>" בעיר העתיקה. שם היה גם בית כנסת, וגם בית שחרב ונבנה מחדש. "מציב גבול אלמנה" כפשוטו. והרב אביגדור נבנצל הורה שגם מי שלא היה במעמד ורואה אותו בפעם הראשונה, יברך.</p>
+      <p><mark class="key">ולמעשה,</mark> מי שנכנס לדירה חדשה מקבלן: ראוי שיאמר את הברכה, בלי שם ומלכות. הרי נוסף בניין חדש בארץ ישראל.</p>
+      <p class="bold-para">הרואה בתי ישראל ביישובם מברך "מציב גבול אלמנה"; למעשה מברכים בשם ומלכות על יישוב חדש, ועל בית חדש בלי שם ומלכות.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/LWVgKLLHYfM" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · המקרר והשבת</div>
+      <h3 class="story-title">🧊 ארבעה סוגי מקררים</h3>
+      <p>מי שקונה בית קונה בדרך כלל גם מקרר. וכדאי לדעת מה יש בחנות, מבחינת השבת.</p>
+      <p>בישראל יש כיום ארבעה סוגים.</p>
+      <ul class="story-list">
+        <li><mark class="key">מקרר בלי הכשר.</mark> כמעט כל המקררים הזולים והקטנים. בסביבות אלפיים שקלים אין בשוק מקרר עם הכשר.</li>
+        <li><mark class="key">מקרר בהכשר מכון צומת.</mark></li>
+        <li><mark class="key">מקרר בהכשר המכון המדעי טכנולוגי להלכה,</mark> של הרב הלפרין, בירושלים.</li>
+        <li><mark class="key">מקרר בהכשר "משמרת השבת".</mark></li>
+      </ul>
+      <p>מה ההבדל ביניהם? כדי להבין צריך לדעת קודם מה קורה בתוך מקרר כשפותחים את הדלת.</p>
+      <p>הערה לפני שמתחילים. הפרק הזה בא <mark class="key">להכיר את המציאות ואת השיטות</mark>. הוא אינו בא להכריע בין גדולי הפוסקים. מי שצריך הכרעה למעשה, ישאל את רבו.</p>
+      <p>ועצה למי שנתקע בשבת מול מקרר שאינו מסודר: מותר לבקש מגוי שיפתח את הדלת, אפילו לצורך שתייה. הנורה נדלקת אגב הפתיחה, וזה "פסיק רישיה" באמירה לנוכרי, שמותר.</p>
+      <p class="bold-para">מי שקונה מקרר עומד מול ארבע אפשרויות: בלי הכשר, בהכשר מכון צומת, בהכשר המכון הטכנולוגי להלכה, ובהכשר משמרת השבת.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · המקרר והשבת</div>
+      <h3 class="story-title">⚙️ מכני ודיגיטלי</h3>
+      <p>איך יודע מקרר מתי להפעיל את המנוע?</p>
+      <p><mark class="key">במקרר מכני,</mark> של פעם, יש תרמוסטט. בתוכו גז, שמתפשט כשחם. כשהטמפרטורה עולה עד נקודה מסוימת, הגז דוחף מגע, המעגל נסגר והמדחס מתחיל לעבוד.</p>
+      <p>עד אותו רגע אין שום פעולה חשמלית. פתחתי את הדלת ונכנס אוויר חם. באותה שנייה <mark class="key">לא קרה דבר</mark>. הגז רק מתחמם לאט.</p>
+      <p><mark class="key">במקרר דיגיטלי,</mark> וכאלה כמעט כל המקררים היום, יש חיישנים ובקר אלקטרוני. מהרגע שהדלת נפתחת, המערכת קוראת: חמש מעלות, שש, שבע. כל קריאה כזאת היא אות חשמלי. יש מקררים שגם מציגים את המספר על צג.</p>
+      <p>כלומר, במקרר דיגיטלי, <mark class="key">מרגע הפתיחה יש פעילות חשמלית</mark> שהאדם גרם.</p>
+      <p>זה ההבדל היסודי. ממנו נובעות המחלוקות שבהמשך.</p>
+      <p class="bold-para">במקרר מכני פתיחת הדלת אינה מפעילה דבר באותו רגע; במקרר דיגיטלי כל פתיחה נרשמת מיד באותות חשמליים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · המקרר והשבת</div>
+      <h3 class="story-title">💡 ארבע בעיות בדלת אחת</h3>
+      <p>מה עלול לקרות כשפותחים דלת של מקרר בשבת?</p>
+      <p><mark class="key">בעיה ראשונה: הנורה.</mark> היא נדלקת. את זה כולם מכירים.</p>
+      <p><mark class="key">בעיה שנייה: המאוורר.</mark> ברוב המקררים של השנים האחרונות יש מאוורר שמפזר את הקור בכל התא. כשפותחים את הדלת הוא נעצר, כדי שלא יעיף את הקור החוצה. וכשסוגרים, הוא חוזר לפעול. נמצא שהאדם מכבה ומדליק מנוע.</p>
+      <p>מי שרק הוציא את הנורה לא פתר זאת. הוא גם אינו רואה עוד מה קורה בפנים.</p>
+      <p><mark class="key">בעיה שלישית: המדחס.</mark> האוויר החם שנכנס יגרום למדחס לפעול מוקדם יותר. אולי בעוד שש דקות, ואולי בעוד עשרים שניות.</p>
+      <p><mark class="key">בעיה רביעית, בדיגיטלי: הרישומים.</mark> כל שינוי נקלט ונרשם באותות חשמליים, מיד.</p>
+      <p>ובמקררים שאינם צוברים קרח יש גם גוף חימום שמפשיר את הקרח מדי כמה שעות, והפתיחות משפיעות על מועד הפעלתו.</p>
+      <p>איך בודקים אם יש מאוורר שמושפע מהדלת? פותחים, לוחצים ביד על המתג שבמשקוף, ומקשיבים אם משהו מתחיל לפעול.</p>
+      <p class="bold-para">בפתיחת מקרר יש ארבע שאלות: הנורה, המאוורר שנעצר, המדחס שיופעל מוקדם יותר, ובדיגיטלי גם הרישומים החשמליים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · המקרר והשבת</div>
+      <h3 class="story-title">🩹 מקרר בלי הכשר: מה עושים</h3>
+      <p>יש בבית מקרר בלי הכשר. מה עושים?</p>
+      <p><mark class="key">אם הוא מכני:</mark> מנתקים את הנורה, ומקבעים את מתג הדלת בדבק חזק או בתפס, כך שהמקרר "חושב" שהדלת סגורה תמיד. יש דגמים שבהם המתג מגנטי, ואז מצמידים מגנט.</p>
+      <p>בכך נפתרו הנורה והמאוורר.</p>
+      <p>נשארה שאלת המדחס. <mark class="key">רבי שלמה זלמן אוירבך</mark> התיר לפתוח בכל עת, בין שהמדחס פועל ובין שאינו פועל. <mark class="key">רבי משה פיינשטיין</mark> כתב שהמנהג לפתוח רק כשהמדחס פועל, שאז האדם רק מאריך פעולה קיימת. והיו שהחמירו יותר: חיברו את המקרר לשעון שבת, ופתחו רק כשהוא מנותק מהחשמל.</p>
+      <p><mark class="key">אם הוא דיגיטלי:</mark> גם כאן חייבים לקבע את מתג הדלת. הוצאת הנורה לבדה רק מזיקה, כי המאוורר ממשיך להיעצר ולהידלק, והאדם אינו שם לב.</p>
+      <p>ואחרי הקיבוע נשארים האותות והרישומים. לשיטת מכון צומת ורבנים נוספים אין בהם איסור, ומותר לפתוח. למחמירים, <mark class="key">אין פתרון ביתי למקרר דיגיטלי</mark>.</p>
+      <p class="bold-para">במקרר מכני מנתקים את הנורה ומקבעים את מתג הדלת; בדיגיטלי אותו פתרון מועיל רק לשיטת המקילים באותות החשמליים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · המקרר והשבת</div>
+      <h3 class="story-title">🔌 שיטת מכון צומת</h3>
+      <p><mark class="key">מכון צומת</mark> מטפל בשתי הבעיות הראשונות. במקרר שבהכשרו, במצב שבת, פתיחת הדלת אינה מדליקה נורה ואינה עוצרת מאוורר.</p>
+      <p>בשתי האחרות אינו מטפל. והוא אומר זאת בגלוי.</p>
+      <p><mark class="key">הרישומים הדיגיטליים</mark> נמשכים כרגיל. לדעת המכון, אות חשמלי שעובר בתוך מערכת פועלת אינו מלאכה. האיסור הוא להפעיל מכשיר כבוי, "להחיות" דבר שהיה מת. מקרר שכבר פועל, ורק זרם נוסף עבר בו, אינו בגדר זה.</p>
+      <p><mark class="key">והמדחס?</mark> הפתיחה אכן מקרבת את הפעלתו. כאן נשען המכון על תשובתו של רבי שלמה זלמן אוירבך. לא האדם מפעיל את המדחס אלא האוויר החם, וזו <mark class="key">גרמא</mark>. הדבר קורה אחר כך ולא מיד. האדם אינו מעוניין בכניסת האוויר החם. ולדעתו הפעלת המדחס עצמה אסורה רק מדרבנן. בצירוף כל אלה, התיר.</p>
+      <p>המכון מודה שזה אינו הידור. מטרתו המוצהרת היא שמירת שבת בסיסית לכלל הציבור. למי שרוצה להדר הוא מציע לפתוח רק כשהמדחס פועל, או לקנות מקרר מהודר יותר.</p>
+      <p class="bold-para">מכון צומת דואג לנורה ולמאוורר, ומתיר את השפעת הפתיחה על המדחס ואת הרישומים, על יסוד פסקו של רבי שלמה זלמן אוירבך.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · המקרר והשבת</div>
+      <h3 class="story-title">⏱️ שיטת המכון הטכנולוגי</h3>
+      <p><mark class="key">המכון המדעי טכנולוגי להלכה</mark> הולך צעד נוסף. גם אצלו הנורה והמאוורר מנוטרלים. והוא מטפל גם במדחס.</p>
+      <p>במקרר מותקן רכיב מיוחד. במצב שבת, המדחס מפסיק להיות תלוי בטמפרטורה. הוא <mark class="key">מופעל לפי זמן</mark>. מרגע שכבה, הוא יידלק שוב כעבור מספר קבוע של דקות, בין שהדלת נפתחה עשר פעמים ובין שלא נפתחה כלל.</p>
+      <p>אם כך, איך נשמר הקור כשפותחים הרבה?</p>
+      <p>המדחס נדלק בזמן קבוע, אבל <mark class="key">אינו כבה עד שהגיע לקור הדרוש</mark>. אם פתחו הרבה, הוא פשוט יעבוד זמן רב יותר.</p>
+      <p>ולמה זה מותר? כי האדם לא הפעיל דבר. הוא רק גרם שפעולה קיימת לא תיפסק. זה קל אפילו משעון שבת. משל למי שסוגר דלת בפני אדם שבא לכבות את האור. הוא לא הדליק ולא כיבה. הוא רק מנע כיבוי.</p>
+      <p>הרישומים הדיגיטליים קיימים גם כאן, אבל אינם משפיעים על שום פעולה. לדעת המכון, לכן אין בהם חשש.</p>
+      <p class="bold-para">במקרר שבהכשר המכון הטכנולוגי להלכה המדחס מופעל לפי זמן קבוע, בלי קשר לפתיחת הדלת, ונכבה כשהגיע לקור הדרוש.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · המקרר והשבת</div>
+      <h3 class="story-title">🛡️ שיטת משמרת השבת</h3>
+      <p>ההכשר המחמיר ביותר הוא של <mark class="key">"משמרת השבת"</mark>.</p>
+      <p>במקרר כזה, במצב שבת, פתיחת הדלת אינה גורמת דבר.</p>
+      <p>הנורה אינה נדלקת. המאוורר אינו מושפע. המדחס פועל לפי זמן, כמו בשיטה הקודמת.</p>
+      <p>וגם <mark class="key">הרישום הדיגיטלי אינו קיים</mark>. המקרר אינו "יודע" שנפתח, ואינו קולט שנכנס אוויר. המהנדסים עמלו רבות כדי להגיע לכך.</p>
+      <p>הם עצמם אומרים שזו <mark class="key">חומרה, ולא עיקר הדין</mark>.</p>
+      <p>הטבלה, בקיצור:</p>
+      <ul class="story-list">
+        <li><mark class="key">צומת:</mark> נורה ומאוורר.</li>
+        <li><mark class="key">המכון הטכנולוגי:</mark> נורה, מאוורר ומדחס.</li>
+        <li><mark class="key">משמרת השבת:</mark> נורה, מאוורר, מדחס ורישומים.</li>
+      </ul>
+      <p>ולמעשה? מי שיכול לקנות מקרר מהודר, טוב שיקנה. גם המקילים מסכימים לכך. מקרר קונים פעם בהרבה שנים, ופותחים עשרות פעמים בכל שבת.</p>
+      <p>ומי שיש לו מקרר פשוט יידע בדיוק מה עליו לסדר בו לפני שבת.</p>
+      <p><b>בית של תורה נבנה מהמזוזה שבפתח ועד המקרר שבמטבח.</b></p>
+      <p class="bold-para">בהכשר משמרת השבת מנטרלים הכול, כולל הרישומים הדיגיטליים; זו חומרה ולא עיקר הדין.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/Sb_wpKU5Z04" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/LWVgKLLHYfM · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"המזוזה קודמת","icon":"🚪","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"📖"},{"id":2,"title":"בית שלך, בית שכור, צימר","icon":"🏠"},{"id":3,"title":"\"ולא חנכו\": לא קבע מזוזה","icon":"📜"},{"id":4,"title":"אפילו לא לילה אחד","icon":"⏰"},{"id":5,"title":"החתן שמגיע בשתיים בלילה","icon":"🔨"}]},{"id":2,"name":"חנוכת הבית","icon":"🎉","color":"#6d28d9","stories":[{"id":6,"title":"בארץ ישראל זו מצווה","icon":"🇮🇱"},{"id":7,"title":"שלושה טעמים","icon":"🎁"},{"id":8,"title":"למה הנוסח הישן שותק על הארץ","icon":"🕌"},{"id":9,"title":"רבע שעה של סדר","icon":"📖"},{"id":10,"title":"עד מתי?","icon":"📅"}]},{"id":3,"name":"מה מברכים","icon":"🙌","color":"#e08e00","stories":[{"id":11,"title":"שהחיינו, או הטוב והמיטיב","icon":"🍷"},{"id":12,"title":"\"מציב גבול אלמנה\"","icon":"🧱"}]},{"id":4,"name":"המקרר והשבת","icon":"❄️","color":"#1e88b8","stories":[{"id":13,"title":"ארבעה סוגי מקררים","icon":"🧊"},{"id":14,"title":"מכני ודיגיטלי","icon":"⚙️"},{"id":15,"title":"ארבע בעיות בדלת אחת","icon":"💡"},{"id":16,"title":"מקרר בלי הכשר: מה עושים","icon":"🩹"},{"id":17,"title":"שיטת מכון צומת","icon":"🔌"},{"id":18,"title":"שיטת המכון הטכנולוגי","icon":"⏱️"},{"id":19,"title":"שיטת משמרת השבת","icon":"🛡️"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
