@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 שני עצים ביד אחת</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 שני עצים ביד אחת</h1>
+  <p>נבואת עץ יוסף ועץ יהודה שבהפטרת ויגש: משיח בן יוסף שבונה את הגוף, משיח בן דוד שנותן את הרוח, ואיך הנבואה הזאת מתחילה להתקיים בדורנו</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ שני עצים ביד אחת" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/mgzkDbH9yNU?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/mgzkDbH9yNU/hqdefault.jpg" alt="שני עצים ביד אחת" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=mgzkDbH9yNU" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנבואה</div>
+      <h3 class="story-title">📖 לפני שמתחילים</h3>
+      <p>"ויגש אליו יהודה."</p>
+      <p>אחרי פרשיות של מתח, יהודה עומד מול יוסף. עוד רגע זה נגמר במלחמה. וזה נגמר בבכי ובחיבוק: "אני יוסף".</p>
+      <p>המתח שבין השניים לא נגמר שם. הוא נמשך בממלכת ישראל ובממלכת יהודה, והוא נמשך עד ימינו.</p>
+      <p><mark class="key">ההפטרה של פרשת ויגש</mark> מספרת על מפגש נוסף ביניהם. הנביא יחזקאל לוקח שני עצים, כותב על האחד "ליהודה" ועל השני "ליוסף", ומחבר אותם בידו לעץ אחד.</p>
+      <p>הספר הקצר הזה קורא את הנבואה לאט. מתברר שיש הבדלים דקים בין מה שה' מצווה את הנביא לעשות, לבין מה שהנביא מספר לעם שנעשה.</p>
+      <p>בהבדלים האלה טמון סיפור שלם. על שני משיחים, <mark class="key">משיח בן יוסף ומשיח בן דוד</mark>. על בניין <mark class="key">הגוף</mark> של האומה ובניין <mark class="key">רוחה</mark>. ועל שיבת ציון של דורנו, שאת חלקה הראשון כבר ראינו בעינינו.</p>
+      <p>הדברים מבוססים על פרק מספרו של מחנך ותלמיד חכם מיישובי השומרון, כפי שנלמד בשיעור.</p>
+      <p class="bold-para">בפרשת ויגש יהודה ניגש אל יוסף, ובהפטרה הנביא מחבר את עץ יוסף לעץ יהודה; הספר קורא את הנבואה בדקדוק ומוצא בה את דורנו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנבואה</div>
+      <h3 class="story-title">🪵 "וקרב אותם אחד אל אחד"</h3>
+      <p>כך נאמר לנביא, ביחזקאל פרק ל"ז:</p>
+      <blockquote class="story-quote">ואתה בן אדם, קח לך עץ אחד וכתוב עליו: <mark class="key">ליהודה ולבני ישראל חבריו</mark>. ולקח עץ אחד וכתוב עליו: <mark class="key">ליוסף, עץ אפרים, וכל בית ישראל חבריו</mark>. וקרב אותם אחד אל אחד לך לעץ אחד, והיו לאחדים בידך.</blockquote>
+      <p>העם יראה וישאל: מה אלה לך? ואז יאמר להם:</p>
+      <blockquote class="story-quote">כה אמר ה' אלוקים: הנה אני לוקח את עץ יוסף אשר ביד אפרים ושבטי ישראל חבריו, ונתתי אותם עליו את עץ יהודה, ועשיתים לעץ אחד, והיו אחד בידי.</blockquote>
+      <p>והפירוש בא מיד: "ועשיתי אותם <mark class="key">לגוי אחד בארץ</mark>, בהרי ישראל, ומלך אחד יהיה לכולם למלך. ולא יהיו עוד לשני גויים, ולא ייחצו עוד לשתי ממלכות".</p>
+      <p>זה הפשט. <mark class="key">עץ יוסף</mark> הוא ממלכת ישראל, שמייסדה ירבעם בן נבט ורוב מלכיה היו משבט אפרים. <mark class="key">עץ יהודה</mark> הוא ממלכת יהודה, שמלכיה מבית דוד.</p>
+      <p>מאות שנים היה העם חצוי. לעתיד לבוא לא יהיה כך.</p>
+      <p class="bold-para">יחזקאל מצטווה לכתוב על עץ אחד "ליהודה" ועל השני "ליוסף" ולקרבם, וה' מפרש: ישראל יהיו גוי אחד ומלך אחד.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנבואה</div>
+      <h3 class="story-title">⏳ נבואה שעוד לא קרתה</h3>
+      <p>הנבואה ממשיכה: "ועבדי דוד מלך עליהם, ורועה אחד יהיה לכולם... וישבו על הארץ... המה ובניהם ובני בניהם עד עולם".</p>
+      <p><mark class="key">האם זה כבר קרה?</mark></p>
+      <p>בבית שני לא. ברוב ימיו לא הייתה לישראל מלכות כלל. שלטו כאן פרס ואחריה יוון. המלכים שקמו לבסוף היו החשמונאים, והם לא היו מבית דוד.</p>
+      <p>ואחריהם בא הורדוס, והרג את כל בית חשמונאי.</p>
+      <p>מלך מבית דוד לא מלך. <mark class="key">הנבואה נשארה פתוחה.</mark></p>
+      <p>וסופה: "<mark class="key">וידעו הגויים כי אני ה' מקדש את ישראל</mark>, בהיות מקדשי בתוכם לעולם".</p>
+      <p>התכלית היא שאור ה' יופץ בעולם דרך ישראל.</p>
+      <p>ניצנים לכך רואים כבר עכשיו. מספר המבקשים להתגייר גדול ממה שהיה בדורות הקודמים. ומיליוני תיירים מכל העמים באים בכל שנה לראות את הארץ הזאת.</p>
+      <p>אבל הנבואה אומרת עוד דברים. הם מתגלים למי שקורא אותה לאט.</p>
+      <p class="bold-para">בבית שני לא התקיימה הנבואה: לא הייתה מלכות מאוחדת ולא מלך מבית דוד; היא מחכה, וסופה שהגויים יכירו בקדושת ישראל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הנבואה</div>
+      <h3 class="story-title">🔍 שש שאלות על פסוק אחד</h3>
+      <p>נשווה את הציווי שנצטווה הנביא עם הביצוע שהוא מתאר לעם.</p>
+      <p><mark class="key">הסדר.</mark> בציווי יהודה ראשון ויוסף שני. בביצוע: "הנה אני לוקח את עץ יוסף", ורק אחר כך עץ יהודה.</p>
+      <p><mark class="key">החיבור.</mark> בציווי: "וקרב אותם אחד אל אחד". שניהם באים יחד, זה לצד זה. בביצוע נלקח יוסף לבדו, ואחר כך "ונתתי אותם עליו את עץ יהודה". זה על גבי זה.</p>
+      <p><mark class="key">אפרים.</mark> בציווי: "ליוסף, עץ אפרים". בביצוע: "עץ יוסף אשר ביד אפרים".</p>
+      <p><mark class="key">החברים של יוסף.</mark> בציווי: "וכל בית ישראל חבריו". בביצוע: "ושבטי ישראל חבריו". שבטים, ולא בית. והמילה "כל" נעלמה.</p>
+      <p><mark class="key">החברים של יהודה.</mark> בציווי: "ליהודה ולבני ישראל חבריו". בביצוע עץ יהודה עומד לבדו, בלי חברים.</p>
+      <p><mark class="key">מי עושה.</mark> בציווי: "והיו לאחדים בידך". זה נשמע כמו שני מגנטים שנצמדים מעצמם. בביצוע: "ועשיתים לעץ אחד". צריך עשייה מיוחדת של ה'.</p>
+      <p>כל מילה בנביא מדויקת. מה פשר השינויים?</p>
+      <p class="bold-para">בין הציווי לנביא לבין הביצוע יש שישה שינויים: בסדר, בצורת החיבור, בלשון על אפרים, על בית ישראל ועל החברים, ובמי שעושה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/mgzkDbH9yNU" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שני משיחים</div>
+      <h3 class="story-title">✡️ בן יוסף ובן דוד</h3>
+      <p>כדי לענות צריך להכיר מושג שנזכר בחז"ל: <mark class="key">שני משיחים</mark>.</p>
+      <p>הגמרא במסכת סוכה מדברת על <mark class="key">משיח בן יוסף</mark>, שבא תחילה ועלול להיהרג, ועל ההספד הגדול שייספד עליו. אחריו בא <mark class="key">משיח בן דוד</mark> ומשלים את הגאולה.</p>
+      <p>בסידורים שעל פי האר"י הקדוש יש אף תפילה מיוחדת על משיח בן יוסף, שלא ימות. הדבר איננו גזירה, ואפשר להתפלל עליו.</p>
+      <p>למה צריך שניים?</p>
+      <p><mark class="key">הגאון מווילנה</mark> מלמד: משיח בן יוסף מופקד על <mark class="key">החלק הגשמי</mark> של הגאולה. משיח בן דוד מופקד על <mark class="key">החלק הרוחני</mark>.</p>
+      <p>בן יוסף: קיבוץ גלויות, בניין הארץ, הקמת יישובים, ערים, חקלאות ותעשייה, צבא יהודי ושלטון יהודי בארץ ישראל.</p>
+      <p>בן דוד: השבת הנבואה, סנהדרין, השראת השכינה, המקדש, וטהרת הלבבות. "והיו לי לעם ואני אהיה להם לאלוקים".</p>
+      <p>כל מה שנבנה כאן בדורות האחרונים, לפי זה, הוא ממלאכתו של משיח בן יוסף.</p>
+      <p class="bold-para">חז"ל מדברים על משיח בן יוסף שקודם למשיח בן דוד; הגר"א מבאר שהראשון מופקד על החלק הגשמי של הגאולה והשני על הרוחני.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שני משיחים</div>
+      <h3 class="story-title">🌾 המשביר, ובית התלמוד</h3>
+      <p>החלוקה הזאת כתובה כבר בחומש, בפרשיות האלה עצמן.</p>
+      <p><mark class="key">יוסף.</mark> "ויוסף הוא השליט על הארץ, הוא <mark class="key">המשביר</mark> לכל עם הארץ". הוא דואג לתבואה, ללחם ולכלכלה. הוא מנהל ממלכה. לאחיו הוא אומר: "ואנוכי אכלכל אתכם".</p>
+      <p>ועוד דבר ביוסף: הוא <mark class="key">מודה בארצו</mark>. אשת פוטיפר קוראת לו "איש עברי". שר המשקים זוכר אותו כ"נער עברי". בתוך בית האסורים, בלב מצרים, הכול יודעים מי הוא. אדם אחר במקומו היה מסתיר. הוא אומר: עברי אנוכי.</p>
+      <p><mark class="key">יהודה.</mark> "ואת יהודה שלח לפניו אל יוסף, להורות לפניו גושנה". <mark class="key">רש"י מביא:</mark> לתקן לו בית תלמוד, שמשם תצא הוראה.</p>
+      <p>עוד לפני שירדו ישראל למצרים, יהודה הולך להכין את בית המדרש.</p>
+      <p>ובתהילים: "בצאת ישראל ממצרים... <mark class="key">הייתה יהודה לקודשו</mark>".</p>
+      <p>יוסף אחראי לגוף של האומה. יהודה אחראי לקודש שבה.</p>
+      <p class="bold-para">בתורה עצמה יוסף הוא המשביר והמכלכל שגאה בעבריותו, ויהודה הוא שנשלח להקים בית תלמוד בגושן.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שני משיחים</div>
+      <h3 class="story-title">🕵️ האח שלא הכירו</h3>
+      <p>לפי דברי הגר"א, ייתכן שמלאכתו של משיח בן יוסף כבר מתרחשת.</p>
+      <p>ואם כן, <mark class="key">איפה הוא?</mark></p>
+      <p>בפרשה כתוב: "ויכר יוסף את אחיו, <mark class="key">והם לא הכירוהו</mark>".</p>
+      <p>כל בני יעקב עומדים מולו. הוא זה שמסובב את כל הקורות אותם. הוא מטמין את הגביע, מכלכל אותם. והם אינם רואים.</p>
+      <p>כך אפשר שיהיה גם באחרית הימים. משיח בן יוסף פועל בתוכנו, ואין מכירים בו.</p>
+      <p>כשמת בנימין זאב הרצל, בן ארבעים וארבע בלבד, היה העולם היהודי המום. הוא עבר ממלך למלך ומשר לשר, ולא קיבל דבר. והמחלוקת הקשה על תוכנית אוגנדה קרעה את הקונגרס, ושברה את ליבו.</p>
+      <p><mark class="key">הרב קוק</mark> נשא אז הספד. הוא דיבר בו על משיח בן יוסף ועל משיח בן דוד, ועל כך שבן יוסף עלול למות. את שמו של הרצל לא הזכיר אף פעם אחת.</p>
+      <p>כל שומע הבין כרצונו. המאמר נשמר, ולומדים אותו עד היום.</p>
+      <p class="bold-para">ייתכן שמשיח בן יוסף כבר פועל ואין מכירים אותו, כמו שהאחים עמדו מול יוסף ולא הכירוהו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שני משיחים</div>
+      <h3 class="story-title">🏹 אחאב נלחם על ספר תורה</h3>
+      <p>החלוקה נמשכה בבית ראשון.</p>
+      <p><mark class="key">מלכות ישראל</mark>, של יוסף, עבדה עבודה זרה והתרחקה מן המקדש. ובכל זאת, בניין האומה היה יקר בעיני מלכיה, והם מסרו עליו את נפשם.</p>
+      <p>חז"ל מספרים על אחאב. מלך ארם דרש ממנו את "כל מחמד עיניך", ופירשו: ספר התורה. אחאב סירב, ויצא למלחמה.</p>
+      <p><mark class="key">אחאב, עובד הבעל, נלחם על ספר תורה.</mark> לא משום שלמד בו. משום שהתורה היא כתרה של האומה, ולתת אותה לאויב זה ביזיון לישראל.</p>
+      <p>ובמלחמתו האחרונה, על רמות גלעד, פגע בו חץ. הוא יכול היה לסגת ולהיחבש. אבל המלך "<mark class="key">היה מועמד במרכבה</mark> נוכח ארם" עד הערב, כדי שהלוחמים לא יראו ולא ינוסו. ומת מאיבוד דם.</p>
+      <p>זה יוסף: המולדת מעל הכול.</p>
+      <p><mark class="key">ומלכות יהודה,</mark> של דוד ושלמה, יסודה במקדש. גם בה היו מלכים חוטאים, אבל השורש שלה הוא כיסא ה'.</p>
+      <p class="bold-para">גם בבית ראשון נמשכה החלוקה: מלכי ישראל עבדו עבודה זרה אך מסרו נפש על האומה, ומלכות יהודה עמדה על המקדש.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · שני משיחים</div>
+      <h3 class="story-title">⚔️ יוסף, או יוסף הצדיק?</h3>
+      <p>אבל יוסף המקורי לא היה רק "המשביר". הוא <mark class="key">יוסף הצדיק</mark>. הוא עמד בניסיון בבית פוטיפר, ושמר על קדושתו בלב מצרים.</p>
+      <p>בעץ יוסף יש אפוא שתי אפשרויות. יוסף ו"צדיק" יחד, או יוסף בלבד.</p>
+      <p>הדוגמה השלמה ביותר לראשונה: <mark class="key">יהושע בן נון</mark>, משבט אפרים.</p>
+      <p>מצד אחד, הוא ממשיכו של משה. "משה קיבל תורה מסיני ומסרה ליהושע". הוא "לא ימיש מתוך האוהל".</p>
+      <p>מצד שני, הוא שר הצבא שכובש את הארץ ומנחיל אותה. וכך נצטווה: "חזק ואמץ, כי אתה תביא את בני ישראל אל הארץ". ספר יהושע כולו עוסק בכיבוש ובהתנחלות. זה עיקר תפקידו.</p>
+      <p>הוא יוסף שהוא גם צדיק. בונה הארץ, ואיש תורה.</p>
+      <p>ועכשיו השאלה לדורות האחרונים. משיח בן יוסף, בונה הגוף של הגאולה, <mark class="key">איך ייראה?</mark></p>
+      <p>כיהושע בן נון, או כירבעם ואחאב? גם הם היו מאפרים.</p>
+      <p>זה לא נגזר מראש. <mark class="key">זה תלוי בעם ישראל.</mark></p>
+      <p class="bold-para">יוסף עצמו היה גם צדיק; יהושע בן נון משבט אפרים הוא הדוגמה לבן יוסף שמאחד תורה וכיבוש הארץ; השאלה היא איזה בן יוסף יקום.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/mgzkDbH9yNU" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · התוכנית והמציאות</div>
+      <h3 class="story-title">🕊️ התוכנית: יד ביד</h3>
+      <p>עכשיו אפשר לחזור אל שש השאלות.</p>
+      <p><mark class="key">הציווי לנביא הוא התוכנית האידיאלית.</mark></p>
+      <p>"ליהודה" תחילה, ואחריו "ליוסף". הקודש בראש. בניין החומר בא מכוחו.</p>
+      <p>"וקרב אותם אחד אל אחד". שניהם באים יחד, יד ביד. גאולת הגוף עם גאולת הרוח.</p>
+      <p>"ליוסף, עץ אפרים". יוסף ואפרים הם דבר אחד. בן יוסף הוא יוסף הצדיק, כמו יהושע.</p>
+      <p>"וכל בית ישראל". כולם, בית אחד.</p>
+      <p>"והיו לאחדים". זה קורה כמעט מעצמו.</p>
+      <p>וכך ניסה הקדוש ברוך הוא להביא את הגאולה. דור אחרי דור עלו לארץ גדולי ישראל, וקראו לעם לבוא אחריהם. <mark class="key">הבית יוסף וחבריו. האר"י הקדוש וגוריו. תלמידי הבעל שם טוב. תלמידי הגר"א. האור החיים הקדוש. רבי חיים אבולעפיה.</mark></p>
+      <p>הם היו "יוסף הצדיק". אנשי קודש שבאו לבנות את הארץ.</p>
+      <p>אבל הם הצליחו להעלות מעטים. כל מי שעלה בעקבותיהם היה חלק קטן מאוד מהעם.</p>
+      <p><mark class="key">רוב ישראל לא בא.</mark></p>
+      <p class="bold-para">הציווי לנביא מתאר את האידיאל: יהודה ויוסף באים יחד, הקודש בראש; וכך ניסו גדולי ישראל שעלו לארץ לאורך הדורות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · התוכנית והמציאות</div>
+      <h3 class="story-title">🧱 המציאות: יוסף לבדו</h3>
+      <p><mark class="key">הביצוע הוא מה שקרה בפועל.</mark> הנביא ראה גם אותו.</p>
+      <p>"הנה אני לוקח את עץ יוסף". יוסף ראשון, ולבדו. את הארץ בנו, יישבו והקימו בה מדינה בעיקר מי שעסקו בבניין החומרי של האומה, ורבים מהם מתוך ניתוק מן הקודש. הם שהצליחו לקבץ לכאן מאות אלפים ומיליונים.</p>
+      <p>"עץ יוסף <mark class="key">אשר ביד</mark> אפרים". יוסף הצדיק נתון כביכול בידי אפרים, בידי תפיסה שרואה בבניין הלאומי דבר שעומד בפני עצמו.</p>
+      <p>"ו<mark class="key">שבטי</mark> ישראל חבריו". לא "כל בית ישראל". העם הגיע לכאן מפוצל לשבטים: חרדים וחילונים, ציונים וסוציאליסטים, עדות ומפלגות. כמעט עמים נפרדים. והמילה "כל" חסרה, כי לא כולם באו.</p>
+      <p>ועץ יהודה בלי "חבריו". בתחילת הדרך עמדו אנשי התורה כמעט לבדם, מעטים ונגררים מאחור. היו מי שתכננו להשאיר בירושלים העתיקה פינת זיכרון ליהדות שהייתה פעם.</p>
+      <p><mark class="key">הנביא ראה את ההבדל בין התוכנית למציאות</mark>, וכתב את שתיהן.</p>
+      <p class="bold-para">הביצוע מתאר את מה שקרה בפועל: עץ יוסף נלקח לבדו, ביד אפרים, שבטים שבטים, כפי שראינו בבניין הארץ בדורות האחרונים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · התוכנית והמציאות</div>
+      <h3 class="story-title">🌱 "ונתתי אותם עליו"</h3>
+      <p>מה נשאר לעשות?</p>
+      <p>"<mark class="key">ונתתי אותם עליו את עץ יהודה</mark>".</p>
+      <p>אחרי שעץ יוסף נבנה לבדו, בא השלב השני. על גבי הבניין החומרי מניחים את בניין הקודש. נותנים רוח במה שהוקם, ותוכן רוחני לקיבוץ הגלויות.</p>
+      <p>הדרך שבה הקודש מוביל מלכתחילה לא התממשה. נשארה הדרך השנייה: <mark class="key">להוסיף מלמעלה</mark>.</p>
+      <p>וזה אינו קל. מי שנבנה לבדו אינו ששון לקבל מישהו "עליו". לפעמים הוא מנסה לנער אותו מעליו. כל אחד רואה זאת סביבו.</p>
+      <p>לכן השתנתה הלשון. לא "והיו לאחדים" מעצמם, אלא "<mark class="key">ועשיתים לעץ אחד</mark>". זו איננה קרבה טבעית. נדרשת כאן עשייה מיוחדת של הקדוש ברוך הוא.</p>
+      <p>והוא הבטיח שיעשה. "והיו אחד בידי".</p>
+      <p>חלק גדול מהנבואה כבר התקיים לעינינו. עץ יוסף עומד. ועץ יהודה הולך וגדל עליו משנה לשנה.</p>
+      <p><b>יבוא יום ושני העצים יהיו אחד, ומלך אחד יהיה לכולם.</b></p>
+      <p class="bold-para">תפקיד הדור הוא להוסיף את עץ יהודה על גבי עץ יוסף, רוח על גבי הבניין; זה אינו קל, ולכן נאמר "ועשיתים": ה' יעשה.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/mgzkDbH9yNU" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/mgzkDbH9yNU · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"הנבואה","icon":"📜","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"📖"},{"id":2,"title":"\"וקרב אותם אחד אל אחד\"","icon":"🪵"},{"id":3,"title":"נבואה שעוד לא קרתה","icon":"⏳"},{"id":4,"title":"שש שאלות על פסוק אחד","icon":"🔍"}]},{"id":2,"name":"שני משיחים","icon":"👑","color":"#6d28d9","stories":[{"id":5,"title":"בן יוסף ובן דוד","icon":"✡️"},{"id":6,"title":"המשביר, ובית התלמוד","icon":"🌾"},{"id":7,"title":"האח שלא הכירו","icon":"🕵️"},{"id":8,"title":"אחאב נלחם על ספר תורה","icon":"🏹"},{"id":9,"title":"יוסף, או יוסף הצדיק?","icon":"⚔️"}]},{"id":3,"name":"התוכנית והמציאות","icon":"🤝","color":"#e08e00","stories":[{"id":10,"title":"התוכנית: יד ביד","icon":"🕊️"},{"id":11,"title":"המציאות: יוסף לבדו","icon":"🧱"},{"id":12,"title":"\"ונתתי אותם עליו\"","icon":"🌱"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
