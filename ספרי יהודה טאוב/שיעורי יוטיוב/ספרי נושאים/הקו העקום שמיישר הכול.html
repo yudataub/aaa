@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 הקו העקום שמיישר הכול</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 הקו העקום שמיישר הכול</h1>
+  <p>על מעלת החיוך וסבר פנים יפות, ועל שורשו של איסור לשון הרע: שתי דרכים שהתורה נותנת לחיים טובים, להראות פנים טובות ולראות טוב</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ הקו העקום שמיישר הכול" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/_Hhkjn9Jtds?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/_Hhkjn9Jtds/hqdefault.jpg" alt="הקו העקום שמיישר הכול" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=_Hhkjn9Jtds" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חסד שעושים בפנים</div>
+      <h3 class="story-title">😊 לפני שמתחילים</h3>
+      <p>יש פתגם שאומר: <mark class="key">החיוך הוא הקו העקום היחיד שמיישר הכול.</mark></p>
+      <p>הספר הזה עוסק בשני דברים קטנים לכאורה, שהתורה רואה בהם דברים גדולים מאוד.</p>
+      <p>הראשון: <mark class="key">הפנים.</mark> חז"ל הפליגו בשבחו של מי שמאיר פנים לחברו, ואמרו שהוא גדול ממי שנותן לו לשתות. מדוע? מה כבר נתן לו?</p>
+      <p>השני: <mark class="key">הלשון.</mark> התורה מצווה לזכור תמיד את מה שאירע למרים הנביאה כשדיברה על אחיה. אין עוד עבירה שהתורה פרסמה כך. מה חמור בה כל כך?</p>
+      <p>בחלקו הראשון של הספר נראה שחיוך איננו נימוס. הוא עיקר החסד. והפנים שלך אינן רכושך הפרטי בלבד.</p>
+      <p>בחלקו השני נראה שלשון הרע מזיקה למי שמדברים עליו, אבל היא הורסת עוד יותר את <mark class="key">מי שמדבר</mark>.</p>
+      <p>ובסוף מתברר שאלה שני צדדים של מידה אחת. מי שמתרגל <mark class="key">לראות טוב</mark>, פניו מאירות ולשונו נקייה. ומי שהתרגל לראות רע, שתיהן נפגמות.</p>
+      <p class="bold-para">הספר עוסק בשני איברים, הפנים והלשון, ומראה שהתורה מבקשת בשניהם דבר אחד: להרגיל את האדם לטוב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חסד שעושים בפנים</div>
+      <h3 class="story-title">☎️ המשגיח שהתאמן על חיוך</h3>
+      <p><mark class="key">רבי חיים פרידלנדר</mark>, המשגיח של ישיבת פוניבז', עשה עניין גדול מדבר אחד: לקבל כל אדם בסבר פנים יפות ובשמחה.</p>
+      <p>הוא היה בעל מוסר, ובעל מוסר לוקח כל דבר כעבודת ה'. לכן הוא <mark class="key">התאמן</mark>.</p>
+      <p>היו רואים אותו לפעמים יושב לבדו בחדר, ומדמיין שאדם נכנס אליו. איך הוא מחייך אליו. איך הוא מקבל אותו בשמחה. כמו שמתאמנים על כל מלאכה.</p>
+      <p>ומסופר שגם כשדיבר בטלפון, היה מחייך תוך כדי הדיבור. חיוך ממש.</p>
+      <p>שאלו אותו: הרי הוא אינו רואה אותך. בשביל מה?</p>
+      <p>ענה: את החיוך לא רואים. <mark class="key">אבל שומעים אותו.</mark></p>
+      <p>הוא גם מסר בישיבה סדרה שלמה של שיחות על הנושא הזה בלבד. ובהן ביאר, על פי המהר"ל, למה חז"ל אמרו דבר שנשמע מוגזם:</p>
+      <p>"גדול המלבין שיניים לחברו יותר ממשקהו חלב."</p>
+      <p>מי שמראה לחברו פנים מחייכות גדול ממי שמגיש לו כוס חלב.</p>
+      <p>איך ייתכן? זה נתן דבר של ממש, וזה רק חייך.</p>
+      <p>כדי להבין, צריך לברר קודם מה ההבדל בין צדקה לחסד.</p>
+      <p class="bold-para">רבי חיים פרידלנדר ראה בקבלת כל אדם בפנים שמחות עבודת ה' ממש, התאמן עליה, וחייך גם בשיחת טלפון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חסד שעושים בפנים</div>
+      <h3 class="story-title">🤲 צדקה בשביל העני, חסד בשביל הנותן</h3>
+      <p>הגמרא <mark class="key">במסכת סוכה (מט ע"ב)</mark> אומרת: בשלושה דברים גדולה גמילות חסדים יותר מן הצדקה.</p>
+      <ul class="story-list">
+        <li>צדקה בממונו. גמילות חסדים בין בגופו בין בממונו.</li>
+        <li>צדקה לעניים. גמילות חסדים בין לעניים בין לעשירים.</li>
+        <li>צדקה לחיים. גמילות חסדים בין לחיים בין למתים.</li>
+      </ul>
+      <p>בפשטות ההבדל כמותי. בחסד יש יותר אפשרויות.</p>
+      <p><mark class="key">המהר"ל</mark> מבאר שההבדל עמוק יותר. הוא הבדל באיכות.</p>
+      <p><mark class="key">צדקה היא מצד המקבל.</mark> יש כאן עני, והוא צריך. אם אין נצרך, אין צדקה. מי שנותן כסף לעשיר לא קיים מצוות צדקה.</p>
+      <p><mark class="key">חסד הוא מצד הנותן.</mark> יש כאן אדם שליבו טוב, והוא מחפש להשפיע מטובו. לכן גם אם המקבל אינו חסר דבר, הייתה כאן נתינה.</p>
+      <p>לכן צדקה היא לעניים בלבד, וחסד גם לעשירים. גם עשיר צריך לפעמים עזרה, עצה, או ארוחה שמביאים ליולדת. ולכן חסד גם עם המתים, שאינם יכולים להחזיר. "חסד של אמת."</p>
+      <p>בצדקה שואלים: מה חסר לו?</p>
+      <p>בחסד שואלים: מה אני נותן?</p>
+      <p>ומכאן נובע הבדל גדול בשאלה איך נותנים.</p>
+      <p class="bold-para">המהר"ל מבאר שצדקה באה מצד צורכו של המקבל, ואילו חסד בא מצד טוב ליבו של הנותן, ולכן הוא שייך גם כלפי עשירים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חסד שעושים בפנים</div>
+      <h3 class="story-title">⚖️ מה חסר בעולם בלי עניים?</h3>
+      <p>היו בעולם שיטות שאמרו: נדאג לעניים בדרך אחרת. לא יהיה רכוש פרטי. הכול יהיה של כולם, וממילא לא יהיו עניים.</p>
+      <p>השיטה נכשלה. אבל נניח שהייתה מצליחה. <mark class="key">האם זו הדרך של התורה?</mark></p>
+      <p>התשובה נמצאת בדברי המהר"ל.</p>
+      <p>השיטה ההיא ביקשה לדאוג לעניים. התורה מבקשת יותר מזה. היא דואגת לכולם, ובמיוחד לעשירים: היא רוצה <mark class="key">שהאדם ייעשה טוב</mark>.</p>
+      <p>כך ענה רבי עקיבא לאותו רשע ששאל אותו: אם אלוקיכם אוהב עניים, למה אינו מפרנס אותם? לבורא עולם יש דרכים רבות לפרנס. המטרה היא שאנחנו ניתן.</p>
+      <p>אילו לא היו עניים, מה היינו מרוויחים? לעני היה. ואיפה האדם שנעשה טוב? אם לא נתן, לא נעשה כלום.</p>
+      <p>לכן גם לא קבעה התורה מתנה אחת גדולה. יש תרומה ומעשר ראשון, מעשר שני ומעשר עני. פעם לכהן, פעם ללוי, פעם לעני, ופעם מעלים לירושלים.</p>
+      <p>למה כל כך הרבה? <mark class="key">כדי שתתרגל לתת.</mark> עוד פעם, ועוד פעם.</p>
+      <p>ויש מי שאמר על ארגון חסד גדול: יותר ממה שהוא עוזר לנזקקים, הוא עוזר לאלפי מתנדבים שיהיה להם למי לתת.</p>
+      <p class="bold-para">התורה איננה מבקשת רק שלא יהיו עניים אלא שהאדם ייעשה נותן, ולכן פיזרה את המתנות למצוות רבות שמרגילות לתת שוב ושוב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חסד שעושים בפנים</div>
+      <h3 class="story-title">💛 העיקר הוא הלב</h3>
+      <p>עכשיו מובן המאמר שפתחנו בו.</p>
+      <p>אילו הייתה המטרה רק שיהיה לשני, לא היה משנה באיזה פנים נותנים. נתת בעצב, נתת בשמחה, העיקר שהגיע אליו.</p>
+      <p>אבל אם המטרה היא <mark class="key">שאתה תיתן</mark>, ההבדל עצום.</p>
+      <p>כך כותב רבי חיים פרידלנדר: בעשיית חסד, חשוב <mark class="key">איך</mark> עושים יותר מ<mark class="key">מה</mark> עושים. עיקר מעשה החסד הוא הלב שמוכנס בתוכו.</p>
+      <p>כמו במצוות שבין אדם למקום. אין הקדוש ברוך הוא חפץ במעשים חיצוניים בלבד, אלא במעשים שיוצאים מפנימיות הלב. כך גם בין אדם לחברו. המקבל צריך להרגיש שהחסד נעשה מן הלב, שיש כאן מי ששמח בטובתו.</p>
+      <p>וכך בתורה: "נתון תיתן לו, <mark class="key">ולא ירע לבבך בתיתך לו</mark>, כי בגלל הדבר הזה יברכך ה' אלוקיך."</p>
+      <p>הברכה תלויה בלב הטוב שבנתינה.</p>
+      <p>מי שהשקה את חברו חלב, דאג לו. אבל אם עשה זאת בפנים יבשות, כמו טכנאי, את עצמו לא נתן.</p>
+      <p>ומי שחייך אליו והאיר לו פנים, נתן לו את ליבו.</p>
+      <p>זה "גדול המלבין שיניים". הוא נתן יותר.</p>
+      <p class="bold-para">מכיוון שעיקר החסד הוא הנתינה של הנותן, מי שמחייך נותן את ליבו, ולכן הוא גדול ממי שנותן דבר ממשי בפנים יבשות.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/_Hhkjn9Jtds" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הפנים הן רשות הרבים</div>
+      <h3 class="story-title">📚 מוסר ממסכת בבא קמא</h3>
+      <p>תלמיד אחד בא אל <mark class="key">הסבא מסלבודקה</mark> ושאל: רבי, אנחנו לומדים מסכת בבא קמא. שור שנגח, בור, אש. איזה מוסר לומדים מכאן?</p>
+      <p>ענה לו: בדיני נזיקין יש הבדל גדול בין רשות היחיד לרשות הרבים. ברשותו שלו אדם רשאי לעשות דברים שברשות הרבים הוא חייב עליהם.</p>
+      <p>גם באדם עצמו יש שתי רשויות.</p>
+      <p><mark class="key">ליבו הוא רשות היחיד.</mark> שם יעשה חשבון נפש כרצונו. יצטער, ידאג, ירגיש מה שהוא מרגיש.</p>
+      <p><mark class="key">פניו הן רשות הרבים.</mark></p>
+      <p>את הפנים רואים כולם. אדם שמהלך ברחוב בפנים זועפות מזיק לכל מי שפוגש בו. ואין לו רשות להזיק ברשות הרבים.</p>
+      <p>לכן, אמר הסבא, יכבוש אדם את יצרו ויוציא אל חברו פנים יפות. ואת מה שבליבו ישאיר ברשות היחיד שלו.</p>
+      <p>בעלי המוסר אמרו בלשון חדה עוד יותר: מי שמהלך בפנים חמורות הוא <mark class="key">בור ברשות הרבים</mark>.</p>
+      <p>והנזק ממשי. אדם רואה מולו פרצוף כעוס, ובטוח שכועסים עליו. הוא מתחיל לדמיין מה עשה, ומה יעשו לו. הדמיון עושה את שלו, והוא מצטער.</p>
+      <p>אין לאדם היתר לצער אחרים בפניו.</p>
+      <p class="bold-para">הסבא מסלבודקה למד מדיני נזיקין שליבו של אדם הוא רשות היחיד שלו, אבל פניו הן רשות הרבים, ואסור לו להזיק בהן.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הפנים הן רשות הרבים</div>
+      <h3 class="story-title">🧱 למה דווקא שמאי?</h3>
+      <p>אילו שאלו אותנו מי מן החכמים אמר "הוי מקבל את כל האדם בסבר פנים יפות", היינו עונים מיד: הלל.</p>
+      <p>הלל הענוותן, שסבל כל שואל. לא שמאי הקפדן, שעליו מסופר שדחה את המבקש להתגייר באמת הבניין שבידו.</p>
+      <p>ובמשנה כתוב: "<mark class="key">שמאי אומר</mark>: עשה תורתך קבע, אמור מעט ועשה הרבה, והוי מקבל את כל האדם בסבר פנים יפות."</p>
+      <p>למה שמאי?</p>
+      <p>כדי שנדע ש<mark class="key">זו חובה</mark>. אילו אמר זאת הלל, היינו אומרים: מידת חסידות, למי שטבעו נוח. בא שמאי, איש הדין, ופסק: אפילו לשיטתי, כך חייבים.</p>
+      <p>ובפרק שלישי חוזרת משנה דומה, בשינוי: "רבי ישמעאל אומר... והוי מקבל את כל האדם <mark class="key">בשמחה</mark>."</p>
+      <p>למה נשנה הדבר פעמיים? ומה בין "סבר פנים יפות" ל"שמחה"?</p>
+      <p>אלה שתי מדרגות.</p>
+      <p><mark class="key">סבר פנים יפות</mark> פירושו לסדר את הפנים. גם אם אינך שמח באמת, עשה פנים יפות, כדי לא לפגוע. זו חובה מן הדין, וזה מה שאמר שמאי.</p>
+      <p><mark class="key">בשמחה</mark> היא כבר מדרגה פנימית. לשמוח באמת באדם שמולך. זו מידת חסידות, וזה מה שהוסיף רבי ישמעאל.</p>
+      <p class="bold-para">שמאי הקפדן הוא שאמר "הוי מקבל את כל האדם בסבר פנים יפות", ללמד שזו חובה, ורבי ישמעאל הוסיף מדרגה של שמחה אמיתית.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הפנים הן רשות הרבים</div>
+      <h3 class="story-title">💸 מי שנתן בפנים זועפות</h3>
+      <p>הדברים אינם מוסר בלבד. הם <mark class="key">הלכה פסוקה</mark>.</p>
+      <p>בשולחן ערוך, בהלכות צדקה, נאמר: צריך לתת את הצדקה בסבר פנים יפות, בשמחה ובטוב לבב, ולהתאונן עם העני בצערו, ולדבר לו דברי תנחומים.</p>
+      <p>ומוסיף: ואם נתנה בפנים זועפות ורעות, <mark class="key">הפסיד זכותו</mark>.</p>
+      <p>חשבו על כך. אדם פתח את ארנקו ונתן שטר של ממש. העני קנה בו לחם. מצוות צדקה נעשתה, לכאורה.</p>
+      <p>אבל הוא נתן באנחה: "שוב אתה? כמה פעמים אפשר?" ותקע לו את השטר ביד.</p>
+      <p>והשולחן ערוך פוסק שהפסיד.</p>
+      <p>למה? כי העני יצא משם עם הכסף, ועם צער גדול מן הכסף. הנותן הזיק יותר משהועיל.</p>
+      <p>ומנגד, מי שאין לו מה לתת, ורק פייס את העני בדברים והאיר לו פנים, קיים מצווה.</p>
+      <p>זה בדיוק היסוד של המהר"ל. בצד של המקבל, שני המקרים הפוכים: זה קיבל כסף, וזה לא קיבל. בצד של הנותן, גם הם הפוכים, אבל לכיוון השני: <mark class="key">זה נתן את ליבו, וזה לא נתן.</mark></p>
+      <p>והתורה מודדת לפי הלב.</p>
+      <p class="bold-para">להלכה נפסק שמי שנותן צדקה בפנים זועפות הפסיד את זכותו, כי הצער שגרם גדול מן התועלת.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/_Hhkjn9Jtds" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · העולם הוא מראה</div>
+      <h3 class="story-title">🌐 שפה שכולם מבינים</h3>
+      <p>מישהו אסף פתגמים על החיוך. אחדים מהם יפים, ומאחוריהם עומדים דברי חכמים.</p>
+      <p>"<mark class="key">יש מאות שפות בעולם, אבל חיוך דובר את כולן.</mark>"</p>
+      <p>אין צורך במתורגמן. כל אדם, מכל ארץ, מבין פנים מאירות.</p>
+      <p>"שמור תמיד על חיוך, כי הוא <mark class="key">התחלה של אהבה</mark>."</p>
+      <p>מי שמחייך אל חברו, ליבו נפתח אליו מעט מעט. ומובא בשם הגאון מווילנה שרוב התורה באה לשמח את האדם, ושעל ידי כך שאדם משמח את חברו הוא מקיים "ואהבת לרעך כמוך". החיוך הוא הצעד הראשון.</p>
+      <p>"חיוך מדבר אל אנשים בלי לומר מילה."</p>
+      <p>"חיוך הוא דרך לא יקרה לשנות את האופן שבו אתה נראה." בלי כסף, ובשנייה אחת.</p>
+      <p>ויש מי שכתב שכדי לחייך נדרשים הרבה פחות שרירים מאשר כדי להביע דאגה. (המספרים שנקב לא נבדקו כאן.)</p>
+      <p>ועוד אחד: "<mark class="key">הצבעים הם החיוך של הטבע.</mark>"</p>
+      <p>בורא עולם לא ברא פירות אפורים. קלפו תפוז: מבפנים הקליפה לבנה. רק כלפי חוץ, כלפי העין, היא כתומה ומאירה.</p>
+      <p>העולם נברא כשהוא מחייך אלינו.</p>
+      <p class="bold-para">חיוך מובן בכל לשון ופותח את הלב לאהבה, כדברי הגאון מווילנה שרוב התורה באה לשמח את האדם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · העולם הוא מראה</div>
+      <h3 class="story-title">🪞 הכפרי והמראה</h3>
+      <p>"החיים הם כמו מראה. חייך אליהם, והם יחייכו אליך בחזרה."</p>
+      <p>לפתגם הזה יש מקור <mark class="key">בזוהר</mark>, בפרשת תצווה.</p>
+      <p>העולם העליון, אומר הזוהר, נותן לאדם כפי שהוא עומד למטה. עומד אדם בשמחה ובפנים מאירות, כך מאירים לו מלמעלה. עומד בעצבות, כך משיבים לו. "עבדו את ה' בשמחה": שמחתו של אדם מושכת אליו שמחה עליונה.</p>
+      <p>ובדומה לכך מובא ב<mark class="key">"נפש החיים"</mark>, על שאלת משה בסנה: "ואמרו לי מה שמו, מה אומר אליהם?" והתשובה: "אהיה אשר אהיה."</p>
+      <p>המדרש מפרש: כשם שאתה הווה עימי, כך אני הווה עימך. וכן אמר דוד: "<mark class="key">ה' צילך</mark>." מה הצל, אם אתה שוחק לו הוא שוחק לך, ואם אתה בוכה הוא בוכה כנגדך. מראה לו פנים זועפות או מסבירות, כך הוא מחזיר לך.</p>
+      <p>משל ידוע. כפרי שלא ראה מראה מימיו חסך כסף ונסע לעיר הבירה, ולן במלון מפואר. בטבעו היה איש ממורמר. הוא עולה במדרגות, ומולו עולה אדם בפנים זעופות.</p>
+      <p>"מה אתה כועס?" צעק. גם ההוא צעק. הניף יד, גם ההוא הניף.</p>
+      <p>ירד בבהלה אל בעל המלון. אמר לו: עלה שוב, והפעם חייך אליו.</p>
+      <p>עלה בחיוך. והאיש שמולו חייך, ואמר שלום.</p>
+      <p class="bold-para">הזוהר ונפש החיים מלמדים שההנהגה מלמעלה משקפת את פני האדם למטה, "ה' צילך", כמשל הכפרי שכעס על דמותו במראה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · העולם הוא מראה</div>
+      <h3 class="story-title">🌿 כולן שווין לטובה</h3>
+      <p>"החיים קלים הרבה יותר כשפשוט מחייכים."</p>
+      <p>קל לומר. ומה עם מי שקשה לו באמת?</p>
+      <p>מסופר ש<mark class="key">החזון איש</mark> בא לנחם אלמנה. והוא אמר לה משפט אחד:</p>
+      <p>כמה ייסורים יבואו על האדם, זו גזרה מן השמיים. אבל <mark class="key">איך לקבל את הייסורים, זו בחירה</mark>.</p>
+      <p>אין בידי האדם להחליט אם יבואו. יש בידו להחליט איך יחיה איתם. אפשר לבחור בחיי אמונה, בחיים של שמח בחלקו.</p>
+      <p>כך מתפרש גם רש"י בתחילת פרשת חיי שרה.</p>
+      <p>"ויהיו חיי שרה מאה שנה ועשרים שנה ושבע שנים, שני חיי שרה." למה נכפל "שני חיי שרה"? רש"י: <mark class="key">כולן שווין לטובה.</mark></p>
+      <p>ושואלים: שווין לטובה? תשעים שנה הייתה בלי ילד. איך אפשר לומר על תשעים השנים ההן שהן טובות כמו השנים שאחרי לידת יצחק?</p>
+      <p>אלא שמי שמקבל את הכול באהבה, ומרגיש שמה שעשה לו בוראו הוא הטוב בשבילו, מסוגל לחיות גם שנים כאלה כשנים טובות.</p>
+      <p>זו מדרגה גבוהה. אבל היא מלמדת את הכלל: מה שנגזר, נגזר. איך לקבל, לא נגזר.</p>
+      <p>"חייך מול המכשול. ייתכן שהוא גשר."</p>
+      <p class="bold-para">החזון איש אמר שהייסורים הם גזרה אך אופן קבלתם הוא בחירה, וכך מתפרש "כולן שווין לטובה" שנאמר על חיי שרה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · העולם הוא מראה</div>
+      <h3 class="story-title">👶 התינוק ששבר את הקרח</h3>
+      <p>"<mark class="key">חיוך הוא נשק חזק. אפשר אפילו לשבור איתו קרח.</mark>"</p>
+      <p>מעשה שהיה. אב הביא את בנו התינוק אל הרופא. רגלו של הילד הייתה עקומה, והרופא קבע שדרוש ניתוח. "גש אל הפקיד, וקבע תור."</p>
+      <p>הפקיד, אדם חמור סבר, מקליד ואומר בלי להרים את עיניו: בעוד חודשיים.</p>
+      <p>"חודשיים? הוא תינוק! בעוד חודשיים מי יודע מה יהיה!"</p>
+      <p>הפקיד אינו מסתובב. כך המחשב אומר.</p>
+      <p>בינתיים התינוק, שהיה בזרועות אביו, הביט בפקיד וחייך. הפקיד הציץ בו, וחייך בחזרה. התינוק חייך חיוך רחב יותר. גם הפקיד.</p>
+      <p>כך כמה רגעים.</p>
+      <p>ואז אמר הפקיד: תינוק שמחייך כך, אי אפשר להשאיר חודשיים. הוא חזר אל המחשב, חיפש, ומצא: "יום רביעי בשבוע הבא, תשע ועשרים."</p>
+      <p>הפסוק במשלי אומר: "<mark class="key">לב שמח ייטיב פנים</mark>."</p>
+      <p>ולמה הפנים נקראות פנים? כי הן מראות את מה שבפנים. לכן הקפיד שמאי על סבר הפנים. מה שעל פניך, כך יבינו שיש בליבך.</p>
+      <p>"אינך חייב להיות שמח כדי לחייך", אומר עוד פתגם. נכון. זו המדרגה של שמאי. אבל כשמתחילים שם, בדרך כלל גם הלב בא אחרי הפנים.</p>
+      <p>כי החיוך הוא הקו העקום היחיד שמיישר הכול.</p>
+      <p class="bold-para">חיוך של תינוק ריכך פקיד נוקשה וקיצר תור של חודשיים לשבוע, כי פנים מאירות מעידות על לב טוב ופותחות לבבות.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/_Hhkjn9Jtds" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · זכור את אשר עשה למרים</div>
+      <h3 class="story-title">📣 עונש שכולם ידעו עליו</h3>
+      <p>בדרך כלל התורה <mark class="key">מכסה על החוטא</mark>.</p>
+      <p>קרבן חטאת נשחט באותו מקום שבו נשחטת העולה, כדי שהרואים לא יידעו מי הביא עולה ומי חטא. מי היה המקלל? התורה אינה מוסרת את שמו. מי היה מקושש העצים? חכמים דנו בכך, אבל בתורה לא נכתב.</p>
+      <p>ויש מקרה אחד שבו התורה עושה את ההפך.</p>
+      <p>מרים הנביאה דיברה על משה אחיה. היא נצטרעה, ונסגרה שבעה ימים מחוץ למחנה. "והעם לא נסע עד היאסף מרים."</p>
+      <p><mark class="key">כל ישראל ידעו.</mark> שבעה ימים המחנה כולו עמד וחיכה. בעולם שבלי עיתונים ובלי חדשות, התורה דאגה שהדבר יתפרסם.</p>
+      <p>ולא רק לאותו דור. נקבעה על כך מצוות עשה לדורות:</p>
+      <p>"<mark class="key">זכור את אשר עשה ה' אלוקיך למרים</mark>, בדרך בצאתכם ממצרים."</p>
+      <p>זו אחת מן הזכירות שרבים נוהגים לומר בכל יום אחרי התפילה.</p>
+      <p>למה? צדקת גדולה, נביאה, אחות משה ואהרן. ודווקא את החטא שלה התורה חוקקת לנצח?</p>
+      <p>יש כאן לימוד שהתורה ראתה צורך למסור בכל מחיר. כדי להבין אותו, צריך לשים לב היכן עוד נזכרת מרים בשמה.</p>
+      <p class="bold-para">התורה מסתירה בדרך כלל את החוטא, אך את חטאה ועונשה של מרים פרסמה וציוותה לזכור לדורות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · זכור את אשר עשה למרים</div>
+      <h3 class="story-title">🥁 פעמיים בשמה</h3>
+      <p>מרים מופיעה בתורה כמה פעמים, אבל ברובן <mark class="key">בלי שמה</mark>.</p>
+      <p>"ותתצב אחותו מרחוק": אחותו. בין המיילדות העבריות היא נקראת פועה, כפי שמביא רש"י.</p>
+      <p><mark class="key">בשמה היא נזכרת פעמיים בלבד.</mark></p>
+      <p>פעם אחת בשירת הים: "ותיקח מרים הנביאה, אחות אהרן, את התוף בידה, ותצאן כל הנשים אחריה בתופים ובמחולות."</p>
+      <p>ופעם שנייה כאן: "ותדבר מרים ואהרן במשה."</p>
+      <p><mark class="key">השירה, ולשון הרע.</mark> אלה שני המעשים שבהם התורה קוראת לה בשם. יש קשר ביניהם.</p>
+      <p>קודם כול, השירה. משה והגברים שרו בפה. הנשים יצאו עם תופים. ומאין היו להן תופים במדבר?</p>
+      <p>חז"ל עונים: הן הכינו אותם במצרים.</p>
+      <p>כלומר: בעומק השעבוד, כשסביב היו רק צרות, מרים אמרה לנשים: יבוא יום, ועוד נשיר על הניסים. הכינו תופים.</p>
+      <p>היא ראתה את הטוב <mark class="key">לפני שהוא הגיע</mark>.</p>
+      <p>זו מרים: אם השירה בישראל. מי שכל מהותה היא לראות טוב, להאמין בו, ולשיר עליו.</p>
+      <p>ודווקא היא נכשלה בדיבור על אחיה. זה המפתח לכל העניין.</p>
+      <p class="bold-para">מרים נזכרת בשמה פעמיים בלבד, בשירת הים ובמעשה לשון הרע, והיא שהכינה את התופים עוד במצרים מתוך אמונה בטוב שיבוא.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · זכור את אשר עשה למרים</div>
+      <h3 class="story-title">⚠️ כנגד שלוש החמורות</h3>
+      <p>עד כמה חמור העוון הזה בעיני חז"ל?</p>
+      <p>בתוספתא שנינו: על שלושה דברים נפרעים מן האדם בעולם הזה, ואין לו חלק לעולם הבא: עבודה זרה, גילוי עריות ושפיכות דמים. <mark class="key">ולשון הרע כנגד כולם.</mark></p>
+      <p>אין הכוונה למי שנכשל פעם אחת. הכוונה ל"בעל לשון הרע", מי שזה דרכו וקביעותו.</p>
+      <p>ועדיין הדבר מפליא. לשון הרע כנגד עבודה זרה?</p>
+      <p>והתורה עצמה מראה זאת.</p>
+      <p>בחטא העגל, שהיה עבודה זרה ממש, נפלו כשלושת אלפים איש. וה' מחל.</p>
+      <p>בחטא המרגלים, מה היה? <mark class="key">דיבור.</mark> "ויוציאו דיבת הארץ." לשון הרע על ארץ ישראל. ועל כך נגזר שכל הדור ימות במדבר.</p>
+      <p>אנחנו מזדעזעים כשאנו שומעים על עבודה זרה. וכשאדם מדבר רעות, על חברו או על הארץ, התרגלנו. ממשיכים הלאה.</p>
+      <p>בתורה הסדר הפוך.</p>
+      <p>מה יש בדיבור הרע שהוא חמור כל כך? כדי לענות, נעשה עיקוף קצר דרך שאלה אחרת: מה עושה אדם מאושר.</p>
+      <p class="bold-para">חז"ל שקלו את בעל לשון הרע כנגד שלוש העבירות החמורות, ובמדבר דווקא חטא הדיבור של המרגלים הוא שגזר כליה על הדור.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/zVhmSafvP0w" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · מתכון לאושר</div>
+      <h3 class="story-title">🧪 לא רק להוציא מן הדיכאון</h3>
+      <p>במשך שנים רבות עסקה הפסיכולוגיה כמעט רק בשאלה אחת: אדם נמצא בדיכאון, איך מוציאים אותו משם?</p>
+      <p>לפני כמה עשרות שנים קם פסיכולוג יהודי בארצות הברית, <mark class="key">מרטין זליגמן</mark>, שעמד אז בראש ארגון הפסיכולוגים שם, ושאל שאלה אחרת.</p>
+      <p>ברפואת הגוף כבר הבינו שלא מחכים שאדם יחלה. עוסקים במניעה. למה לא כאן? במקום לשאול רק איך מרפאים, נשאל: <mark class="key">איך עושים בני אדם מאושרים?</mark></p>
+      <p>מכאן נולד תחום שלם, שנקרא פסיכולוגיה חיובית. היום מלמדים אותו באוניברסיטאות, ונכתבו עליו ספרים רבים, גם בעברית.</p>
+      <p>דבר אחד התברר מהר מאוד: <mark class="key">אושר ועושר אינם אותו דבר</mark>. לפעמים הם אפילו הפוכים.</p>
+      <p>בדקו מה קרה לזוכים בהגרלות הגדולות. שנה אחת עלתה הרגשתם. אחר כך חזרה למקום שבו הייתה. רבים מהם גם איבדו את הכסף.</p>
+      <p>נהג מונית שהסיע במשך שנים אנשים עשירים מאוד סיפר: פנים מחייכות אצלם, זה נדיר. טרודים, דואגים, עסוקים.</p>
+      <p>"מרבה נכסים, מרבה דאגה."</p>
+      <p>אם כך, אושר הוא דבר שצריך ללמוד. ולתורה יש מה לומר עליו.</p>
+      <p class="bold-para">הפסיכולוגיה החיובית התחילה לשאול לא רק איך מרפאים דיכאון אלא איך בונים אושר, והתברר שעושר אינו מביא אותו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · מתכון לאושר</div>
+      <h3 class="story-title">🧠 איפה הראש שלך מונח?</h3>
+      <p>הנביא אומר: "עם זו יצרתי לי, <mark class="key">תהילתי יספרו</mark>."</p>
+      <p>אחת ממטרות האדם בעולם היא להיות כלי שמשמיע שירה לבוראו.</p>
+      <p>ומי יכול לשיר? רק מי שרואה טוב. מי שמבחין בטוב שבבריאה וביופי שבכל דבר, עד שנפשו מתרוננת ושירה יוצאת מליבו.</p>
+      <p>זה גם אחד הדברים החזקים ביותר שעושים אדם למאושר: ההרגל לחפש בכל דבר את הצד הטוב.</p>
+      <p>כל אדם רואה בחייו הרבה. אדם הולך בעירו. הוא יכול לראות איך היא נבנית, איך הארץ פורחת, וכמה ניסים נעשים בה. והוא יכול לראות רק את הלכלוך, את התקלות, ואת מה שעוד לא תוקן.</p>
+      <p>ואדם אחד, באותו שבוע: נולדה לו נכדה, ונכד אחר שלו חולה. הוא בא לתפילת שחרית. אפשר שיעמוד שם כל כולו בוכה, ואפשר שיעמוד מלא תודה.</p>
+      <p>אין צורך להתעלם מן הקושי. צריך לחיות את שניהם. <mark class="key">השאלה היא איפה הראש מונח.</mark></p>
+      <p>החדשות, למשל, מגישות לנו בכל שעה תמצית של כל הרע שאירע בעולם. על הטוב אין כותבים, כי זה "אינו מעניין".</p>
+      <p>(רבי יעקב גלינסקי, שהיה נמוך קומה, נשאל פעם איך הוא שמח תמיד. ענה: אני רואה רק את חצי הכוס המלא. אל החצי הריק אינני מגיע.)</p>
+      <p class="bold-para">תפקיד האדם לשיר לבוראו, ולשם כך עליו להתרגל לראות את הטוב, כי בחייו של כל אדם יש טוב ורע והשאלה היא במה הוא מתרכז.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · מתכון לאושר</div>
+      <h3 class="story-title">🍞 מי שנהנה מיגיע כפיו</h3>
+      <p>המשנה באבות שואלת: "איזהו עשיר?" ועונה: "<mark class="key">השמח בחלקו.</mark> שנאמר: יגיע כפיך כי תאכל, אשריך וטוב לך. אשריך בעולם הזה, וטוב לך לעולם הבא."</p>
+      <p>אבל היכן נאמר בפסוק "שמח בחלקו"? כתוב רק שאדם אוכל מיגיע כפיו.</p>
+      <p>התשובה: הרי כל מי שעובד אוכל מיגיע כפיו. מה החידוש?</p>
+      <p>החידוש הוא במילה <mark class="key">"תאכל"</mark>. שיידע לאכול. ליהנות ממה שהרוויח.</p>
+      <p>שני אנשים מקבלים אותה משכורת.</p>
+      <p>האחד אומר: ראו כמה אחרים מרוויחים. ראו כמה התייקר הכול. ולמה לא העלו לי? הוא אינו נהנה מדבר.</p>
+      <p>והשני אומר: זה כמעט כפול משכר המינימום. יש מי שעובד קשה ממני ומקבל פחות.</p>
+      <p>וכך בפנסיה. האחד רוטן על הסכום. והשני זוכר שלפני מאה שנה לא היה בעולם מושג כזה, שאדם מפסיק לעבוד וממשיך לקבל.</p>
+      <p>אותו סכום בדיוק. אחד עשיר, ואחד עני.</p>
+      <p>ומי שיודע ליהנות מיגיע כפיו, זוכה <mark class="key">גם לעולם הבא</mark>. זה פלא שיתבאר מיד: למה תכונה של שמחה בעולם הזה מזכה בעולם הבא?</p>
+      <p><mark class="key">רבי חיים שמואלביץ</mark> היה אומר: לא המצליח הוא השמח. השמח הוא המצליח.</p>
+      <p class="bold-para">"איזהו עשיר השמח בחלקו" נלמד מ"יגיע כפיך כי תאכל": לא די לעבוד ולקבל, צריך לדעת ליהנות ממה שיש, ובכך זוכים לשני עולמות.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/zVhmSafvP0w" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · מה הדיבור עושה למדבר</div>
+      <h3 class="story-title">🥛 הקפה של רבי משה פיינשטיין</h3>
+      <p>נחזור אל לשון הרע. למה היא אסורה?</p>
+      <p>התשובה הראשונה פשוטה: <mark class="key">היא מזיקה לזולת.</mark></p>
+      <p>בארצות הברית יצאה פעם שמועה על חברת חלב אחת: <mark class="key">רבי משה פיינשטיין</mark> אינו סומך על הכשרות שלה. רבי משה היה אז גדול הפוסקים, מקובל על כל החוגים. המכירות צנחו.</p>
+      <p>ראשי החברה באו אל ביתו: ילמדנו רבנו, מה אינו כשורה אצלנו? נתקן.</p>
+      <p>הוא התפלא. מעולם לא אמר דבר.</p>
+      <p>חקרו, ומצאו. בחור ששימש בבית הרב ראה אותו מכין קפה. הרב הוציא קרטון חלב של אותה חברה, החזיר אותו, ולקח קרטון של חברה אחרת. הבחור סיפר לחבריו: הרב אינו משתמש בחלב שלהם.</p>
+      <p>ומה היה באמת? הקרטון הראשון <mark class="key">היה ריק</mark>.</p>
+      <p>רבי משה כתב מיד מכתב שהבהיר שלא היו דברים מעולם, והכול שב למקומו.</p>
+      <p>בחור אחד, משפט אחד, בלי שום כוונה רעה. וחברה שלמה כמעט קרסה.</p>
+      <p>לכן קבע <mark class="key">החפץ חיים</mark> תנאים מדויקים למקרים שבהם מותר לספר דבר לתועלת. ואחד מהם: שראית בעצמך, ושביררת היטב שכך היה. ולפני כן, שאל את האדם עצמו.</p>
+      <p>מי ששואל קודם, מגלה הרבה הפתעות.</p>
+      <p class="bold-para">לשון הרע מזיקה לזולת גם בלי כוונה, כסיפור החלב של רבי משה פיינשטיין, ולכן קבע החפץ חיים תנאים מדויקים למה שמותר לספר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · מה הדיבור עושה למדבר</div>
+      <h3 class="story-title">🔧 עבירה ומידה</h3>
+      <p>אבל הנזק לזולת איננו כל הסיפור. לשון הרע אסורה גם, ואולי בעיקר, משום <mark class="key">שהיא הורסת את המדבר</mark>.</p>
+      <p>יש הבדל בין עבירה למידה.</p>
+      <p><mark class="key">עבירה</mark> היא מעשה מסוים. אדם נכשל ואכל דבר אסור. הוא עבר עבירה, אבל לא שינה בכך את אישיותו.</p>
+      <p><mark class="key">מידה</mark>, מלשון מדידה, היא התכונה של האדם. הדרך שבה הוא מודד את העולם. ולאדם יש השפעה על מידותיו, לא בבת אחת, אלא לאט לאט.</p>
+      <p>מי שמדבר לשון הרע מתרכז ברע שבזולת. הוא חושב עליו רע, ומדבר עליו רע. ובלי לשים לב הוא נעשה אדם <mark class="key">שאוהב לראות דברים רעים</mark>. הוא מחפש אותם, ונהנה למצוא.</p>
+      <p>ואז זה כבר איננו "אצל השכן". זו העין שלו. גם כשיקרו לו עצמו דברים טובים ורעים, הוא יראה את הרעים.</p>
+      <p>הוא יעמוד בשבת בבוקר ויאמר "נשמת כל חי", שכולה הודאה. מה קרה לו השבוע? הוא זוכר תקלה ברכב. הוא זוכר ידיעה קשה. ומה עם הניסים? עם האסונות שנמנעו? "לא זכור לי משהו מיוחד."</p>
+      <p>זה אינו מונח אצלו.</p>
+      <p>עכשיו מובן למה השמח בחלקו זוכה גם לעולם הבא. ולמה בעל לשון הרע מאבד אותו. העין הטובה והעין הרעה אינן מעשה. הן האדם עצמו.</p>
+      <p class="bold-para">מעבר לנזק לזולת, לשון הרע היא מידה שהורסת את המדבר עצמו: מי שמתרגל לחפש רע באחרים רואה רע גם בחייו ואינו מסוגל להודות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+          <a href="#story-21">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-21" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · מה הדיבור עושה למדבר</div>
+      <h3 class="story-title">🎶 הפה נברא להודות</h3>
+      <p>עכשיו אפשר לחזור אל מרים.</p>
+      <p><mark class="key">המגן אברהם</mark> מביא בשם האר"י הקדוש שאת הזכירות אפשר לכוון בברכת "אהבה רבה" שלפני קריאת שמע. "ובנו בחרת": מתן תורה. "וקירבתנו": מעמד הר סיני. "לשמך הגדול": מחיית עמלק.</p>
+      <p>"<mark class="key">להודות לך</mark>": כאן יכוון את מעשה מרים.</p>
+      <p>מה הקשר? המגן אברהם מבאר: הפה לא נברא אלא להודות, ולא לדבר לשון הרע.</p>
+      <p>הוא לא כתב "ולא לשקר". הוא לא כתב "ולא לקלל". ההיפך המדויק של הודאה הוא לשון הרע.</p>
+      <p>ההודאה באה מראיית הטוב. לשון הרע באה מראיית הרע. אותו פה אינו יכול לשמש לשתיהן.</p>
+      <p>ולכן נכתב הדבר <mark class="key">דווקא על מרים</mark>.</p>
+      <p>היא אם השירה. היא ראתה את הטוב עוד כשלא נראה, והכינה לו תופים. אצל מי שכל מהותה שירה, דיבור אחד על אחיה הוא פגם עצום. הוא נוגע בשורש מעלתה.</p>
+      <p>ה"שפת אמת" מוסיף שכוחה של מרים היה בפה. לכן נקראה פועה, שפועה ומדברת אל הוולד. ולכן הבאר, שרומזת לתורה שבעל פה, ניתנה בזכותה.</p>
+      <p>כשהתורה רוצה שנזכור מה לשון הרע עושה, היא מראה לנו את מי שהפסידה בגללה, ולו לשבוע אחד, את השירה.</p>
+      <p class="bold-para">לפי המגן אברהם בשם האר"י זוכרים את מעשה מרים במילים "להודות לך", כי הפה נברא להודות ולא לדבר רע, ולכן דווקא על מרים, אם השירה, נכתב הדבר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-20">⟶ הקודם</a>
+          <a href="#story-22">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(21, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-22" data-chapter="6" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ו · מה הדיבור עושה למדבר</div>
+      <h3 class="story-title">🌈 פנים ולשון</h3>
+      <p>דוד המלך שואל: "<mark class="key">מי האיש החפץ חיים</mark>, אוהב ימים לראות טוב?"</p>
+      <p>ועונה: "נצור לשונך מרע."</p>
+      <p>שימו לב לצירוף. מי שרוצה "לראות טוב", ישמור את לשונו. השניים קשורים.</p>
+      <p>עברנו בספר הזה על שני איברים.</p>
+      <p><mark class="key">הפנים.</mark> למדנו שחיוך הוא עיקר החסד, כי בו אדם נותן את ליבו. שהפנים הן רשות הרבים. ושהעולם, ואף ההנהגה שמלמעלה, מחזירים לאדם את הפנים שהוא מראה.</p>
+      <p><mark class="key">הלשון.</mark> למדנו שהפה נברא להודות. שמי שמדבר רע מזיק לחברו, אבל קודם כול מרגיל את עצמו לראות רע. ושמי שעינו רעה אינו יכול לשיר.</p>
+      <p>ושניהם יוצאים משורש אחד: <mark class="key">במה אתה מתרכז</mark>.</p>
+      <p>מי שמחפש את הטוב, בחברו, בחייו ובארצו, פניו מאירות ממילא. לשונו נקייה ממילא. ובבוקר, כשהוא אומר "מודה אני", יש לו על מה.</p>
+      <p>זה המתכון של התורה. הוא אינו תלוי בכסף, וגם לא במה שנגזר על האדם.</p>
+      <p>הוא תלוי בעין.</p>
+      <p>"אשריך בעולם הזה, וטוב לך לעולם הבא."</p>
+      <p class="bold-para">החיוך ושמירת הלשון הם שני צדדים של מידה אחת, ההרגל לראות טוב, והיא המתכון של התורה לחיים טובים בעולם הזה ובעולם הבא.</p>
+      <div class="chap-video" style="margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#fff6e5;border:1px solid #f3d9a4;font-size:.95em">🎧 להאזנה: <a href="https://youtu.be/zVhmSafvP0w" target="_blank" rel="noopener">השיעור המלא ביוטיוב</a></div><div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-21">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(22, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: https://youtu.be/_Hhkjn9Jtds · 2026-12-01 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"חסד שעושים בפנים","icon":"😊","color":"#c62b6b","stories":[{"id":1,"title":"לפני שמתחילים","icon":"😊"},{"id":2,"title":"המשגיח שהתאמן על חיוך","icon":"☎️"},{"id":3,"title":"צדקה בשביל העני, חסד בשביל הנותן","icon":"🤲"},{"id":4,"title":"מה חסר בעולם בלי עניים?","icon":"⚖️"},{"id":5,"title":"העיקר הוא הלב","icon":"💛"}]},{"id":2,"name":"הפנים הן רשות הרבים","icon":"🚶","color":"#6d28d9","stories":[{"id":6,"title":"מוסר ממסכת בבא קמא","icon":"📚"},{"id":7,"title":"למה דווקא שמאי?","icon":"🧱"},{"id":8,"title":"מי שנתן בפנים זועפות","icon":"💸"}]},{"id":3,"name":"העולם הוא מראה","icon":"🪞","color":"#e08e00","stories":[{"id":9,"title":"שפה שכולם מבינים","icon":"🌐"},{"id":10,"title":"הכפרי והמראה","icon":"🪞"},{"id":11,"title":"כולן שווין לטובה","icon":"🌿"},{"id":12,"title":"התינוק ששבר את הקרח","icon":"👶"}]},{"id":4,"name":"זכור את אשר עשה למרים","icon":"🥁","color":"#1e88b8","stories":[{"id":13,"title":"עונש שכולם ידעו עליו","icon":"📣"},{"id":14,"title":"פעמיים בשמה","icon":"🥁"},{"id":15,"title":"כנגד שלוש החמורות","icon":"⚠️"}]},{"id":5,"name":"מתכון לאושר","icon":"🌞","color":"#c62b6b","stories":[{"id":16,"title":"לא רק להוציא מן הדיכאון","icon":"🧪"},{"id":17,"title":"איפה הראש שלך מונח?","icon":"🧠"},{"id":18,"title":"מי שנהנה מיגיע כפיו","icon":"🍞"}]},{"id":6,"name":"מה הדיבור עושה למדבר","icon":"🗣️","color":"#6d28d9","stories":[{"id":19,"title":"הקפה של רבי משה פיינשטיין","icon":"🥛"},{"id":20,"title":"עבירה ומידה","icon":"🔧"},{"id":21,"title":"הפה נברא להודות","icon":"🎶"},{"id":22,"title":"פנים ולשון","icon":"🌈"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
