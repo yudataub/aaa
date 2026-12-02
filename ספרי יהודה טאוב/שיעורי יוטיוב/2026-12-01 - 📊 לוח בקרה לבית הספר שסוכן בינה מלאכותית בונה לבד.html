@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 📊 לוח בקרה לבית הספר שסוכן בינה מלאכותית בונה לבד</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 📊 לוח בקרה לבית הספר שסוכן בינה מלאכותית בונה לבד</h1>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ 📊 לוח בקרה לבית הספר שסוכן בינה מלאכותית בונה לבד" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/FWv8D7E_kms?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/FWv8D7E_kms/hqdefault.jpg" alt="📊 לוח בקרה לבית הספר שסוכן בינה מלאכותית בונה לבד" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=FWv8D7E_kms" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · השיעור</div>
+      <h3 class="story-title">📜 הלו, כן, ברוך שנכנס לי כבר…</h3>
+      <p>הלו, כן, ברוך שנכנס לי כבר יודת העום. כן, אה, יופי, יופי, נכנס הכל, הכל נכנס. עכשיו בוא נעבור, בבקשה. בוא נראה, אני רואה פה את ה... אני רואה פה את כל הכיתות, יש פה, כן, כל הכיתות נמצאות פה, אני רואה בזה. יפה מאוד, זה אחד.</p>
+      <p>עכשיו, אה, מה רוצה שיהיה מתוך זה? שאני אראה כמה תלמידים נכנסים וכמה מורים נכנסים, וכמה מטלות הם גם מכניסים, מאותם מורים כאילו, אם הם הכניסו מטלה, זאת אומרת. יפה.</p>
+      <p>בוא נראה שנייה אחת, אנחנו... בוא נסתכל על זה. הוא כבר בודק איתו, הנה בוא נראה. האם אתה יכול לראות... בוא נראה, אתה יכול לראות מה... כמה לראות... בוא נראה כמה תלמידים נכנסים, כן, וכמה מורים נכנסים, שנייה אחת, גילך בוא נב... והאם היו מטלות בשבוע האחרון? בואו נראה, הוא בודק את זה, יש לו מעקב. הנה, הוא רואה שמה... שמה מראה שלכל מחשב יש שמה... בודק שנייה אחת. וגם האם... האמת, וגם האם מה? וגם האם יש כמה מטלות... וכמה מטלות האם יש מטלות במהלך השבוע? כן. וכמה מטלות הגיש כל מורה. יפה מאוד, יפה.</p>
+      <p>שנייה, יש קיוסק, אני רואה, כותב פה. אה, ה-IP של כל מחשב הוא כותב, יש פה זה. עכשיו הוא בודק איך הוא יודע כמה מורים... כניסות של מורים הוא לא... כמה מורים נכנסים אי אפשר לדעת. אפשר כמה... כמה מורים הכניסו מטלות, זהו. לא כמה מורים נכנסים, זה בלתי אפשרי לדעת. כן, כמה מורים הכניסו מטלות, כן, זהו. תתקן את זה, שתתקן את השאלה: אה, לא כמה מורים נכנסים, אלא כמה מורים השאירו מטלות. הנה, אלו מטלות... סביבת למידה, אני בודק את זה עכשיו. יפה, הוא בודק שנייה אחת.</p>
+      <p>עכשיו, עכשיו כמה תלמידים... איך הוא נבדוק את זה? כמה מוריש אותנות, שנייה אחת. ואומר: בוא נראה מה הוא עושה פה. יש פה תקלות שהמחשבים דיווחו, אומר יש פה... שנייה אחת, איפה כל מחשב התחבר, מסך... עוד שנייה אחת, בוא נראה מה אומר. שנייה אחת, הוא סורק את... הוא סורק את האתר, בוא נראה, עוד רגע הוא יגנו תשובה.</p>
+      <p>– מה הכיוון שלו, מה הוא מכין אפליקציה כזאת?<br>– לא, ק בק, הוא בודק איך... איך הוא משיג את כל ה... את כל המידע, מאיפה הוא ישלוף את הכל. הוא בודק, הוא בודק מאיפה הוא יכול לשלוף את הכל. יפה.</p>
+      <p>רגע, בסדר, הוא תפס את העסק. בקיוסק אין מטלות, יש כלי המורים. עכשיו, מה זה קיוסק? לא יודע מה זה קיוסק שהוא אומר שיש פה קיוסק, שמשם הוא יודע... משם הוא יכול לראות מה התלמידים, שכל מחשב שנכנס הוא רואה בדיוק, נשמר פה, כל מחשב שנכנס זה שומר. אוקיי, עכשיו הנה הוא מריץ הלאה, הוא בודק, יש כלי המורים ו... טוב, עכשיו הוא אומר שמה הוא רואה כמה תלמידים נכנסים וגם מבצעים את המטלה בעצם. יפה.</p>
+      <p>דל גם א... מה זה, הוא שואל מה, אין מטלות? הוא אומר: למה הוא לא רואה מטלות? המטלות רשום רמט... בוא ניכנס, בוא נבח, זה סביבת הלמידה, זה נמצא אצלך באתר. המטלות נמצאות באתר, באתרי הכיתות, בסביבת הל...<br>– אך לא רואים את הכל? תגיד לו.<br>– אצלך רואים את זה?<br>– מה זה אצלי? דרך האתר שלך.<br>– את מה?<br>– אה, מטלה חדשה, שמטלה זה נקרא... הנה, נכנסתי נגיד לזה, הנה, הנה מטלות בסביבת הלמידה, כן. קטגוריה של סביבת למידה. הנה למשל: מטלה חדשה, "מידת אורך", פורסמה דרך חנה שצ, נקרא... זה נקרא מטלות, כן. הנה, אם אני פה... אני אומר לו שיבין את הכוונה: הנה דוגמה למטלה</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · השיעור</div>
+      <h3 class="story-title">📜 אפשר, עכשיו הוא מבין</h3>
+      <p>אפשר, עכשיו הוא מבין. יפה, עכשיו הוא תפס את העסק. עכשיו הוא תפס את העסק, כי יש שם הרבה כיתות, צריך כאילו להבין שיש... העסק אושר. זה הוא מתחיל, זה עכשיו, כן, זה עכשיו הוא מריץ את העסק. הוא התחיל להבין איך האתר עובד. הנה, הוא התחיל להבין איפה סופרים את התלמידים, איפה סופרים את הנושאים. יפה מאוד, תפס 100%. זהו, מבין איך זה עובד. עכשיו, איך אתה בנוי? אתה בסופו של... יפה, הוא תפס את הכל, הנה רואה, יופי, יפה.</p>
+      <p>עכשיו אנחנו רוצים שיהיה יפה. כן, אני רואה שהוא יכול לראות, נגיד, כמה תלמידים, כמה נכנסו. תגידו, אני למשל ב... שאני אעשה ב... 35 נכנסו בתשעה ימים האחרונים. 23 מתוך 35, בשבועות האחרונים 20 תלמידים לא נכנסו לדף הכיתה. עכשיו, 14% מטלות רשומות, שתי הודעות חדשות... אה, זה בכיתה, פורסמו רק שני דברים, מטלה. יפה מאוד, והוא היה יכול לראות את זה בכל הכיתות של... הכל, יפה.</p>
+      <p>אז מה אנחנו רוצים שבסוף יצא לנו שמה? בוא נעשה סדרה שבסוף מה יצא לנו: שהוא ימצא את כל הכיתות, כאילו בכל הכיתות כמה תלמידים נכנסו וביצעו מטלה, וכמה מורים העלו מטלות. ואנחנו רוצים... בוא נעשה, אני אומר, אני אומר: אנחנו רוצים שתיצור אפליקציה שהיא תשאב מכאן את כל המידע, כן, וייצא דבר מאוד מסודר. אנחנו נקבל בכל כיתה, נכון? לפי כיתות, נכון. כן, כל כיתה, נכון. כמה מטלות דבר ראשון הגישו? כמה מורים הגישו? אה, כמה... כמה מורים העלו מטלה? העלו מטלה, כן, לסביבת הלמידה. לסביבת הלמידה, ואנחנו מחלקים את זה לפי כיתות. כן, כל כיתה. ובכל כיתה יש לנו ב'1, ב'2, ב'3 – שיחלק את זה לפי זה, נכון? ולאחר מכן אנחנו רוצים שיגיד לנו כמה תלמידים נכנסו וכמה תלמידים גמרו והגישו את המטלה עד הסוף, נכון? נכון. וגם כמה תלמידים... אולי גם עשו חלק, שיגיד לנו כמה אחוזים הם עשו, אפילו אם הם עשו באמצע. כן.</p>
+      <p>זהו, עוד משהו? זהו, זהו, זהו, זה פחות או יותר זה.<br>והוא צריך, נגיד, פעם בשבוע, כמה... פעם... כמה הוא צריך לעדכן את זה?<br>אפשר לראות את זה יומי, שפעם ביום ישאב את המידע. אה, כן, כי יש מוריד... ביום... כל דבר זה פעם ביום, ושבסוף שבוע יסכם את זה.</p>
+      <p>אז הוא אומר ככה: יש באופן מלא כל הכיתות, המורים בכל כיתה, כל מטלה בסביבת למידה הוא מפרסם אותה, כל תלמיד בכל מטלה. מצב: לא פתר... יודע איפה יהיה אפשר לשאול כמה אחוזים מטלה הוא עושה? זה בלתי אפשרי, זה רק יש לנו "התחיל ולא סיים", כמה – לא יודעים. טוב, בסדר. כמה נכנסו לכיתה – יש לנו, כמה תלמידים פתחו – יש לנו, וכמה תלמידים יש לנו מצב: לא פתח, פתח ולא הגיש, הגיש גמור. פתחו... אחת, יפה מאוד.</p>
+      <p>איזה כיתות אנחנו רוצים? כל הכיתות, כיתות מ-א' עד ו', עד שלוש. יש לנו גם ארבע? 1 עד 4, גם יש לנו ארבע? גם יש כיתה 4? יש 4 של החינוך מיוחד. כן, יש... למה, נמצאים פה? יש לך כיתה כזאתי, נמצאים פה? כן, כן, כן.</p>
+      <p>רק שנייה, למה צריך חשבון מנהל של גוגל וורקספייס? למה צריך מנהל? זה חשבון מנהל? לא, זה לא נקרא חשבון מנהל. מה אתה... אתה, שם משתמש וסיסמה שלי יש גישה לכל הכיתות, זה חשבון מנהל? ניקח חשבון מנהל, בוא נראה אם הוא יסכים, יפה.<br>מי יוכל לפתוח את הדף אינטרנט? רק את או</p>
+      <p>– רק אני?<br>– רק אני. תראי, מנהלת...<br>– כן, כאילו רכזת תקשוב.<br>– כן, רק את. יפה מאוד.<br>– רק אני יכולה להיכנס?<br>– תהיה סיסמה, סיסמה בכניסה.<br>– יפה מאוד. בכניסה נעשה את הסיסמה. איזה סיסמה את רוצה? של הקוד שלך, של זה... אה, זה שם את 13... מה הסיסמה של משרד החינוך?<br>– לא, 137... כן, 18335, זה טוב?<br>– 3, כן. טוב, את רוצה את זה? בסדר גמור, כן. לא מסובך, משהו שיותר קל. או שתעשה...<br>– תעשה "אילה SH40".<br>– זה אוכל את זה טוב?<br>– כן, אילה בלי הזה, בלי ה-W1, בלי השטרודל, V1... כן, אמרנו, כן, "אילה" מספיק. עשינו "אילה SH40". יפה מאוד, אותיות קטנות. מה הוא עושה שמה? אה, נהיה לחוץ מהאות H בהתחלה. אוקיי, זהו, בסדר גמור. זהו, נראה לי הוא יצא לעבודה, עוד שעה הוא יגמור שם מה שהוא צריך. שנייה אחת... איזה אלוף! סטריפ... בסדר, בסדר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · השיעור</div>
+      <h3 class="story-title">📜 – מאיפה יש לך את הבינה…</h3>
+      <p>– מאיפה יש לך את הבינה הזאת?<br>– הרבה למדתי, וגם... גם למדתי וגם זה...<br>– זה משהו שקנית כאילו?<br>– כן, גם קניתי קורסים, אבל הרבה הרבה מאוד משחק.<br>– לא, הבינה עצמה שאתה עובד איתה, זה משהו שקנית אותו?<br>– בטח, המון כסף.<br>– כמה? המון?<br>– לא, כי הוא עובד המון המון שעות. נגיד אם הייתי עושה את זה בחשבון רגיל, רוב הסיכויים שאני נתקע באמצע מרוב עבודה. כי עכשיו הוא הולך לעבוד בערך... הוא עכשיו הולך בערך לעבוד חצי שעה-שעה, לא יודע כמה הוא הולך לעבוד. הוא הולך לבנות, אחר כך הוא הולך לחבר חשבונות ולעשות גוגל... מה הוא הולך עכשיו לעשות? התחברות לחשבון, לכרום... עכשיו הוא צריך להיכנס... הוא רוצה שאני אבנה את זה על החשבון שלך בקלאסרום.<br>– למה?<br>– אוקיי, זה השם משתמש והסיסמה שלי של משרד החינוך, מסכימים רק עם זה. בוא נראה, מבחינת הכל, אולי זה יעבור. בוא נראה, מסכים, עבר בשלום. עבר בשלום, כניסה יש לו... נתקע לי שזה לא המחשב שלי... עבר בשלום, התחברות אצלך בסדר גמור. הוא בונה את הכל לחשבון שלך.<br>– איך הוא נמצא?<br>– אוקיי, כאילו זה יושב אצלך בגוגל דרייב.<br>– עם המייל שלי של משרד החינוך?<br>– הוא בונה... מה יש לו שם? של משרד החינוך, אוקיי. איפה הוא פתח את הכל? אני לא רואה אפילו. הנה הפרויקטים, מה הוא עושה שמה? בסדר, בסדר, הוא נכנס, בסדר גמור. וואי, למה כתוב "מושבת"? לא, בסדר, הוא פותח את זה, בסדר, פתח את זה, הוא הצליח, בסדר. תבואי עוד שעה, חבל על הזמן שלך, עוד שעה הוא יגמור את זה. הוא יודע בדיוק מה הוא צריך לעשות ברגע שהוא יגמור.<br>– ואז איך אני יכולה...?<br>– לא, עכשיו אני אגיד לך, עוד חצי שעה כשהוא יגמור אני אגיד לך שזה מוכן. עכשיו הוא עובד, עובד, עובד, עובד, יש לו הרבה עבודה.</p>
+      <p>– טוב, הרב יהודה, שתי שאלות. אחת זה בנוגע לעבודה עצמה: הוא ביקש שיהיה לנו מוכן שניים-שלושה עמודים, כאילו מתחילת העבודה הסמינריונית.</p>
+      <p>אז:<br>א', יש לנו את הפלט המעולה הזה שהוצאת. אני אומר רק נעבור על השניים-שלושה עמודים הראשונים כדי לראות שזה... לראות שבאמת כתובים שם דברים נכונים. ואת כל הנושא של העריכה לפי הכללים זה אני כבר אעשה, למרות שבגלל שצירפת את הקובץ של הנחיות יכול להיות שהוא כבר יסיים את זה בעצמו, אבל זה שווה לבדוק ומשם נתקדם. מה דעתך?</p>
+      <p>שתיים, אני חייב שתיתן לי הרחבה טיפה על ה... על כל הקטע הזה של המשימות שאתה נותן לבינה מלאכותית. אני ממש מכיר את זה בתחום הלימודים – כאילו אני מזין משהו, הוראות, יוצא לי פלט כאילו, ובמקסימום אני מנהל שיחה איתו בהתכתבות. איך אתה גורם לבינה מלאכותית לבצע פעולות עבורך? אני סתם חושב, נגיד, אני סתם ממציא כאילו שאלה, לא יודע, אני בעבודה ואני רוצה עכשיו שהילדים יפתחו את המחשב</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: שיעור ביוטיוב https://youtu.be/FWv8D7E_kms · 2026-12-01</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"השיעור","icon":"📖","color":"#c62b6b","stories":[{"id":1,"title":"הלו, כן, ברוך שנכנס לי כבר…","icon":"📜"},{"id":2,"title":"אפשר, עכשיו הוא מבין","icon":"📜"},{"id":3,"title":"– מאיפה יש לך את הבינה…","icon":"📜"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
