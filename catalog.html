@@ -191,6 +191,9 @@ body{
   .topic-card{min-height:140px;padding:.85rem .8rem .75rem;}.tc-covers{display:none;}.tc-text{max-width:100%;}
   .tc-name{font-size:.98rem;}.tc-emoji{font-size:1.7rem;width:2.7rem;height:2.7rem;}}
 
+.ext-section{display:none;}
+.ext-section.on{display:block;}
+.ext-note{font-size:.85rem;color:var(--ink-soft);margin:-.4rem 0 1rem;}
 /* ===== CONTENT ===== */
 .content{max-width:1240px;margin:0 auto;padding:2.2rem 1.3rem 4rem;}
 
@@ -400,7 +403,7 @@ body{
 <a class="cat-switch" href="https://yudataub.github.io/schwartz/">📘 ספרי הרב יואל שוורץ זצ״ל <small>140 ספרים</small> ←</a>
 <a class="cat-switch" href="https://yudataub.github.io/eretz/">🏞️ ספרי ארץ ישראל <small>15 ספרים</small> ←</a>
 <div class="search-wrap">
-<input class="search-box" id="search" oninput="doSearch(this.value)" placeholder="חיפוש לפי שם ספר או נושא…" type="text">
+<input class="search-box" id="search" oninput="doSearch(this.value)" placeholder="חיפוש בכל הספרים, המצגות והספרונים…" type="text">
 <span class="search-icon">🔍</span>
 </div>
 </header><section class="quick-guide">
@@ -737,4 +740,58 @@ document.querySelectorAll('.book').forEach(b=>b.addEventListener('keydown', e=>o
 <div class="kt-archive" style="direction:rtl;clear:both;max-width:900px;margin:28px auto 14px;padding:10px 16px;border-radius:10px;background:#eef2ff;border:1px solid #c7d2fe;color:#312e81;font:15px/1.6 Heebo,Arial,sans-serif;text-align:center">📚 חלק ממאגר <a href="https://www.kol-toda.co.il/" style="color:#4338ca;font-weight:700">הקול החמישי</a> – המאגר התורני הגדול ביותר בעולם לחומרים תורניים למורה</div>
 <!-- /archive link -->
 <script>(function(){var t=document.getElementById('topics'),b=document.querySelector('.topics-back');if(!t||!b||!window.IntersectionObserver)return;new IntersectionObserver(function(e){b.classList.toggle('show',!e[0].isIntersecting&&e[0].boundingClientRect.top<0);}).observe(t);})();</script>
+<script>
+/* search also covers booklets.html and eretz.kol-toda.co.il */
+(function(){
+  var EXT=[{id:'ext_booklets',url:'booklets.html',name:'קטלוג מצגות וספרונים',emoji:'📊',c:'#0EA5E9'},
+           {id:'ext_eretz',url:'https://eretz.kol-toda.co.il/',name:'ספרי ארץ ישראל',emoji:'🏞️',c:'#059669'}];
+  var state=0, main=document.getElementById('content');
+  function norm(t){return (t||'').replace(/\s+/g,' ').trim();}
+  function load(){
+    if(state) return; state=1;
+    var have={}; document.querySelectorAll('.cat-section:not(.ext-section) .book').forEach(function(b){have[norm(b.dataset.title)]=1;});
+    Promise.all(EXT.map(function(x){
+      return fetch(x.url).then(function(r){return r.text();}).then(function(t){
+        var base=new URL(x.url,location.href).href;
+        var doc=new DOMParser().parseFromString(t,'text/html');
+        var seen={}, list=[];
+        doc.querySelectorAll('.book').forEach(function(b){
+          var k=norm(b.dataset.title); if(!k||have[k]||seen[k]) return; seen[k]=1;
+          b.querySelectorAll('[src]').forEach(function(e){e.setAttribute('src',new URL(e.getAttribute('src'),base).href);});
+          b.querySelectorAll('a[href]').forEach(function(e){e.setAttribute('href',new URL(e.getAttribute('href'),base).href);});
+          if(b.dataset.href) b.dataset.href=new URL(b.dataset.href,base).href;
+          b.classList.remove('hide'); list.push(b);
+        });
+        if(!list.length) return;
+        var s=document.createElement('section');
+        s.className='cat-section ext-section'; s.dataset.cat=x.id; s.style.setProperty('--c',x.c);
+        s.innerHTML='<div class="cat-head"><div class="cat-head-right"><span class="cat-emoji">'+x.emoji+'</span><div><h2 class="cat-name"><a href="'+x.url+'">מתוך '+x.name+'</a></h2></div></div><a class="cat-folder-link" href="'+x.url+'">לקטלוג המלא ←</a></div><p class="ext-note">תוצאות מקטלוג נוסף באתר</p><div class="books-grid"></div>';
+        var g=s.querySelector('.books-grid');
+        list.forEach(function(b){g.appendChild(document.importNode(b,true));});
+        g.querySelectorAll('.book').forEach(function(b){b.addEventListener('keydown',function(e){openBook(e,b);});});
+        main.insertBefore(s,document.getElementById('noResults'));
+      }).catch(function(){});
+    })).then(function(){state=2; var q=document.getElementById('search').value; if(q.trim()) doSearch(q);});
+  }
+  var orig=window.doSearch;
+  window.doSearch=function(q){
+    orig(q); load();
+    var t=q.trim().toLowerCase(), any=false;
+    document.querySelectorAll('.ext-section').forEach(function(s){
+      var has=false;
+      s.querySelectorAll('.book').forEach(function(b){
+        var m=!!t&&((b.dataset.title||'').toLowerCase().includes(t)||(b.dataset.desc||'').toLowerCase().includes(t));
+        b.classList.toggle('hide',!m); if(m) has=true;
+      });
+      s.classList.toggle('on',has); if(has) any=true;
+    });
+    if(any) document.getElementById('noResults').classList.remove('show');
+  };
+  function off(){document.querySelectorAll('.ext-section').forEach(function(s){s.classList.remove('on');});}
+  var sa=window.showAll, fc=window.filterCat;
+  window.showAll=function(){sa(); off();};
+  window.filterCat=function(id){fc(id); off();};
+  document.getElementById('search').addEventListener('focus',load,{once:true});
+})();
+</script>
 </body></html>
