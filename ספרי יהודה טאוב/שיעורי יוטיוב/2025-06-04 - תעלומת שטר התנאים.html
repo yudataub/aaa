@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 תעלומת שטר התנאים</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa//">📚 כל השיעורים</a>
+  <h1>🍭 תעלומת שטר התנאים</h1>
+  <p>בכל הסידורים כתוב שרבי ישראל נג'ארה חיבר את שטר התנאים לשבועות. אז למה יש בו בגד אשכנזי, למה הספרדים לא עורכים תנאים, ואיך מוביל המחקר אל הסנגור מברדיטשוב</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ תעלומת שטר התנאים" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/KVoUabXZjI4?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/KVoUabXZjI4/hqdefault.jpg" alt="תעלומת שטר התנאים" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=KVoUabXZjI4" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חתונה בהר סיני</div>
+      <h3 class="story-title">🎶 שיר שכולם מכירים</h3>
+      <p>יש שיר ש<mark class="key">כמעט כולם מכירים</mark>.</p>
+      <p><mark class="key">"שטר התנאים"</mark>, בקולו של <mark class="key">אברהם פריד</mark>. הוא יצא בשנת 1993, ומאז הוא מושר בחתונות, בהופעות ובבתים.</p>
+      <p>כשפותחים ספרים שמביאים את מילות השיר, כתוב שם דבר אחד ברור: את השטר חיבר <mark class="key">רבי ישראל נג'ארה</mark>.</p>
+      <p>אבל מאחורי השיר הזה יש סיפורים רבים. מה נכון ומה לא נכון. מה המצאה ומה אמת. איך נוצר השיר, ואיך הגיע אלינו.</p>
+      <p>ובסוף הדרך מחכה <mark class="key">הפתעה</mark>.</p>
+      <p>כי ייתכן מאוד שהשם שמופיע בכל הסידורים – <mark class="key">איננו השם הנכון</mark>.</p>
+      <p>אבל לפני שנגיע לתעלומה, צריך להבין על מה מדובר בכלל. <mark class="key">למה שיהיה שטר תנאים בין הקדוש ברוך הוא לבין עם ישראל?</mark></p>
+      <p class="bold-para">מאחורי השיר המפורסם "שטר התנאים" של אברהם פריד מסתתר סיפור מרתק – ושאלה גדולה: מי באמת חיבר את המילים?</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חתונה בהר סיני</div>
+      <h3 class="story-title">💍 "ביום חתונתו"</h3>
+      <p>בשיר הזה <mark class="key">החתן הוא הקדוש ברוך הוא</mark>, ו<mark class="key">הכלה היא כנסת ישראל</mark>.</p>
+      <p>זה לא רעיון חדש. <mark class="key">הרבה מאוד שירים של המקובלים</mark> בנויים עליו.</p>
+      <p>הוא מופיע כבר ב<mark class="key">שיר השירים</mark>, שכולו בנוי על אהבה בין דוד לרעייתו: "אֲחֹתִי רַעְיָתִי יוֹנָתִי תַמָּתִי" (שיר השירים ה, ב).</p>
+      <p>והוא מופיע במדרשי חז"ל על מעמד הר סיני.</p>
+      <p>במשנה, <mark class="key">בסוף מסכת תענית</mark>, מובא הפסוק: "בְּיוֹם חֲתֻנָּתוֹ וּבְיוֹם שִׂמְחַת לִבּוֹ" (שיר השירים ג, יא).</p>
+      <p>ומה פירוש "ביום חתונתו"? אומרת המשנה: <mark class="key">זה מתן תורה</mark>.</p>
+      <p>מתן תורה היה <mark class="key">חתונה</mark>. הקדוש ברוך הוא התחתן עם עם ישראל.</p>
+      <p>וכשמבינים את זה, מתחילים לראות סימנים לחתונה הזאת בכל מקום. גם במנהגי החג – יש שאומרים <mark class="key">כתובה לחג השבועות</mark>. וגם בחתונות שלנו – כפי שנראה מיד.</p>
+      <p class="bold-para">המשנה במסכת תענית אומרת ש"יום חתונתו" הוא מתן תורה – ומכאן הדימוי של הקב"ה כחתן ושל כנסת ישראל ככלה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חתונה בהר סיני</div>
+      <h3 class="story-title">💰 כסף, שטר וביאה</h3>
+      <p>אפשר ללכת עם הדימוי הזה עוד צעד.</p>
+      <p><mark class="key">האישה נקנית בשלוש דרכים</mark>: בכסף, בשטר ובביאה. כך שנינו בתחילת מסכת קידושין.</p>
+      <p>אומר <mark class="key">בעל הטורים</mark>: גם עם ישראל התקדש לקדוש ברוך הוא <mark class="key">בשלוש הדרכים האלה</mark>.</p>
+      <p><mark class="key">הכסף</mark> – זו <mark class="key">ביזת מצרים</mark>. הכסף והזהב שקיבלו ישראל ביציאתם.</p>
+      <p><mark class="key">השטר</mark> – זו <mark class="key">התורה</mark>. "תּוֹרָה צִוָּה לָנוּ מֹשֶׁה מוֹרָשָׁה קְהִלַּת יַעֲקֹב" (דברים לג, ד). ועל המילה "מורשה" דרשו: <mark class="key">אל תקרי "מורשה" אלא "מאורסה"</mark>. התורה היא שטר האירוסין.</p>
+      <p><mark class="key">והביאה</mark> – זו <mark class="key">הכניסה לארץ ישראל</mark>.</p>
+      <p>תראו כמה עמוק הקשר הזה. זה לא משל יפה בלבד. כל חלק בקידושין מקביל לשלב בדרכו של עם ישראל – ממצרים, דרך סיני, אל הארץ.</p>
+      <p class="bold-para">לפי בעל הטורים, שלוש דרכי הקידושין היו במתן תורה: הכסף – ביזת מצרים, השטר – התורה, והביאה – הכניסה לארץ ישראל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · חתונה בהר סיני</div>
+      <h3 class="story-title">🥂 הכוס שנשברת</h3>
+      <p><mark class="key">למה שוברים כוס מתחת לחופה?</mark></p>
+      <p>כולם מכירים את התשובה: <mark class="key">זכר לחורבן</mark>.</p>
+      <p>אבל <mark class="key">הרבי מלובביץ'</mark> אמר דבר נוסף, מפתיע.</p>
+      <p>לא רק זכר לחורבן. אפשר היה לחשוב גם על קולות וברקים של הר סיני. אבל הוא אמר: <mark class="key">זכר לשבירת הלוחות</mark>.</p>
+      <p>מה הקשר בין שבירת הלוחות לחתונה?</p>
+      <p>באים חתן וכלה, ואומרים להם: <mark class="key">אתם מתחתנים עכשיו. אל תתייאשו</mark>.</p>
+      <p>גם אם יהיה שבר באמצע. גם אם יהיו קשיים.</p>
+      <p>כי מה קרה לעם ישראל? אחרי מתן תורה <mark class="key">חטאו בחטא העגל</mark>, והלוחות נשברו.</p>
+      <p>ואחר כך? חזרו. <mark class="key">קיבלו לוחות שניים</mark>. ויש שאמרו שהקשר בפעם השנייה היה אפילו גדול יותר.</p>
+      <p>כך בחתונה. <mark class="key">גם אם נשבר משהו – אפשר לשקם</mark>. ואחרי השיקום אפשר להגיע גבוה יותר.</p>
+      <p>ויש עוד <mark class="key">הרבה מאוד דברים</mark> בחתונה שלנו שנלמדים ממתן תורה. החתונה הגדולה של סיני חיה בתוך כל חופה.</p>
+      <p class="bold-para">לפי הרבי מלובביץ', שבירת הכוס בחופה היא זכר לשבירת הלוחות – כדי ללמד את בני הזוג שגם אחרי שבר אפשר לבנות מחדש, ואפילו גדול יותר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · תנאים או כתובה?</div>
+      <h3 class="story-title">📜 מה ההבדל?</h3>
+      <p>ויש שני מסמכים שונים, וחשוב לא לבלבל ביניהם.</p>
+      <p><mark class="key">שטר תנאים</mark>, ו<mark class="key">שטר כתובה</mark>.</p>
+      <p><mark class="key">מתי כותבים כתובה?</mark> בנישואין. בחופה, לפני שאומרים "שהכול נהיה בדברו".</p>
+      <p><mark class="key">ומתי כותבים תנאים?</mark> באירוסין. כשהזוג מתארס.</p>
+      <p><mark class="key">ומה כתוב בתנאים?</mark></p>
+      <p>ההתחייבויות של <mark class="key">שני הצדדים</mark>. מה כל צד מתחייב. כמה הוא ייתן, ומה בדיוק.</p>
+      <p>ו<mark class="key">תאריך</mark>: מתי תהיה החתונה.</p>
+      <p>ומה קורה אם מישהו מפר את ההתחייבות? יש <mark class="key">קנס</mark>.</p>
+      <p>זה מסמך רציני. לא סתם הבטחה בעל פה.</p>
+      <p>ועכשיו, תחשבו על שטר כזה – <mark class="key">בין הקדוש ברוך הוא לבין עם ישראל</mark>. מי מתחייב למה? מי נותן מה? ומתי החתונה?</p>
+      <p class="bold-para">שטר תנאים נכתב באירוסין ומפרט את התחייבויות שני הצדדים ואת מועד החתונה; הכתובה נכתבת בנישואין, בחופה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · תנאים או כתובה?</div>
+      <h3 class="story-title">🧭 מנהג של אשכנז</h3>
+      <p>ויש כאן <mark class="key">נקודה חשובה</mark>, שבלעדיה לא נבין את התעלומה.</p>
+      <p>שטר תנאים הוא מנהג של אשכנזים.</p>
+      <p>אצל האשכנזים קוראים את התנאים בשעת האירוסין. ויש לזה אפילו נוסח מיוחד.</p>
+      <p>אבל <mark class="key">הספרדים, ברובם, לא נוהגים לערוך שטר תנאים</mark>.</p>
+      <p>ועכשיו חשבו על זה.</p>
+      <p>בכל מקום כתוב שאת <mark class="key">שטר התנאים</mark> של השיר חיבר <mark class="key">רבי ישראל נג'ארה</mark>.</p>
+      <p>אבל רבי ישראל נג'ארה היה ספרדי.</p>
+      <p>איך ייתכן שחכם ספרדי חיבר <mark class="key">שטר תנאים</mark>, מסמך שהספרדים בכלל לא נוהגים לכתוב?</p>
+      <p>זו השאלה הראשונה. ועוד נגיע לשאלות נוספות.</p>
+      <p>אבל לפני כן – בואו נכיר את מי שמיוחס לו השטר.</p>
+      <p class="bold-para">שטר תנאים הוא בעיקר מנהג אשכנזי, ולכן תמוה מאוד שפייטן ספרדי חיבר שטר תנאים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · הפייטן שנקבר בעזה</div>
+      <h3 class="story-title">🏛️ מצפת אל עזה</h3>
+      <p><mark class="key">רבי ישראל נג'ארה</mark> נולד ב<mark class="key">צפת</mark>, בערך בשנת 1550.</p>
+      <p>הוא נחשב <mark class="key">מגדולי הפייטנים שלאחר גירוש ספרד</mark>.</p>
+      <p>בצפת הוא חי בתוך <mark class="key">הקהילה הגדולה</mark> של אותם ימים. שם היו רבי שלמה אלקבץ, בעל "לכה דודי"; <mark class="key">הבית יוסף</mark>; וכל החבורה הקדושה.</p>
+      <p><mark class="key">קבוצה אדירה</mark>. כל המאורות ביחד, במקום אחד.</p>
+      <p>והוא היה איתם. הוא קשור גם ל<mark class="key">חוג המקובלים של האר"י</mark>.</p>
+      <p>אחר כך, כנראה כשהקהילה בצפת נחרבה קצת, עבר הלאה. הוא היה גם ב<mark class="key">דמשק</mark>.</p>
+      <p>ולבסוף הזמינו אותו <mark class="key">לעזה</mark>. שם כיהן <mark class="key">כרב העיר עד סוף ימיו</mark>, ושם גם נקבר.</p>
+      <p>יש מי שהוציא חוברת יפה מאוד על <mark class="key">הקהילה היהודית של עזה</mark>: מה היה שם ומתי, הסיפורים, התמונות. ויש בה גם תמונות של מקום קברו של רבי ישראל נג'ארה.</p>
+      <p class="bold-para">רבי ישראל נג'ארה נולד בצפת בערך בשנת 1550, היה בחבורת גדולי צפת והאר"י, ובסוף כיהן כרב העיר עזה ונקבר בה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · הפייטן שנקבר בעזה</div>
+      <h3 class="story-title">❤️‍🔥 "יה ריבון" ואהבה עזה</h3>
+      <p><mark class="key">במה רבי ישראל נג'ארה מפורסם?</mark></p>
+      <p>בשיר אחד שכולם מכירים. <mark class="key">כולם שרים אותו בליל שבת</mark>:</p>
+      <p>"<mark class="key">יה ריבון</mark> עלם ועלמיא".</p>
+      <p>אבל יש לו <mark class="key">המון שירים</mark>. המון המון. וברמה גבוהה מאוד.</p>
+      <p>ואם תשאלו מה יש בשירים שלו – התשובה אחת:</p>
+      <p><mark class="key">אהבה עזה לבורא עולם</mark>.</p>
+      <p>רב העיר עזה – ואהבה עזה.</p>
+      <p>יש <mark class="key">פיוט</mark> שאומרים שמוזכרת בו העיר עזה. אבל את הפיוט הזה לא הצלחנו למצוא בחיפוש. ולכן <mark class="key">לא סומכים על זה</mark>, וממשיכים הלאה.</p>
+      <p>כך צריך לגשת לכל סיפור כזה: מה שמצאנו במקור – אומרים. מה שלא מצאנו – לא מוסרים בשם אומרו.</p>
+      <p>וזה בדיוק הכלי שנצטרך כשנגיע לשאלה הגדולה: האם הוא באמת חיבר את שטר התנאים?</p>
+      <p class="bold-para">רבי ישראל נג'ארה חיבר את "יה ריבון" שכולם שרים בליל שבת, ושיריו הרבים מלאים אהבה עזה לבורא עולם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מבית המדרש אל הבמה</div>
+      <h3 class="story-title">🕯️ מנהג בליל שבועות</h3>
+      <p>ועכשיו הסיפור של השיר עצמו.</p>
+      <p>את הלחן חיבר <mark class="key">יוסי גרין</mark>. והוא מספר:</p>
+      <p>היה <mark class="key">מנהג מיוחד בחסידות סאטמר</mark>. בשבועות <mark class="key">האדמו"ר היה עוצר</mark>, ואומר נוסח מיוחד. נוסח שהחסידים עצמם לא הכירו.</p>
+      <p>יוסי גרין לא ידע בדיוק מה הנוסח הזה.</p>
+      <p>לאחר שנים רבות גילה אותו. הנוסח המיוחד – שטר תנאים בין הקדוש ברוך הוא לכנסת ישראל, <mark class="key">המיוחס לרבי ישראל נג'ארה</mark>.</p>
+      <p>והוא רצה להפוך אותו לשיר.</p>
+      <p>אבל איך? הטקסט ארוך מאוד. כשפרש אותו לפניו, <mark class="key">יצאו לו ארבעה גיליונות מלאים</mark>.</p>
+      <p>"איך אני אעשה מזה שיר?" חשב. אין סיכוי. עד שהשיר ייגמר – <mark class="key">הקהל כבר ייצא מן האולם</mark>.</p>
+      <p>הוא ישב. וישב. וישב. וזה לא הלך.</p>
+      <p class="bold-para">יוסי גרין זכר מנהג מיוחד של חסידי סאטמר: האדמו"ר אמר בחג השבועות נוסח של שטר תנאים בין ה' לישראל, ושנים אחר כך גילה את הנוסח.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מבית המדרש אל הבמה</div>
+      <h3 class="story-title">✂️ "וכולי"</h3>
+      <p>ואז, בשלב מסוים, <mark class="key">נפלה לו הברקה</mark>.</p>
+      <p>זה היה <mark class="key">בחג השבועות</mark>. ירדה עליו ההשראה, והוא הבין איך לעשות את זה.</p>
+      <p>הוא חילק את כל השטר <mark class="key">לשבעה חלקים בלבד</mark>.</p>
+      <p>וכל מקום שהיה ארוך מדי – <mark class="key">"וכולי"</mark>.</p>
+      <p>מי שמקשיב לשיר שומע את זה שוב ושוב. אברהם פריד שר "וכולי". זו לא טעות ולא קיצור של מדפיס. זה <mark class="key">חלק מהלחן</mark>.</p>
+      <p>אתם לא מדמיינים <mark class="key">כמה הוא קיצר</mark>. מי שקורא את המקור המלא רואה עד כמה.</p>
+      <p>את השיר הוא הביא ל<mark class="key">אברהם פריד</mark>, והוא הצליח <mark class="key">בצורה לא שגרתית</mark>.</p>
+      <p>האלבום "שטר התנאים" יצא בשנת 1993. והשיר נעשה, כנראה, <mark class="key">אחד השירים המוצלחים ביותר</mark> בכל חייו של פריד.</p>
+      <p>לימים, <mark class="key">בשנת 2021</mark>, הוזמן אברהם פריד לשיר אותו <mark class="key">בבריכת הסולטן</mark> בירושלים, עם <mark class="key">תזמורת ענקית</mark>.</p>
+      <p class="bold-para">בחג השבועות באה ליוסי גרין הברקה: לחלק את השטר לשבעה חלקים קצרים, ולשיר את המילה "וכולי" במקום הקטעים הארוכים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מבית המדרש אל הבמה</div>
+      <h3 class="story-title">🎁 מה החתן נותן ומה הכלה</h3>
+      <p><mark class="key">למה השיר הזה כל כך יפה?</mark></p>
+      <p>כי הוא מבטא משהו עמוק בקשר שלנו עם הקדוש ברוך הוא.</p>
+      <p>זה לא רק שאנחנו חייבים. לא רק רשימת מצוות.</p>
+      <p>יש כאן <mark class="key">ברית</mark>. הסכם הדדי. ולכל צד יש מה לתת.</p>
+      <p><mark class="key">הקדוש ברוך הוא, כביכול, מתחיל</mark>. הוא מכניס לברית <mark class="key">את כל הבריאה כולה</mark>. כל העולמות. כל השפע האלוקי – הכול נועד <mark class="key">למען ישראל</mark>, לטובתם, למען התורה.</p>
+      <p><mark class="key">ועם ישראל, מה הוא נותן?</mark></p>
+      <p>את הלב. את הנפש. את התורה. את כל האהבה, היראה, הדבקות והחשק.</p>
+      <p>תחשבו על זה. בורא עולם נותן את כל העולמות.</p>
+      <p>והוא מבקש מאיתנו <mark class="key">דבר אחד: את הלב</mark>.</p>
+      <p>מי ששומע את המילים האלה מבין למה השיר מעורר אהבת ה' כל כך גדולה, וקשר כל כך חזק לבורא עולם.</p>
+      <p class="bold-para">בשטר הקב"ה מכניס לברית את כל הבריאה ואת כל השפע האלוקי למען ישראל, ועם ישראל מכניס את הלב, הנפש, התורה, האהבה, היראה והדבקות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מבית המדרש אל הבמה</div>
+      <h3 class="story-title">⚖️ ערבים מן השמיים ומן הארץ</h3>
+      <p>בשטר תנאים של אשכנז יש גם <mark class="key">"ערב קבלן"</mark>.</p>
+      <p><mark class="key">מה זה ערב קבלן?</mark> זה לא ערב רגיל. ערב קבלן מתחייב בעצמו על החוב. זו התחייבות לא פשוטה.</p>
+      <p>וגם בשטר שבין ה' לישראל <mark class="key">יש ערבים</mark>.</p>
+      <p><mark class="key">מצד החתן</mark> – <mark class="key">צבא השמיים</mark>. המלאכים.</p>
+      <p>מאין לקח המחבר את הרעיון שלקדוש ברוך הוא יש ערבים? <mark class="key">לא ידוע לנו מקור כזה</mark>. כנראה זה חידוש של הפיוט.</p>
+      <p>אבל <mark class="key">מצד הכלה</mark> – כאן יש מקור ברור.</p>
+      <p>הערבים של עם ישראל הם <mark class="key">צדיקי הדור</mark>, וגם <mark class="key">הילדים</mark>.</p>
+      <p>שהילדים הם הערבים – זה <mark class="key">כתוב במפורש</mark> בדברי חז"ל על מתן תורה.</p>
+      <p>כך המחבר לוקח מושג יבש מעולם החוזים, ובונה ממנו <mark class="key">תמונה מרגשת</mark>: כל צבא מעלה ערב לה'. וילד קטן שלומד תורה – ערב לעם ישראל.</p>
+      <p class="bold-para">בשטר יש "ערב קבלן": מצד החתן – צבא השמיים והמלאכים, ומצד הכלה – צדיקי הדור והילדים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מבית המדרש אל הבמה</div>
+      <h3 class="story-title">🥳 "העומדים בעזרה"</h3>
+      <p>וכשמגיעים לסוף השטר – תשמעו מאיפה לקוחות המילים.</p>
+      <p><mark class="key">"והכוהנים והעם העומדים בעזרה"</mark>.</p>
+      <p>אלה <mark class="key">מילים מיום הכיפורים</mark>. מתוך סדר העבודה של היום הקדוש.</p>
+      <p>והמחבר לוקח אותן – אל <mark class="key">חתונה</mark>.</p>
+      <p>הכוהנים והעם עומדים, וכולם עונים "מזל טוב!".</p>
+      <p>יש בזה משהו נפלא. יום הכיפורים, היום הקדוש והנורא, <mark class="key">מתחבר לשמחה של חתונה</mark>.</p>
+      <p>וזה באמת אותו קשר. גם ביום הכיפורים, ה' סולח לעמו כי הוא אוהב אותו. וגם בשבועות – הוא בוחר בו לכלתו.</p>
+      <p>אבל דווקא כשמסתכלים <mark class="key">מקרוב על המילים</mark>, מתחילות להתעורר שאלות.</p>
+      <p class="bold-para">את סיום השטר, "הכוהנים והעם העומדים בעזרה", לקח המחבר מלשון עבודת יום הכיפורים, והכול נחתם ב"מזל טוב".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · בעקבות השטר</div>
+      <h3 class="story-title">📖 שתי מילים לא שוות</h3>
+      <p>אז פתחנו את הספרים, ובדקנו.</p>
+      <p>בכל מקום כתוב שרבי ישראל נג'ארה חיבר את השטר. אבל כשפותחים את <mark class="key">הכתובה הספרדית המפורסמת</mark> לשבועות – <mark class="key">לא רואים בה שום זכר</mark> למה שיש בשטר התנאים.</p>
+      <p><mark class="key">אין אפילו מילה אחת שווה</mark> בין שני הטקסטים. יש כמה רעיונות דומים, ותו לא.</p>
+      <p>אחרי חיפוש – סוף סוף נמצא המקור. בסידור <mark class="key">"עוז והדר"</mark> מובאים שני טקסטים: <mark class="key">שטר כתובה</mark> של רבי ישראל נג'ארה, ואחריו גם <mark class="key">שטר תנאים</mark> בשמו.</p>
+      <p>אבל עכשיו התעוררו שאלות חדשות.</p>
+      <p>אם הוא דימה את מתן תורה <mark class="key">לכתובה</mark> – למה לדמות אותו גם <mark class="key">לתנאים</mark>? או זה או זה.</p>
+      <p>וכשקוראים את הכתובה שלו, רואים את הלשון שלו. <mark class="key">ושטר התנאים לא מתקרב אליה בכלל</mark>.</p>
+      <p>כאילו מישהו אומר: הנה, את זה כתב מחבר אחד. אבל הנוסח כתוב בשפה אחרת לגמרי.</p>
+      <p>וכל הנוסח של התנאים – כל כך אשכנזי.</p>
+      <p class="bold-para">בסידור נמצאו גם כתובה וגם שטר תנאים בשם רבי ישראל נג'ארה – אבל אין ביניהם אפילו מילה אחת שווה, והלשון של התנאים איננה הלשון שלו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · בעקבות השטר</div>
+      <h3 class="story-title">✒️ פיוט מול פרוזה</h3>
+      <p>בואו נעמיק בשאלה.</p>
+      <p>הייחוס לרבי ישראל נג'ארה מושרש מאוד. אין ספק. אבל כשמסתכלים מקרוב במקורות, מתעוררות תהיות משמעותיות.</p>
+      <p><mark class="key">הראשונה – הסגנון</mark>.</p>
+      <p>את רבי ישראל נג'ארה אנחנו מכירים עם <mark class="key">סגנון פיוטי מאוד, עשיר</mark>. מלא שיבוצים מן המקרא. סגנון ספרדי מליצי.</p>
+      <p>ושטר התנאים? כתוב בפרוזה. פרוזה פשוטה יחסית.</p>
+      <p>והשפה שלו קרובה ללשון שהייתה מקובלת אצל <mark class="key">חסידים אשכנזים</mark>, בתקופות מאוחרות יותר.</p>
+      <p>יש בו מושגים כמו <mark class="key">"תקנת צום"</mark>, "בעל בכי". אלה ממש מושגים מן העולם האשכנזי.</p>
+      <p>אפשר לטעון: אולי הוא שינה את סגנונו בכוונה, בשביל הטקסט הזה?</p>
+      <p>זו אפשרות תיאורטית. אבל הבעיה עמוקה יותר. <mark class="key">זה לא רק הסגנון – זה התוכן</mark></p>
+      <p class="bold-para">רבי ישראל נג'ארה כתב בסגנון פיוטי עשיר ומלא שיבוצים, ואילו שטר התנאים כתוב בפרוזה פשוטה ובמושגים מעולם אשכנז.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · בעקבות השטר</div>
+      <h3 class="story-title">🧥 בגד שלא היה בצפת</h3>
+      <p>מה זאת אומרת "התוכן"?</p>
+      <p>יש בתוך הטקסט פרטים ש<mark class="key">לא מסתדרים עם המאה השש עשרה</mark> ועם צפת ודמשק, שבהן חי רבי ישראל נג'ארה.</p>
+      <p><mark class="key">למשל – בגד בשם "יופה"</mark>.</p>
+      <p>זה פשוט דבר שלא היה קיים, או לא היה רלוונטי, בזמן ההוא ובמקום ההוא. הוא לא שייך לתקופה.</p>
+      <p>וגם עצם הרעיון של שטר תנאים מפורט כזה, בין ה' לישראל – היה פחות נפוץ אצל הספרדים באותו זמן.</p>
+      <p><mark class="key">ועוד נקודה, חדה מאוד: מתי התחילו לייחס לו את השטר?</mark></p>
+      <p>הייחוס מופיע בדפוס <mark class="key">לראשונה רק בשנת תרל"ז, 1877</mark>. מאות שנים אחרי שרבי ישראל נג'ארה חי.</p>
+      <p>ולעומת זאת, את <mark class="key">הכתובה</mark> המקבילה, "<mark class="key">ירד דודי לגנו</mark>", הוא כן הכניס לספר שלו, "זמירות ישראל".</p>
+      <p>אבל את שטר התנאים – לא. הוא לא נמצא שם.</p>
+      <p>כל הדברים האלה יחד מעוררים ספק גדול בייחוס המקובל.</p>
+      <p class="bold-para">בשטר נזכר בגד בשם "יופה", שלא היה קיים בצפת של רבי ישראל נג'ארה, והייחוס אליו מופיע בדפוס לראשונה רק בשנת 1877.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · בעקבות השטר</div>
+      <h3 class="story-title">📃 כתבי היד מדברים</h3>
+      <p>אז אם לא רבי ישראל נג'ארה – לאן הולכים?</p>
+      <p>כאן זה נעשה ממש מרתק.</p>
+      <p>המקורות מצביעים בבירור על <mark class="key">תקופה מאוחרת הרבה יותר</mark>. אמצע המאה השמונה עשרה, ואחריה.</p>
+      <p>יש כתבי יד של הטקסט, עם תאריכים: <mark class="key">תקמ"ב – 1782</mark>. <mark class="key">תקנ"ט – 1799</mark>.</p>
+      <p>וחשוב גם איפה מצאו אותם.</p>
+      <p><mark class="key">בין כתבים של ראשוני החסידות</mark>. למשל אצל בעל התניא. ואצל רבי ברוך ממז'יבוז'.</p>
+      <p>זה כבר עולם אחר לגמרי. לא צפת של המאה השש עשרה, אלא מזרח אירופה. חסידות.</p>
+      <p>ופתאום הכול מסתדר. הבגד האשכנזי. המושגים האשכנזיים. מנהג התנאים, שהוא מנהג אשכנז.</p>
+      <p>אז השאלה היא: <mark class="key">מי היא הדמות שעולה משם?</mark></p>
+      <p class="bold-para">כתבי יד של שטר התנאים מתוארכים לשנות תקמ"ב (1782) ותקנ"ט (1799), ונמצאו בין כתבים של ראשוני החסידות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · בעקבות השטר</div>
+      <h3 class="story-title">⚖️ הסנגור של ישראל</h3>
+      <p>הדמות המרכזית, שאליה מייחסים את הטקסט בכמה כתבי יד ובכמה מסורות, היא:</p>
+      <p><mark class="key">רבי לוי יצחק מברדיטשוב</mark>. <mark class="key">בעל "קדושת לוי"</mark>.</p>
+      <p>הסנגור של ישראל.</p>
+      <p>וזה מתאים מאוד, גם לסגנון וגם לתוכן.</p>
+      <p>הרבה מן הרעיונות המרכזיים שבשטר התנאים מהדהדים את תורתו בספר "קדושת לוי":</p>
+      <ul class="story-list">
+        <li>התיאור של <mark class="key">מעמד הר סיני</mark>, שבו ה' כביכול יורד <mark class="key">ומתאים את עצמו לרצון של הצדיקים</mark>.</li>
+        <li>הדיבור על השכר העתידי, שאין לו שיעור.</li>
+        <li>ההתחייבות של הבורא יתברך, כביכול, לשאת את כנסת ישראל.</li>
+        <li><mark class="key">עשרת הלבושים</mark> שמוזכרים בשטר – שהוא מקשר אותם לעשר הספירות.</li>
+        <li>הקשר בין <mark class="key">ההבטחות הגשמיות</mark> שבתורה לבין עבודת ה'.</li>
+        <li>כוח המחשבה והדיבור.</li>
+      </ul>
+      <p>כל אלה נושאים מרכזיים אצלו. וגם הלשון והרוח מתאימות.</p>
+      <p>זה לא רק ייחוס חיצוני בכתבי יד. זה גם <mark class="key">ניתוח פנימי של הטקסט</mark>. שילוב של שניהם.</p>
+      <p class="bold-para">בכמה כתבי יד ומסורות השטר מיוחס לרבי לוי יצחק מברדיטשוב, בעל "קדושת לוי", ורעיונותיו המרכזיים של השטר מהדהדים את תורתו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · בעקבות השטר</div>
+      <h3 class="story-title">💛 מי שחיפש את הטוב</h3>
+      <p>היו עוד הצעות לאורך השנים. היו שאמרו שחיבר את השטר <mark class="key">רבי אברהם יהושע השל מאפטא</mark>, ויש עוד שמות.</p>
+      <p>אבל לייחוסים האלה אין בסיס בכתבי יד, או שהם נוצרו מסיבות אחרות.</p>
+      <p><mark class="key">הייחוס לבעל "קדושת לוי" הוא המבוסס ביותר</mark> – גם מבחוץ וגם מבפנים.</p>
+      <p>זה אפשרות, לא ודאות. עדיין חוקרים את זה. אבל התמונה שמתקבלת שונה לגמרי ממה שרובנו חשבנו.</p>
+      <p>הטקסט האהוב הזה הוא כנראה לא של רבי ישראל נג'ארה, אלא <mark class="key">של רבי לוי יצחק מברדיטשוב</mark>.</p>
+      <p>איך זה משנה את החוויה שלנו?</p>
+      <p>הסנגור הגדול. <mark class="key">זה שתמיד חיפש את הטוב בכל אחד מישראל</mark>. דווקא הוא כותב שטר שבו בורא עולם מכניס את כל העולמות למען הכלה שלו.</p>
+      <p>וכששרים בשבועות, בחג מתן תורה, את הברית הזאת – אפשר לשמוע בה את הלב של מי ש<mark class="key">אהב את עם ישראל</mark> אהבה אין סופית.</p>
+      <p class="bold-para">הייחוס לבעל "קדושת לוי" הוא המבוסס ביותר, והידיעה שהסנגור הגדול חיבר את השטר מוסיפה לו עומק של אהבה לכל יהודי.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · בעקבות השטר</div>
+      <h3 class="story-title">🗝️ סוד שנחשף רק עכשיו</h3>
+      <p>וזה <mark class="key">סוד שלא היה ידוע</mark>.</p>
+      <p>גם יוסי גרין עצמו לא ידע אותו. הוא פתח את הסידורים, וראה שם כתוב במפורש: "רבי ישראל נג'ארה". מה עוד יכול היה לעשות? כך ראה, וכך מסר.</p>
+      <p><mark class="key">רק המחקר של השנים האחרונות</mark> חשף את התמונה.</p>
+      <p>ולמה דווקא היום? כי היום יש <mark class="key">אפשרויות חיפוש אדירות</mark>. אפשר לאסוף את כל המקורות שרק אפשר, להפוך כל אבן, ולהשוות כתב יד לכתב יד.</p>
+      <p>זה הסוד שעומד מאחורי <mark class="key">שטר התנאים</mark>.</p>
+      <p>ויש עוד מסמך שמחכה – שטר הכתובה. וגם מאחוריו מסתתר סיפור.</p>
+      <p>אבל דבר אחד כבר ברור.</p>
+      <p>לא משנה מי החזיק את העט. <mark class="key">הברית שבשטר היא אמת</mark>: בורא עולם נתן לנו את כל העולמות, ומבקש מאיתנו את הלב.</p>
+      <p><mark class="key">ובכל שבועות – אומרים לו "מזל טוב" מחדש.</mark></p>
+      <p class="bold-para">גם יוסי גרין לא ידע את הסוד; רק כלי החיפוש של היום מאפשרים מחקר כזה, אף שבסידורים עדיין כתוב "רבי ישראל נג'ארה".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: שיעור ביוטיוב https://youtu.be/KVoUabXZjI4 · undefined · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"חתונה בהר סיני","icon":"💍","color":"#c62b6b","stories":[{"id":1,"title":"שיר שכולם מכירים","icon":"🎶"},{"id":2,"title":"\"ביום חתונתו\"","icon":"💍"},{"id":3,"title":"כסף, שטר וביאה","icon":"💰"},{"id":4,"title":"הכוס שנשברת","icon":"🥂"}]},{"id":2,"name":"תנאים או כתובה?","icon":"📜","color":"#6d28d9","stories":[{"id":5,"title":"מה ההבדל?","icon":"📜"},{"id":6,"title":"מנהג של אשכנז","icon":"🧭"}]},{"id":3,"name":"הפייטן שנקבר בעזה","icon":"🏛️","color":"#e08e00","stories":[{"id":7,"title":"מצפת אל עזה","icon":"🏛️"},{"id":8,"title":"\"יה ריבון\" ואהבה עזה","icon":"❤️‍🔥"}]},{"id":4,"name":"מבית המדרש אל הבמה","icon":"🎶","color":"#1e88b8","stories":[{"id":9,"title":"מנהג בליל שבועות","icon":"🕯️"},{"id":10,"title":"\"וכולי\"","icon":"✂️"},{"id":11,"title":"מה החתן נותן ומה הכלה","icon":"🎁"},{"id":12,"title":"ערבים מן השמיים ומן הארץ","icon":"⚖️"},{"id":13,"title":"\"העומדים בעזרה\"","icon":"🥳"}]},{"id":5,"name":"בעקבות השטר","icon":"🔍","color":"#c62b6b","stories":[{"id":14,"title":"שתי מילים לא שוות","icon":"📖"},{"id":15,"title":"פיוט מול פרוזה","icon":"✒️"},{"id":16,"title":"בגד שלא היה בצפת","icon":"🧥"},{"id":17,"title":"כתבי היד מדברים","icon":"📃"},{"id":18,"title":"הסנגור של ישראל","icon":"⚖️"},{"id":19,"title":"מי שחיפש את הטוב","icon":"💛"},{"id":20,"title":"סוד שנחשף רק עכשיו","icon":"🗝️"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>

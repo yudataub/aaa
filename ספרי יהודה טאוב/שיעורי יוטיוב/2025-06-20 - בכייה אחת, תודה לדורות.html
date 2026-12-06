@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 בכייה אחת, תודה לדורות</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa//">📚 כל השיעורים</a>
+  <h1>🍭 בכייה אחת, תודה לדורות</h1>
+  <p>הרב ישראל שלמה על חטא המרגלים: איך בכייה אחת של כפיות טובה גרמה לחורבן, ואיך התודה שלנו, על כל חסד ועל ארץ ישראל, מתקנת אותה</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ בכייה אחת, תודה לדורות" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/wnFjKYi78rU?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/wnFjKYi78rU/hqdefault.jpg" alt="בכייה אחת, תודה לדורות" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=wnFjKYi78rU" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הלילה שבכו בו</div>
+      <h3 class="story-title">😢 בכייה שנמשכת עד היום</h3>
+      <p>ערב שבת קודש, פרשת שלח.</p>
+      <p>בפרשה הזאת אנחנו קוראים על <mark class="key">אחד הדברים הנוראים ביותר</mark> שקרו לעם ישראל: <mark class="key">חטא המרגלים</mark>.</p>
+      <p>חטא שבגללו נחרב בית המקדש. חטא שבגללו נגזרו עלינו גזירות קשות.</p>
+      <p>העם שמע את דברי המרגלים, ובכה כל הלילה.</p>
+      <p>אומרת הגמרא: <mark class="key">אותו הלילה ליל תשעה באב היה</mark>.</p>
+      <p>אמר להם הקדוש ברוך הוא: "אתם בכיתם <mark class="key">בכייה של חינם</mark>, ואני קובע לכם בכייה לדורות" (תענית כט, א; סוטה לה, א).</p>
+      <p>לילה אחד של בכי.</p>
+      <p>והוא ממשיך ללוות אותנו עד היום.</p>
+      <p class="bold-para">על בכיית המרגלים אמר ה': אתם בכיתם בכייה של חינם, ואני קובע לכם בכייה לדורות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הלילה שבכו בו</div>
+      <h3 class="story-title">🏚️ הפסוק שמסתיר את החורבן</h3>
+      <p><mark class="key">הרב מבריסק</mark> מראה זאת בפסוק בתהילים, שנאמר על חטא המרגלים:</p>
+      <p>"וַיִּשָּׂא יָדוֹ לָהֶם לְהַפִּיל אוֹתָם בַּמִּדְבָּר. וּלְהַפִּיל זַרְעָם בַּגּוֹיִם וּלְזָרוֹתָם בָּאֲרָצוֹת" (תהילים קו, כו–כז).</p>
+      <p>לא רק להפיל אותם במדבר. גם <mark class="key">לפזר את זרעם בגויים</mark>.</p>
+      <p>מכאן, אומר הרב מבריסק, ש<mark class="key">חורבן שני בתי המקדש</mark> נגרם כולו מהבכייה הזאת.</p>
+      <p>ממש ממנה.</p>
+      <p>ובעקבותיה – <mark class="key">כל הגלויות הארוכות</mark> שאנחנו נמצאים בהן עכשיו.</p>
+      <p class="bold-para">הרב מבריסק לומד מהפסוק בתהילים שחורבן שני הבתים וכל הגלויות נגרמו מאותה בכייה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הלילה שבכו בו</div>
+      <h3 class="story-title">🏛️ אילו נכנסו עם משה</h3>
+      <p>אותו דבר כותב <mark class="key">השפת אמת</mark>, בליקוטי שפת אמת על מסכת תענית (דף כט).</p>
+      <p>בגלל שבכו באותו לילה, נגזר עליהם <mark class="key">שלא ייכנסו לארץ ישראל</mark>.</p>
+      <p>ואילו היו נכנסים?</p>
+      <p>אילו היו נכנסים יחד עם <mark class="key">משה רבנו</mark> – בית המקדש לא היה נחרב.</p>
+      <p><mark class="key">הוא היה קיים לעד</mark>.</p>
+      <p>תחשבו על זה: כל ההיסטוריה של העם שלנו הייתה יכולה להיראות אחרת.</p>
+      <p>והכול נקבע בלילה אחד.</p>
+      <p class="bold-para">השפת אמת כותב שאילו נכנסו לארץ עם משה רבנו, בית המקדש היה קיים לעד.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הלילה שבכו בו</div>
+      <h3 class="story-title">🙈 החטא הנורא ביותר</h3>
+      <p><mark class="key">מה בעצם היה החטא?</mark></p>
+      <p>ה' רצה להכניס אותם לארץ ישראל. זה היה החסד הגדול.</p>
+      <p>והמרגלים <mark class="key">לא הסתכלו על החסד</mark>.</p>
+      <p>מכאן רואים ש<mark class="key">החטא הנורא ביותר הוא כפיות טובה</mark>. אדם שאינו מתבונן בחסדים של ה'.</p>
+      <p>מסבירים בספרי המוסר: מי שמתבונן בחסדי ה' – מכיר טובה. ויש כלל: למי שמכיר טובה, אפשר להוסיף ולעשות עוד טובות.</p>
+      <p>וחז"ל אומרים: "כל מי שאין בו דעה, אסור לרחם עליו" (ברכות לג, א).</p>
+      <p>מה היא <mark class="key">דעת</mark>? לדעת את ה'. להכיר בחסדים שלו.</p>
+      <p>ה' רוצה לתת. מדרך הטוב להיטיב.</p>
+      <p>כל מה שהקדוש ברוך הוא ברא את העולם – זה בשביל להיטיב.</p>
+      <p>אבל מי שאין בו דעת, ואין בו הכרה בטובת ה' – אין לו כלי לקבל את החסדים העצומים שה' רוצה לתת לו.</p>
+      <p>כביכול, ה' לא יכול לתת לו.</p>
+      <p>ולהפך. מידה טובה מרובה.</p>
+      <p>אדם שמודה לה' על כל דבר ודבר, ומתבונן תמיד בחסדים שה' עושה איתו:</p>
+      <ul class="story-list">
+        <li>פותח לעצמו את כל שערי השפע.</li>
+        <li>ממתיק את כל הדינים.</li>
+        <li>מתקן את בכיית המרגלים שגרמה לחורבן.</li>
+        <li>ומקרב את הגאולה, הפרטית שלו והכללית של כל עם ישראל, ואת בניין בית המקדש.</li>
+      </ul>
+      <p class="bold-para">שורש חטא המרגלים הוא כפיות טובה; ה' רוצה להיטיב, ורק מי שמכיר בחסדיו נעשה כלי לקבל אותם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · הלילה שבכו בו</div>
+      <h3 class="story-title">🎶 שירה על הנסכים</h3>
+      <p>חז"ל כותבים <mark class="key">דבר מפליא</mark>.</p>
+      <p>מה תיקנו לחטא המרגלים?</p>
+      <p>אומרים חז"ל במדרש: <mark class="key">מצוות הנסכים</mark> שבבית המקדש – כל כולה באה לתקן את חטא המרגלים.</p>
+      <p>למה דווקא הנסכים?</p>
+      <p>כי <mark class="key">בשעת הקרבת הנסכים היו הלוויים פוצחים בשיר</mark>. שירי שבח והודאה לה' יתברך.</p>
+      <p>השירה הזאת היא התיקון.</p>
+      <p>בכייה אחת – והיה צריך <mark class="key">תיקון לדורות עולם</mark>.</p>
+      <p>רואים מכאן כמה זה נורא: ה' רוצה לתת לאדם טובה, ובמקום זה הוא בוכה, ולא מעריך את מה שרוצים לתת לו.</p>
+      <p class="bold-para">חז"ל אומרים במדרש שמצוות הנסכים, שעליהם שרו הלוויים, ניתנה לתקן את חטא המרגלים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הגל שלפני הישועה</div>
+      <h3 class="story-title">🪟 קונה עולמו בשעה אחת</h3>
+      <p><mark class="key">הרב חיים זייצ'יק</mark>, מגדולי בעלי המוסר, מבאר:</p>
+      <p>יש דברים שנקבעים <mark class="key">ברגע אחד</mark>. על זה נאמר: "יש קונה עולמו בשעה אחת" (עבודה זרה י, ב).</p>
+      <p>יש רגעים בחיים שבהם תלוי הכול.</p>
+      <p>והנה, ברגע אחד של בכייה – הפסידו לדורות עולם.</p>
+      <p>יש הזדמנויות שהן <mark class="key">צ'אנס חד-פעמי</mark>. ואדם יכול, חס ושלום, להפסיד אותן.</p>
+      <p>זה מה שקרה בחטא המרגלים.</p>
+      <p><mark class="key">נפתח לעם ישראל חלון</mark>: היכנסו לארץ ישראל. <mark class="key">רק תגידו תודה</mark>.</p>
+      <p>ובדיוק אז התגבר היצר הרע בכל כוחותיו, כדי לגרום להם לבכות.</p>
+      <p class="bold-para">הרב חיים זייצ'יק מבאר: יש רגעים שהכול תלוי בהם, ובחטא המרגלים נפתח חלון שרק היה צריך לומר בו תודה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הגל שלפני הישועה</div>
+      <h3 class="story-title">🌊 סימן לישועה</h3>
+      <p>וזה קורה, אומר הרב זייצ'יק, אצל כל אדם.</p>
+      <p>כשה' רוצה לתת לאדם ישועה – <mark class="key">מה הסימן?</mark></p>
+      <p>מגיעים אליו <mark class="key">גלים גלים של מרמור פנימי</mark>.</p>
+      <p>פתאום הוא מצייר לעצמו את כל החיים. נזכר בכל הבעיות, בכל הצרות, בכל הקשיים.</p>
+      <p>ואומר: די. אני כבר לא יכול לסבול.</p>
+      <p><mark class="key">תדע לך: זה הרגע</mark>.</p>
+      <p>זה הרגע שבו ה' רוצה להושיע אותך. לפתוח לך חלון חדש. להכניס אותך לגאולה שלך. לבנות לך את <mark class="key">בית המקדש הפרטי</mark> שלך, ולהכניס אותך ל<mark class="key">ארץ ישראל הפרטית</mark> שלך.</p>
+      <p>תמיד זה בא <mark class="key">רגע לפני הטוב</mark>.</p>
+      <p>ומה הוא היצר הרע של אותו רגע? כפיות טובה.</p>
+      <p class="bold-para">כשמגיעים גלים של מרירות פנימית, זה הסימן שה' רוצה להושיע עכשיו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הגל שלפני הישועה</div>
+      <h3 class="story-title">🔄 להפוך את הקערה על פיה</h3>
+      <p>אדם שמגיע אליו הגל הזה צריך לדעת: <mark class="key">הנה הסימן</mark>. אני הולך לזכות לישועה.</p>
+      <p>ולכן דווקא ברגע הזה מתגברים בכל הכוחות, ואומרים: <mark class="key">הכול לטובה</mark>. "כל מה דעביד רחמנא לטב עביד" (ברכות ס, ב).</p>
+      <p>עוד אראה את הטוב. עוד אראה איך השתלשל טוב מכל מה שעבר עליי.</p>
+      <p>ומי שעומד בניסיון – <mark class="key">מובטח לו שה' יראה לו את זה בחוש</mark>.</p>
+      <p>כי ה' רוצה להיטיב עם האדם באחריתו, בכל רגע ובכל שנייה.</p>
+      <p>מי שחי באמונה הזאת <mark class="key">עושה כלי</mark> לקבל את החסד.</p>
+      <p>והיצר הרע יודע את זה. לכן כל תפקידו הוא <mark class="key">להפוך את הקערה על פיה</mark>: לגרום לאדם לפרש את מה שה' עושה לטובתו – כרעה.</p>
+      <p class="bold-para">מי שמתגבר ברגע הקשה ואומר "הכול לטובה" זוכה לראות בחוש איך הכול היה לטובתו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הגל שלפני הישועה</div>
+      <h3 class="story-title">⚱️ הלוויות בכל מקום</h3>
+      <p>כך מסבירים בעלי המוסר את חטא המרגלים.</p>
+      <p><mark class="key">דווקא הדברים שנראו להם גרועים – שם הייתה מונחת הטובה</mark>.</p>
+      <p>למשל, <mark class="key">ההלוויות</mark> שראו בכל מקום.</p>
+      <p>ההלוויות היו לטובתם: שלא ישימו לב אליהם.</p>
+      <p>כל מה שראו, כל הפירות הגדולים, הכול היה לטובתם. ומכל דבר פחדו, ומכל דבר הפיקו רע.</p>
+      <p>על זה הקפיד ה' מאוד, ולא ויתר. <mark class="key">כאילו אמר להם:</mark> עם גדול כזה לא שם לב אליכם בכלל. אתם עוברים בארץ, ואף אחד לא פוגע בכם.</p>
+      <p>ואתם – בוכים.</p>
+      <p>זו <mark class="key">הבכייה של חינם</mark>. וזו הבכייה של הדורות.</p>
+      <p class="bold-para">דווקא מה שנראה למרגלים רע, כמו ההלוויות, היה טובה גלויה לטובתם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · תיקונים לכל הדורות</div>
+      <h3 class="story-title">🧺 סל הביכורים</h3>
+      <p>ויש תיקון נוסף.</p>
+      <p>אומר <mark class="key">האריז"ל</mark>: גם <mark class="key">מצוות הביכורים</mark> בבית המקדש נועדה רק לתקן את חטא המרגלים.</p>
+      <p>בביכורים <mark class="key">אנחנו מודים על פירות ארץ ישראל</mark>.</p>
+      <p>המרגלים החזיקו בידיהם את הפירות האלה, ולא הודו לה' עליהם ועל הארץ.</p>
+      <p>אנחנו מביאים אותם ואומרים תודה.</p>
+      <p><mark class="key">בהודאה מתקנים את הפגם של כפיות הטובה</mark>. ה' נתן לנו כוח לתקן: אדם שמודה לה' מתקן את מה שכפר בטובה.</p>
+      <p>וכמה שהוא מודה יותר – <mark class="key">ממשיך עליו יותר חסדים</mark>, ונעשה כלי מוכן לשפע שה' רוצה לתת לבניו אהוביו.</p>
+      <p>שפע בלי סוף. רק צריך להכיר בחסדים.</p>
+      <p class="bold-para">האריז"ל אומר שמצוות הביכורים, הודאה על פירות הארץ, באה לתקן את חטא המרגלים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · תיקונים לכל הדורות</div>
+      <h3 class="story-title">🧵 שמונה חוטים</h3>
+      <p><mark class="key">בסוף הפרשה ממש</mark> שואל רש"י: <mark class="key">למה יש שמונה חוטים בציצית?</mark></p>
+      <p>ועונה: כנגד <mark class="key">שמונת הימים</mark> שעברו מיציאת מצרים עד שאמרו ישראל את <mark class="key">שירת הים</mark>, בשביעי של פסח.</p>
+      <p>שמונה ימים. ועדיין לא שרו.</p>
+      <p>היו צריכים לשיר מיד, על נס היציאה.</p>
+      <p>ובגלל <mark class="key">שהתעכבו מלהודות</mark> לה' ולומר שירה – נצרכה מצוות ציצית, עם שמונה חוטיה, <mark class="key">לכל הדורות</mark>.</p>
+      <p>כדי לתקן את ההמתנה ההיא. את העיכוב בהודאה.</p>
+      <p class="bold-para">רש"י: שמונה חוטי הציצית כנגד שמונת הימים שעברו מיציאת מצרים עד שירת הים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · תיקונים לכל הדורות</div>
+      <h3 class="story-title">🌙 שירה ביום, שירה בלילה</h3>
+      <p><mark class="key">למה צריך להודות מיד?</mark></p>
+      <p>אומרים חז"ל במדרש בראשית רבה על הפסוק "לְךָ יוֹם אַף לְךָ לָיְלָה" (תהילים עד, טז):</p>
+      <p>כשאתה עושה לנו נסים ביום – אנחנו אומרים לפניך שירה ביום. כשאתה עושה לנו נסים בלילה – אנחנו אומרים לפניך שירה בלילה.</p>
+      <p>עם ישראל מתפאר לפני הקדוש ברוך הוא: <mark class="key">לא איחרתי לומר לך שירה</mark>. נס ביום – באותו יום אמרתי תודה. נס בלילה – באותו לילה.</p>
+      <p>והציצית מזכירה. כמו שאומרים חז"ל: יש בה <mark class="key">תכלת</mark>. התכלת דומה לים, הים דומה לרקיע, והרקיע דומה <mark class="key">לכיסא הכבוד</mark>.</p>
+      <p>בכל רגע היא מזכירה לנו את <mark class="key">גדולתו של ה'</mark>, וממילא – להודות ולהלל על חסדיו ונפלאותיו.</p>
+      <p>כל הבריאה נבראה בשביל ההודאה. ורגע אחד שהוחמץ – צריך הרבה הרבה כדי לתקן.</p>
+      <p class="bold-para">על נס אומרים תודה מיד, וציצית מזכירה לנו בכל רגע את גדולת ה' כדי שנודה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · תודה על הארץ הטובה</div>
+      <h3 class="story-title">🍞 ברכה שמכפרת</h3>
+      <p>כמה שאדם מודה יותר לה', בכל רגע ובכל הזדמנות – <mark class="key">הוא ממשיך יותר חסדים ונפלאות</mark>, גורם לעצמו ולכל עם ישראל ישועות עצומות, ובונה סביבו <mark class="key">חומת הגנה</mark>. שפע ברוחניות ובגשמיות.</p>
+      <p>כותב <mark class="key">רבי חיים פלאג'י</mark> בספרו "<mark class="key">מועד לכל חי</mark>":</p>
+      <p>אדם שנזהר להודות לה' באמת ב<mark class="key">ברכת המזון</mark>, בכוונה, מתוך הלב – <mark class="key">מכפרים לו בשמיים על כל העוונות</mark>.</p>
+      <p>כשמגיעה לשמיים הודאה אמיתית מהלב של יהודי, מתבטל כל החושך, וכל הקטרוגים.</p>
+      <p>למה? כי היהודי הזה מודה, ואומר באמת: <mark class="key">תודה, ה'</mark>.</p>
+      <p>זה מה שממתיק את כל הדינים. וזה מה שממשיך את כל ההשפעות.</p>
+      <p class="bold-para">רבי חיים פלאג'י כותב שמי שמברך ברכת המזון בכוונה מכפרים לו על כל עוונותיו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · תודה על הארץ הטובה</div>
+      <h3 class="story-title">✨ מעל שמונה עשרה</h3>
+      <p>מה הקשר בין ברכת המזון לחטא המרגלים?</p>
+      <p>בברכת המזון <mark class="key">אנחנו מודים על ארץ ישראל</mark>. "אֶרֶץ חֶמְדָּה טוֹבָה וּרְחָבָה".</p>
+      <p>הפגם הנורא שבגללו אנחנו בגלות הוא <mark class="key">שלא הודינו לה' על ארץ ישראל</mark>. ואנחנו מתקנים אותו כשאנחנו מודים, ומברכים ברכת המזון בכוונה גדולה.</p>
+      <p>ו<mark class="key">האריז"ל</mark> מוסיף: אדם שמברך ברכת המזון בכוונה עושה <mark class="key">ייחודים גבוהים ונעלים מאוד</mark>, יותר מאשר בתפילת שמונה עשרה.</p>
+      <p>אלו דברים גבוהים מאוד. אבל מה שאנחנו מבינים: ברכת המזון היא <mark class="key">מדאורייתא</mark>, ושמונה עשרה – מדרבנן.</p>
+      <p>זו גדולת מעלת ברכת המזון.</p>
+      <p>בדור שכל כך הרבה אנשים צריכים ישועות – ה' <mark class="key">הקדים רפואה למכה</mark>.</p>
+      <p class="bold-para">האריז"ל אומר שבברכת המזון בכוונה עושים ייחודים נעלים יותר מאשר בתפילת שמונה עשרה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · תודה על הארץ הטובה</div>
+      <h3 class="story-title">🌾 בארץ, ולא מרגישים</h3>
+      <p>כל הדורות <mark class="key">נכספו להגיע לארץ ישראל</mark>.</p>
+      <p>ואדם יכול להיות בארץ ישראל, ולא להרגיש את קדושתה. לא התעוררות, לא שמחה.</p>
+      <p>למה? היו אומרים גדולי הדורות: <mark class="key">כי הוא לא מודה לה' על ארץ ישראל</mark>.</p>
+      <p>שיתבונן. שיאמר: תודה, ה', שאני בארץ ישראל. איזו זכות! אלפי שנים חיכו יהודים לבוא לכאן, מסרו נפש – <mark class="key">ואנחנו נולדנו כאן וגדלנו כאן</mark>.</p>
+      <p>אמרו צדיקים: <mark class="key">מי שמודה לה' על ארץ ישראל – מובטח לו שבאותו רגע יראה שינוי לטובה</mark>.</p>
+      <p>ברוחניות – התעוררות בעבודת ה', חשק וחיות חוזרים.</p>
+      <p>בגשמיות – שפע. כי ארץ ישראל היא מקור השפע: "תָּמִיד עֵינֵי ה' אֱלֹקֶיךָ בָּהּ מֵרֵשִׁית הַשָּׁנָה וְעַד אַחֲרִית שָׁנָה" (דברים יא, יב), "אֶרֶץ אֲשֶׁר לֹא בְמִסְכֵּנֻת תֹּאכַל בָּהּ לֶחֶם" (דברים ח, ט), "לִמְטַר הַשָּׁמַיִם תִּשְׁתֶּה מָּיִם" (דברים יא, יא).</p>
+      <p>ארץ שיש בה <mark class="key">ההשגחה הפרטית הגדולה ביותר בעולם</mark>.</p>
+      <p class="bold-para">מי שאינו מרגיש את קדושת ארץ ישראל – כי אינו מודה עליה; ומי שמודה רואה מיד שינוי לטובה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · תודה על הארץ הטובה</div>
+      <h3 class="story-title">🕊️ ולציון יאמר איש ואיש</h3>
+      <p>ומה עם מי שאינו גר בארץ?</p>
+      <p>"וּלְצִיּוֹן יֵאָמַר אִישׁ וְאִישׁ יֻלַּד בָּהּ" (תהילים פז, ה).</p>
+      <p>אומרים חז"ל: <mark class="key">אחד הנולד בה, ואחד המצפה לראותה</mark>.</p>
+      <p>גם מי שנמצא במקום רחוק, אבל <mark class="key">מתגעגע וכוסף לארץ ישראל</mark> – נחשב לו כאילו נולד בה, ומקבל מקדושתה.</p>
+      <p>ואנחנו כאן בזכותם. <mark class="key">בזכות הכיסופים</mark> של כל הדורות.</p>
+      <p>כמה שאדם מודה יותר על הזכות לגור בארץ, כך הוא מעורר את קדושתה. כי בזה הוא מתקן את <mark class="key">הפגם הנורא של המרגלים</mark>, שלא הודו על הארץ הטובה, והביאו את כל עם ישראל לבכות בכייה של חינם.</p>
+      <p>יהי רצון שנזכה לתקן: לברך ברכת המזון בכוונה גדולה, להודות לה' הרבה, ולהתבונן בחסד – מיליוני יהודים, כל כך הרבה תורה וחסד, יום ולילה, בארץ ישראל.</p>
+      <p><mark class="key">ההודאה תתקן את הבכייה של חינם</mark>.</p>
+      <p>ובזכותה נשמח בקרוב בגאולה השלמה ובבניין בית המקדש, במהרה בימינו, אמן.</p>
+      <p class="bold-para">גם מי שרחוק וכוסף לארץ נחשב כמי שנולד בה, ובתודה על הארץ נתקן את בכיית המרגלים ונזכה לגאולה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: שיעור ביוטיוב https://youtu.be/wnFjKYi78rU · undefined · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"הלילה שבכו בו","icon":"😢","color":"#c62b6b","stories":[{"id":1,"title":"בכייה שנמשכת עד היום","icon":"😢"},{"id":2,"title":"הפסוק שמסתיר את החורבן","icon":"🏚️"},{"id":3,"title":"אילו נכנסו עם משה","icon":"🏛️"},{"id":4,"title":"החטא הנורא ביותר","icon":"🙈"},{"id":5,"title":"שירה על הנסכים","icon":"🎶"}]},{"id":2,"name":"הגל שלפני הישועה","icon":"🌊","color":"#6d28d9","stories":[{"id":6,"title":"קונה עולמו בשעה אחת","icon":"🪟"},{"id":7,"title":"סימן לישועה","icon":"🌊"},{"id":8,"title":"להפוך את הקערה על פיה","icon":"🔄"},{"id":9,"title":"הלוויות בכל מקום","icon":"⚱️"}]},{"id":3,"name":"תיקונים לכל הדורות","icon":"🧵","color":"#e08e00","stories":[{"id":10,"title":"סל הביכורים","icon":"🧺"},{"id":11,"title":"שמונה חוטים","icon":"🧵"},{"id":12,"title":"שירה ביום, שירה בלילה","icon":"🌙"}]},{"id":4,"name":"תודה על הארץ הטובה","icon":"🌾","color":"#1e88b8","stories":[{"id":13,"title":"ברכה שמכפרת","icon":"🍞"},{"id":14,"title":"מעל שמונה עשרה","icon":"✨"},{"id":15,"title":"בארץ, ולא מרגישים","icon":"🌾"},{"id":16,"title":"ולציון יאמר איש ואיש","icon":"🕊️"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 כל העולמות למען הכלה</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa//">📚 כל השיעורים</a>
+  <h1>🍭 כל העולמות למען הכלה</h1>
+  <p>שטר התנאים של חג השבועות, המיוחס לבעל "קדושת לוי": ה' מתחייב לכנסת ישראל את כל העולמות, והכלה מתחייבת בלבה, בתורתה ובשירתה – עם ערבים מן השמיים ועדים מן הארץ</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ כל העולמות למען הכלה" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/vX-edCjgbnc?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/vX-edCjgbnc/hqdefault.jpg" alt="כל העולמות למען הכלה" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=vX-edCjgbnc" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · מי חותם על השטר?</div>
+      <h3 class="story-title">📜 מסמך שלא דומה לשום מסמך</h3>
+      <p>תארו לעצמכם שטר אירוסין.</p>
+      <p>יש בו צד אחד וצד שני. התחייבויות. ערבים. עדים. תאריך לחתונה.</p>
+      <p>עכשיו תארו לעצמכם שהחתן הוא <mark class="key">הקדוש ברוך הוא</mark>. והכלה – <mark class="key">כנסת ישראל</mark>.</p>
+      <p>שטר כזה באמת קיים. קוראים לו <mark class="key">שטר התנאים</mark>, והוא נקרא בחג השבועות, יום החתונה של מתן תורה.</p>
+      <p><mark class="key">מי חיבר אותו?</mark></p>
+      <p>כנראה – <mark class="key">בעל "קדושת לוי", רבי לוי יצחק מברדיטשוב</mark>. כך מייחסים אותו.</p>
+      <p>ויש בו משהו מיוחד. עד מקום מסוים הוא נשמע כמו פיוט. ומשם – הוא משתנה לגמרי.</p>
+      <p class="bold-para">בשבועות נהגו לקרוא "שטר אירוסין" בין ה' לכנסת ישראל, שמיוחס כנראה לבעל "קדושת לוי", רבי לוי יצחק מברדיטשוב.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · מי חותם על השטר?</div>
+      <h3 class="story-title">✨ בורא הכול, חכם קדמון</h3>
+      <p>כמו בכל שטר, קודם מציגים את הצדדים.</p>
+      <p><mark class="key">הצד הראשון</mark>:</p>
+      <p>"בּוֹרֵא הַכֹּל, חָכָם קַדְמוֹן, עִלַּת הָעִלּוֹת וְסִבַּת הַסִּבּוֹת, הָעוֹמֵד עַל עַצְמוֹ, עֶצֶם כְּבוֹדוֹ, שֶׁאֵין לְשַׁעֵר וּלְדַמּוֹת מִכָּל מִינֵי מַרְאוֹת וְצוּרוֹת, פָּשׁוּט בְּתַכְלִית הַפַּשְׁטוּת עַד אֵין סוֹף וְעַד אֵין חֵקֶר".</p>
+      <p>זה כבר לא פיוט רגיל. <mark class="key">זו ממש קבלה</mark>.</p>
+      <p>והמילים מוכרות. רובן לקוחות מ"<mark class="key">פתח אליהו</mark>".</p>
+      <p>מי החתן? <mark class="key">בורא עולם</mark>. זה שאין לשער ואין לדמות. שאין לו סוף.</p>
+      <p>והוא – הוא שבא להתקשר בברית.</p>
+      <p class="bold-para">הצד הראשון בשטר הוא בורא עולם, והוא מתואר בלשון הקבלה – מילים רבות לקוחות מ"פתח אליהו".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · מי חותם על השטר?</div>
+      <h3 class="story-title">👑 כלה צנועה ונעימה</h3>
+      <p>ומן <mark class="key">הצד השני</mark>:</p>
+      <p>"הֲלֹא הִיא <mark class="key">כְּנֶסֶת יִשְׂרָאֵל, כַּלָּה צְנוּעָה וּנְעִימָה</mark>".</p>
+      <p>וגם כאן מתחילה הקבלה: עטרת תפארת, מטרוניתא קדישא, איילתא קדישתא, שפירתא.</p>
+      <p>"<mark class="key">יָפָה כַלְּבָנָה, בָּרָה כַּחַמָּה</mark>" (שיר השירים ו, י). זוהרת, זורקת ניצוצות, מביאה ברק לעיניים.</p>
+      <p><mark class="key">בת מלכים, למיוחסי ארץ</mark>. מי הם המיוחסים? האבות הקדושים, ומלכות דוד ושלמה.</p>
+      <p>היא מעוטרת ומהודרת ב<mark class="key">כתר מלכות</mark>.</p>
+      <p>ועוד תארים: "הָעוֹמֶדֶת מִצַּד עַצְמָהּ... סוֹף מַעֲשֶׂה בְּמַחֲשָׁבָה תְּחִלָּה, מַלְכוּתָא קַדִּישָׁא, גּוּף תּוֹרָה שֶׁבְּעַל פֶּה, שְׁלוֹמֵי אֱמוּנֵי יִשְׂרָאֵל".</p>
+      <p>הכול לשון הסוד. ממש מעניין שחיבר דבר כזה.</p>
+      <p>וזו הכלה. אנחנו.</p>
+      <p class="bold-para">הצד השני הוא כנסת ישראל, "כלה צנועה ונעימה", "יפה כלבנה ברה כחמה" – וגם היא מתוארת בלשון הקבלה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · מי חותם על השטר?</div>
+      <h3 class="story-title">📣 הכרוז בעולם התחתון</h3>
+      <p>ואז יוצא <mark class="key">כרוז</mark> בעולם התחתון:</p>
+      <p>"הַקָּדוֹשׁ בָּרוּךְ הוּא יִשָּׂא לְמַזָּל טוֹב <mark class="key">בְּתוּלַת יִשְׂרָאֵל</mark> 'אֲשֶׁר אִישׁ לֹא יְדָעָהּ' (בראשית כד, טז), בִּשְׁכִינְתָּא קַדִּישְׁתָּא, <mark class="key">בְּחֻפָּה וְקִדּוּשִׁין כְּדַת מֹשֶׁה וְיִשְׂרָאֵל</mark>".</p>
+      <p>שימו לב מה הוא עושה כאן.</p>
+      <p>הוא <mark class="key">מחבר יחד שני דברים</mark>.</p>
+      <p>מצד אחד – עם ישראל, שהקדוש ברוך הוא מתחתן איתו.</p>
+      <p>ומצד שני – הקבלה: <mark class="key">הייחוד עם השכינה</mark>.</p>
+      <p>שתי חתונות שהן אחת. ובאותו שטר.</p>
+      <p class="bold-para">הכרוז מודיע שהקב"ה נושא את בתולת ישראל בחופה וקידושין – ומחבר את נישואי ה' עם ישראל לייחוד עם השכינה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · בלי סודות</div>
+      <h3 class="story-title">🤝 לא יבריחו ולא יעלימו</h3>
+      <p>ועכשיו מגיעים ל<mark class="key">תנאים</mark> עצמם. ויש כאן קטע מעניין מאוד.</p>
+      <p>"<mark class="key">אַל יַבְרִיחוּ וְאַל יַעֲלִימוּ</mark>, לֹא זֶה מִזּוֹ וְלֹא זוֹ מִזֶּה, מֵרֵאשִׁית וְעַד אַחֲרִית".</p>
+      <p><mark class="key">רגע. יש לאדם חיוב לספר כל דבר לאשתו? הכול?</mark></p>
+      <p>והשטר ממשיך: "רַק תָּמִיד פְּנֵיהֶם <mark class="key">אִישׁ אֶל אָחִיו</mark>" (שמות כה, כ) – כמו הכרובים – "בְּאַהֲבָה וְאַחֲוָה, שָׁלוֹם וְרֵעוּת".</p>
+      <p>וגם את זה לקח מ"פתח אליהו": "<mark class="key">דְּלָא מִתְפָּרְשִׁין דָּא מִן דָּא לְעָלְמִין</mark>". שאינם נפרדים זה מזה לעולם.</p>
+      <p>אז מה הפירוש?</p>
+      <p>לא כל דבר אדם חייב לספר. אבל <mark class="key">דברים שנוגעים לשני</mark> – יש חובה, בחלק מהנישואין, לא להסתיר.</p>
+      <p>וכך בין ה' לעמו. פנים אל פנים. בלי להיעלם.</p>
+      <p class="bold-para">התנאי "אל יבריחו ואל יעלימו" אינו חובה לספר הכול, אלא לא להסתיר את מה שנוגע לשני – "פניהם איש אל אחיו".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · בלי סודות</div>
+      <h3 class="story-title">🌌 ארבעה עולמות – בשבילה</h3>
+      <p><mark class="key">ומה מתחייב החתן?</mark></p>
+      <p>תשמעו איזה משפט:</p>
+      <p>"הֶחָתָן הִתְחַיֵּב אֶת עַצְמוֹ לְהַכְנִיס כָּל אֲשֶׁר <mark class="key">הֶאֱצִיל, וּבָרָא, וְיָצַר, וְעָשָׂה</mark>, הַכֹּל לְמַעֲנָהּ וּלְמַעַן הַתּוֹרָה הַקְּדוֹשָׁה".</p>
+      <p>האציל, ברא, יצר, עשה – אלה <mark class="key">ארבעה עולמות</mark>.</p>
+      <p>כל העולמות כולם! הכול – בשביל הכלה. בשביל התורה.</p>
+      <p>כמו שעשה במעמד הר סיני.</p>
+      <p>ולפי השטר הזה, <mark class="key">כל שנה מחדש</mark> – האלוקים נותן את כל העולם כולו, ואת כל הבריאה כולה, <mark class="key">למען עם ישראל</mark>.</p>
+      <p>כל הבריאה היא הנדוניה. ואנחנו הכלה.</p>
+      <p class="bold-para">החתן מתחייב להכניס כל מה שהאציל, ברא, יצר ועשה – כל ארבעת העולמות – למען הכלה ולמען התורה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · בלי סודות</div>
+      <h3 class="story-title">🔥 ההתלהבות של האדמו"ר מסאטמר</h3>
+      <p>את המשפטים האלה היה אומר <mark class="key">האדמו"ר מסאטמר</mark>.</p>
+      <p>והוא היה מתלהב מאוד מאוד. אומר אותם <mark class="key">בהתלהבות אדירה</mark>.</p>
+      <p><mark class="key">יוסי גרין</mark> ראה אותו. כל פעם מחדש – האדמו"ר כל כך מתלהב.</p>
+      <p>וזה עשה עליו רושם עמוק כל כך, שרצה אחר כך <mark class="key">להביא את זה לכולם</mark>.</p>
+      <p>תבינו מאיפה זה הגיע. מבית המדרש, מאדם שבוער כשהוא קורא איך ה' נותן את כל העולמות בשביל עמו.</p>
+      <p class="bold-para">האדמו"ר מסאטמר אמר את השטר בהתלהבות אדירה, ויוסי גרין, שראה זאת, רצה להביא את זה לכולם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · בלי סודות</div>
+      <h3 class="story-title">🍷 שבע ברכות אחרי הכתובה?</h3>
+      <p>ויש על כך סיפור.</p>
+      <p>פעם הגיע <mark class="key">חסיד צעיר</mark> ושאל: מאיפה לקח האדמו"ר, שאחרי שהוא אומר את הכתובה – הוא גם <mark class="key">אומר שבע ברכות</mark>?</p>
+      <p>איך אפשר להגיד שבע ברכות על כתובה של מתן תורה?</p>
+      <p>השומעים לא הבינו. "לא יכול להיות! שבע ברכות, באמת?"</p>
+      <p>הלכו לברר מה קרה שם.</p>
+      <p><mark class="key">ומה התברר?</mark></p>
+      <p>באותו יום בדיוק, באותו חג שבועות, <mark class="key">הגיע חתן</mark> לחג אצל האדמו"ר. ובסעודה אמרו לכבודו שבע ברכות.</p>
+      <p>מי שלא ידע את זה, חשב שמרוב ההתלהבות של האדמו"ר מן הכתובה – הוא לא גמר, והמשיך לשבע ברכות.</p>
+      <p>ומכיוון שיצא לעז כזה, <mark class="key">התקין מאז שלא יהיה חתן בשבועות</mark>. שלא יוציאו דיבה שכביכול הוא ממציא ברכות.</p>
+      <p>תבינו עד איפה זה הגיע. איזו התלהבות הייתה שם!</p>
+      <p class="bold-para">אחרי שחשבו בטעות שהאדמו"ר אומר שבע ברכות על הכתובה, הוא התקין שלא יהיה חתן בשבועות, כדי שלא תצא דיבה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה החתן נותן</div>
+      <h3 class="story-title">🎁 תרי"ג מצוות ושכר שאין כמותו</h3>
+      <p>השטר ממשיך בהתחייבויות החתן. כאן כבר עוברים על <mark class="key">ראשי פרקים</mark>.</p>
+      <p>הוא מתחייב לה ששאר העמים יהיו תחתיה.</p>
+      <p>והוא נותן לה את <mark class="key">כל המצוות – תרי"ג מצוות</mark>. "במאמרות הגדולים, על יד השליש".</p>
+      <p>מי השליש? <mark class="key">משה רבנו</mark>. על ידו נמסרו המצוות.</p>
+      <p>ואחר כך הוא מתחייב לתת <mark class="key">שכר טוב לצדיקים</mark>, שכר:</p>
+      <p>"עַיִן לֹא רָאָתָה אֱלֹקִים זוּלָתְךָ, יַעֲשֶׂה לִמְחַכֵּה לוֹ" (ישעיהו סד, ג).</p>
+      <p><mark class="key">כל זה הקדוש ברוך הוא מתחייב להם</mark>.</p>
+      <p>לא רק לתת מצוות. גם לשלם עליהן – שכר שאף עין לא ראתה.</p>
+      <p class="bold-para">החתן מתחייב לתת לכלה את תרי"ג המצוות על ידי משה, ושכר לצדיקים – "עין לא ראתה אלוקים זולתך".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה החתן נותן</div>
+      <h3 class="story-title">💐 סבלונות: מזון, סליחה ומלכות</h3>
+      <p>בחתונה, החתן שולח לכלה <mark class="key">סבלונות</mark> – מתנות לפני החתונה.</p>
+      <p><mark class="key">ומה הסבלונות כאן?</mark> תראו איזה פירוש.</p>
+      <p><mark class="key">מזון</mark>.</p>
+      <p><mark class="key">סליחה וכפרה</mark>.</p>
+      <p>ושתהיה "מַמְלֶכֶת כֹּהֲנִים וְגוֹי קָדוֹשׁ" (שמות יט, ו).</p>
+      <p>ועוד הבטחה: <mark class="key">שלא יחליף אותה באומה אחרת</mark>.</p>
+      <p>ויביא אותה לציון, עיר המלוכה.</p>
+      <p>איזו מתנה יכולה להיות גדולה מזו? אחרי כל חטא – סליחה. אחרי כל גלות – ציון. ולעולם לא כלה אחרת.</p>
+      <p class="bold-para">הסבלונות שהחתן שולח הם מזון, סליחה וכפרה, והבטחה שלא יחליף את ישראל באומה אחרת ויביאם לציון.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה החתן נותן</div>
+      <h3 class="story-title">💍 צמידים של אבן</h3>
+      <p>החתן מתחייב גם <mark class="key">להלביש</mark> את עם ישראל, בעשרה מיני לבושים, בכבוד. תכשיטים. ארבעה בגדי לבן. בגדי יום טוב.</p>
+      <p>ואז הוא לוקח את פסוקי המתנות שנתן עבד אברהם לרבקה.</p>
+      <p>"<mark class="key">נֶזֶם זָהָב בֶּקַע מִשְׁקָלוֹ, וּשְׁנֵי צְמִידִים</mark> עַל יָדֶיהָ, עֲשָׂרָה זָהָב מִשְׁקָלָם" (בראשית כד, כב).</p>
+      <p><mark class="key">מה הכוונה כאן?</mark></p>
+      <p>שני הצמידים – <mark class="key">לוחות הברית</mark>.</p>
+      <p>עשרה זהב משקלם – <mark class="key">עשרת הדיברות</mark>.</p>
+      <p>התכשיטים של הכלה הם הלוחות עצמם.</p>
+      <p class="bold-para">הנזם "בקע משקלו" ושני הצמידים "עשרה זהב משקלם" הם לוחות הברית ועשרת הדיברות.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · מה החתן נותן</div>
+      <h3 class="story-title">💎 מרגליות וטבעת</h3>
+      <p>ועוד מתנות.</p>
+      <p><mark class="key">מרגליות</mark>. כל מיני דברים מוסתרים. עולמות. השגות.</p>
+      <p>ויש כאן משפט מעניין: מה הן <mark class="key">המרגליות</mark>? "הִיא <mark class="key">חָכְמַת הַפִּילוֹסוֹפְיָה וְחָכְמַת הַטֶּבַע</mark>". דבר מפתיע, עד כדי כך.</p>
+      <p>וגם "<mark class="key">עֲטֶרֶת זָהָב בְּרָאשֵׁי צַדִּיקִים</mark>". יש מושג כזה – והוא ייתן להם.</p>
+      <p>ומה <mark class="key">טבעת הקידושין</mark>?</p>
+      <p>"שָׁלֹשׁ כְּרִיכוֹת שֶׁל רְצוּעָה <mark class="key">בָּאֶצְבַּע הָאֶמְצָעִית</mark>".</p>
+      <p>מי שמניח תפילין מכיר את הכריכות האלה. כל בוקר – שוב הטבעת על האצבע.</p>
+      <p class="bold-para">החתן נותן גם מרגליות של השגות וחכמה, "עטרת זהב בראשי צדיקים", וטבעת קידושין – שלוש כריכות של רצועה באצבע האמצעית.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מה הכלה מביאה</div>
+      <h3 class="story-title">❤️ גם הכלה מתחייבת</h3>
+      <p><mark class="key">ועכשיו – הכלה</mark>. גם היא מתחייבת.</p>
+      <p>"הַכַּלָּה הִתְחַיְּבָה <mark class="key">לְהַכְנִיס כָּל אֲשֶׁר לָהּ</mark>".</p>
+      <p>ומה יש לה?</p>
+      <p>"לִמְסֹר <mark class="key">לְבָבָהּ וְנַפְשָׁהּ</mark> עַל הַתּוֹרָה וְעַל הָעֲבוֹדָה". בדבקות ובחשק. בחיל.</p>
+      <p>כל מה שהיא יכולה – היא מוסרת.</p>
+      <p>החתן מכניס את כל העולמות. והכלה מכניסה את הלב.</p>
+      <p class="bold-para">הכלה מתחייבת להכניס כל אשר לה ולמסור לבבה ונפשה על התורה ועל העבודה, בדבקות ובחשק.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מה הכלה מביאה</div>
+      <h3 class="story-title">👗 בגדי שבת ובגדי חול</h3>
+      <p>ואלה <mark class="key">הבגדים שתלביש את עצמה</mark>.</p>
+      <p><mark class="key">בגדי יום טוב</mark>. כל מה שצריך ליום טוב.</p>
+      <p><mark class="key">בגדי שבת</mark> – לקשט אותה <mark class="key">בעשרים וארבעה קישוטים</mark>.</p>
+      <p><mark class="key">בגדי חול</mark> – להוסיף תורה יומם ולילה.</p>
+      <p>איך זה נקרא "בגדי חול"? כאילו שהיא לא תפסיק רגע אחד. אולי – כדי <mark class="key">לקדש את החול</mark>.</p>
+      <p><mark class="key">בגדי לבן</mark>: "בְּכָל עֵת יִהְיוּ בְגָדֶיךָ לְבָנִים" (קהלת ט, ח).</p>
+      <p>וגם צעיפים ורדידים. מה הם?</p>
+      <p>"מַעֲשֵׂה חִדּוּשִׁים וּפִלְפּוּלִים בַּחֲלוּקָא דְרַבָּנָן" – <mark class="key">החידושים שמעטרים את התורה</mark>, כמו צעיף.</p>
+      <p class="bold-para">בגדי השבת הם כ"ד קישוטים, בגדי החול הם תוספת תורה יומם ולילה, והצעיפים הם החידושים והפלפולים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מה הכלה מביאה</div>
+      <h3 class="story-title">📗 מיטה, כובע וחומש</h3>
+      <p>מה עוד בנדוניה?</p>
+      <p><mark class="key">מיטה מוצעת</mark> – מיטתו של שלמה: "שִׁשִּׁים גִּבֹּרִים סָבִיב לָהּ מִגִּבֹּרֵי יִשְׂרָאֵל" (שיר השירים ג, ז).</p>
+      <p>אפילו <mark class="key">כובע לחתן</mark> מוזכר שם, כובע לראש.</p>
+      <p>ו<mark class="key">חומש מצופה כסף</mark> – אלה חמשת חומשי תורה.</p>
+      <p>רואים כאן דברים מעניינים. כל פריט בנדוניה של חתונה אמיתית – מקבל <mark class="key">פירוש של תורה ועבודה</mark>.</p>
+      <p class="bold-para">בנדוניה יש גם מיטתו של שלמה, כובע לחתן, וחומש מצופה כסף – חמשת חומשי התורה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מה הכלה מביאה</div>
+      <h3 class="story-title">🧥 יופה עם עור של שועל</h3>
+      <p>ובין המתנות יש פריט אחד מוזר:</p>
+      <p>"<mark class="key">יוּפָּה טוֹבָה עִם עוֹר שֶׁל שׁוּעָל</mark>".</p>
+      <p>מה זה יופה?</p>
+      <p><mark class="key">בגד שהיה נהוג באשכנז</mark>. בגד אשכנזי!</p>
+      <p>והפריט הקטן הזה מלמד הרבה. בגללו <mark class="key">קשה מאוד לומר</mark> שרבי ישראל נג'ארה חיבר את השטר הזה. השטר נכתב, כנראה, בידי מי שהכיר את לבוש אשכנז.</p>
+      <p>גם היופה מקבלת פירוש: מעשים טובים. שועלים שהולכים בדרכם.</p>
+      <p>ועוד בהמשך: החתן מתחייב לתת לה מזונות, ו<mark class="key">להוציא אותה מכל צרה</mark>.</p>
+      <p class="bold-para">הבגד "יופה" הוא בגד אשכנזי, ולכן קשה מאוד לומר שרבי ישראל נג'ארה חיבר את השטר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · תאריך, ערבים ועדים</div>
+      <h3 class="story-title">📅 בשישי בשבת, שישה לחודש סיוון</h3>
+      <p><mark class="key">זוכרים מה כותבים בשטר תנאים?</mark> מתי תהיה החתונה.</p>
+      <p>גם היום כותבים כך: עד מתי תהיה החתונה.</p>
+      <p>וכאן: "וְהַחֲתֻנָּה תִּהְיֶה בְּמַזָּל טוֹב <mark class="key">בְּשִׁשִּׁי בְּשַׁבָּת, שִׁשָּׁה לְחֹדֶשׁ סִיוָן</mark>, בַּשָּׁנָה הַזֹּאת לִבְרִיאַת הָעוֹלָם".</p>
+      <p><mark class="key">ומה ההוצאות של החתן?</mark></p>
+      <p>להוציא <mark class="key">קולות וברקים ולפידים</mark> בוערים. כל מיני בשמים. לשמח את הנשיאים ואת <mark class="key">הבדחנים</mark>.</p>
+      <p>בדחנים?! מי מביא בדחנים לחתונה? רק אשכנזים! עוד סימן מאיפה בא השטר.</p>
+      <p>המלאכים ירקדו. והכלי זמר?</p>
+      <p><mark class="key">נעימות הגלגלים, השרפים והאופנים</mark>. בשירה ובזמרה. זו התזמורת של החתונה הזאת.</p>
+      <p class="bold-para">כמו בכל שטר תנאים, נכתב תאריך החתונה – שישה בסיוון – ובהוצאות החתן יש קולות וברקים, מלאכים ובדחנים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · תאריך, ערבים ועדים</div>
+      <h3 class="story-title">🕯️ תקנת צום</h3>
+      <p>ויש קטע שקשה לפענח.</p>
+      <p>במקום אחד היו צריכים להיות "<mark class="key">תקנות שו"ם</mark>". ומישהו הפך את זה ל"<mark class="key">תקנת צום</mark>".</p>
+      <p><mark class="key">מה הכוונה?</mark> לא לגמרי ברור.</p>
+      <p>אולי הכוונה לחתן, ש<mark class="key">צם ביום חתונתו</mark>.</p>
+      <p>ובאותו מקום כתוב: בעל בכי, <mark class="key">בתשובה ומעשים טובים</mark>.</p>
+      <p>גם בחתונה של מתן תורה, לפני השמחה – לב נשבר ותשובה.</p>
+      <p class="bold-para">במקום "תקנות שו"ם" נכתב "תקנת צום": כמו שהחתן צם ושב בתשובה, בעל בכי, תשובה ומעשים טובים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+          <a href="#story-19">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-19" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · תאריך, ערבים ועדים</div>
+      <h3 class="story-title">🎶 הכלה מקבלת עליה – לשיר</h3>
+      <p><mark class="key">ומה קיבלה עליה הכלה?</mark></p>
+      <p>תשמעו:</p>
+      <p>"<mark class="key">לִשְׂמֹחַ בְּכָל מִינֵי שִׁירוֹת וְתִשְׁבָּחוֹת</mark>, אַחַר קְרִיאַת כָּל הַנִּשְׁכָּחוֹת".</p>
+      <p>"יִשְׁמַע חָכָם וְיוֹסֶף לֶקַח" (משלי א, ה). ובניסוך היין.</p>
+      <p>אתה רואה מה הכלה קיבלה עליה? <mark class="key">לשיר שירים!</mark></p>
+      <p>זה חסידי אמיתי.</p>
+      <p>התנאי של הכלה הוא לא רק לשמור. <mark class="key">גם לשמוח</mark>. לשיר לחתן.</p>
+      <p>אתה נפעם.</p>
+      <p class="bold-para">הכלה מקבלת עליה לשמוח בשירות ותשבחות – וזו נשמה חסידית אמיתית.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-18">⟶ הקודם</a>
+          <a href="#story-20">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(19, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-20" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · תאריך, ערבים ועדים</div>
+      <h3 class="story-title">⚖️ ערבים מן השמיים ומן הארץ</h3>
+      <p>בשטר תנאים יש גם <mark class="key">קנס</mark>. אם מישהו יפר – יש קנסות.</p>
+      <p>ויש <mark class="key">ערבים</mark>.</p>
+      <p><mark class="key">הערב מצד החתן</mark>: "כָּל צְבָא הַשָּׁמַיִם, שְׂרָפִים, חַיּוֹת וְאוֹפַנֵּי הַקֹּדֶשׁ, לְכָל צִבְאוֹתֵיהֶם וְחֵילֵיהֶם". רואים כמה ערבים.</p>
+      <p><mark class="key">והערב מצד הכלה?</mark></p>
+      <p>"<mark class="key">צַדִּיקֵי הַדּוֹר וְתִינוֹקוֹת שֶׁל בֵּית רַבָּן</mark>".</p>
+      <p>הם יכולים לפצות את הערבים, שלא יגיע להם שום נזק, ולא לקות המאורות, חס ושלום.</p>
+      <p>חשבו על זה. צבא השמיים כולו ערב לחתן.</p>
+      <p>ומי ערב לכלה? ילד קטן שלומד תורה.</p>
+      <p class="bold-para">מי שמפר – משלם קנס; ערבי החתן הם צבא השמיים, וערבי הכלה הם צדיקי הדור ותינוקות של בית רבן.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-19">⟶ הקודם</a>
+          <a href="#story-21">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(20, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-21" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · תאריך, ערבים ועדים</div>
+      <h3 class="story-title">🌍 שני עדים: השמיים והארץ</h3>
+      <p>וכמו בכל שטר – <mark class="key">קניין</mark>.</p>
+      <p><mark class="key">מה הקניין?</mark> קניין חמישה חומשי תורה.</p>
+      <p>והתעודה: "אֲרֻכָּה מֵאֶרֶץ מִדָּהּ וּרְחָבָה מִנִּי יָם" (איוב יא, ט).</p>
+      <p>"<mark class="key">וְהַכֹּל שָׁרִיר וּבָרִיר וְקַיָּם</mark>".</p>
+      <p>ומי העדים?</p>
+      <p><mark class="key">העד הראשון</mark>: "נְאֻם הַשָּׁמַיִם וּשְׁמֵי הַשָּׁמַיִם".</p>
+      <p><mark class="key">העד השני</mark>: "נְאֻם הָאָרֶץ וְכָל אֲשֶׁר עָלֶיהָ, הַיַּמִּים וְכָל אֲשֶׁר בָּהֶם".</p>
+      <p>השמיים והארץ חתומים על השטר.</p>
+      <p>וכל עוד יש שמיים וארץ – <mark class="key">הברית קיימת</mark>.</p>
+      <p class="bold-para">הקניין הוא חמשת חומשי התורה, והעדים הם השמיים והארץ – "והכול שריר ובריר וקיים".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-20">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(21, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: שיעור ביוטיוב https://youtu.be/vX-edCjgbnc · undefined · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"מי חותם על השטר?","icon":"📜","color":"#c62b6b","stories":[{"id":1,"title":"מסמך שלא דומה לשום מסמך","icon":"📜"},{"id":2,"title":"בורא הכול, חכם קדמון","icon":"✨"},{"id":3,"title":"כלה צנועה ונעימה","icon":"👑"},{"id":4,"title":"הכרוז בעולם התחתון","icon":"📣"}]},{"id":2,"name":"בלי סודות","icon":"🤝","color":"#6d28d9","stories":[{"id":5,"title":"לא יבריחו ולא יעלימו","icon":"🤝"},{"id":6,"title":"ארבעה עולמות – בשבילה","icon":"🌌"},{"id":7,"title":"ההתלהבות של האדמו\"ר מסאטמר","icon":"🔥"},{"id":8,"title":"שבע ברכות אחרי הכתובה?","icon":"🍷"}]},{"id":3,"name":"מה החתן נותן","icon":"🎁","color":"#e08e00","stories":[{"id":9,"title":"תרי\"ג מצוות ושכר שאין כמותו","icon":"🎁"},{"id":10,"title":"סבלונות: מזון, סליחה ומלכות","icon":"💐"},{"id":11,"title":"צמידים של אבן","icon":"💍"},{"id":12,"title":"מרגליות וטבעת","icon":"💎"}]},{"id":4,"name":"מה הכלה מביאה","icon":"👗","color":"#1e88b8","stories":[{"id":13,"title":"גם הכלה מתחייבת","icon":"❤️"},{"id":14,"title":"בגדי שבת ובגדי חול","icon":"👗"},{"id":15,"title":"מיטה, כובע וחומש","icon":"📗"},{"id":16,"title":"יופה עם עור של שועל","icon":"🧥"}]},{"id":5,"name":"תאריך, ערבים ועדים","icon":"⚖️","color":"#c62b6b","stories":[{"id":17,"title":"בשישי בשבת, שישה לחודש סיוון","icon":"📅"},{"id":18,"title":"תקנת צום","icon":"🕯️"},{"id":19,"title":"הכלה מקבלת עליה – לשיר","icon":"🎶"},{"id":20,"title":"ערבים מן השמיים ומן הארץ","icon":"⚖️"},{"id":21,"title":"שני עדים: השמיים והארץ","icon":"🌍"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>

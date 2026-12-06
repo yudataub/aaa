@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 צפרדע בתוך התנור</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+<style>mark.key{background:#ffefc0;color:inherit;padding:0 .12em;border-radius:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone;-webkit-print-color-adjust:exact;print-color-adjust:exact;}</style></head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa//">📚 כל השיעורים</a>
+  <h1>🍭 צפרדע בתוך התנור</h1>
+  <p>מכת צפרדע פסוק אחר פסוק: למה יוצאים ממצרים, איך נכנסו הצפרדעים לתנור הבוער, למה פרעה ביקש דווקא "למחר", ולמה משה רבנו היה צריך לצעוק</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ צפרדע בתוך התנור" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/F79JEyNCi4Y?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/F79JEyNCi4Y/hqdefault.jpg" alt="צפרדע בתוך התנור" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=F79JEyNCi4Y" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שלח את עמי – ומה עוד?</div>
+      <h3 class="story-title">🐸 המכה השנייה</h3>
+      <p>מצרים כבר עברה מכה אחת. <mark class="key">מכת דם</mark>.</p>
+      <p>היאור הפך לדם. המים שכל הארץ חיה מהם – נעשו לא ראויים לשתייה.</p>
+      <p>ועכשיו מגיעה <mark class="key">המכה השנייה: מכת צפרדע</mark>.</p>
+      <p>במבט ראשון זו נשמעת מכה קטנה. מה כבר יכולה לעשות צפרדע? יצור ירוק וקטן, שמקפץ ליד המים.</p>
+      <p>אבל מי שקורא את הפסוקים לאט, מגלה <mark class="key">אחד הדברים המיוחדים ביותר</mark> בכל הסיפור.</p>
+      <p>יש כאן נס שנראה כאילו הוא נגד הטבע של בעלי החיים עצמם.</p>
+      <p>יש כאן מלך גאה שמתחנן.</p>
+      <p>יש כאן שאלה מפתיעה – "מתי אתה רוצה שהצפרדעים ילכו?" – ותשובה מפתיעה עוד יותר.</p>
+      <p>ויש כאן <mark class="key">צעקה</mark> של משה רבנו, שגם לה יש סוד.</p>
+      <p>בואו ניכנס לפסוקים. <mark class="key">אחד אחד</mark>.</p>
+      <p class="bold-para">מכת צפרדע היא המכה השנייה, ויש בה מן הדברים המיוחדים והמרתקים ביותר בסיפור יציאת מצרים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שלח את עמי – ומה עוד?</div>
+      <h3 class="story-title">💵 המילה שנשמטה מהשטר</h3>
+      <p>כך פותחת המכה:</p>
+      <p>"וַיֹּאמֶר ה' אֶל מֹשֶׁה בֹּא אֶל פַּרְעֹה וְאָמַרְתָּ אֵלָיו כֹּה אָמַר ה' <mark class="key">שַׁלַּח אֶת עַמִּי וְיַעַבְדֻנִי</mark>" (שמות ז, כו).</p>
+      <p>שימו לב למילה האחרונה.</p>
+      <p>פעם היה בישראל <mark class="key">שטר כסף</mark> שהיו כתובות עליו המילים "שלח את עמי". משפט מפורסם. משפט של חירות.</p>
+      <p>אבל איזו מילה חסרה שם?</p>
+      <p><mark class="key">"ויעבדוני"</mark>.</p>
+      <p>והיא בדיוק העיקר.</p>
+      <p>הקדוש ברוך הוא לא אמר רק "שלח את עמי". הוא אמר: שלח אותם – <mark class="key">כדי שיעבדו אותי</mark>.</p>
+      <p>לא יוצאים ממצרים <mark class="key">לחופש</mark>. לא יוצאים כדי לנוח ולעשות מה שרוצים.</p>
+      <p>יוצאים כדי <mark class="key">לעבוד את ה'</mark>.</p>
+      <p>זו המטרה של כל היציאה. זה מה שעומד מאחורי כל עשר המכות.</p>
+      <p class="bold-para">ה' לא אמר רק "שלח את עמי" אלא "שלח את עמי ויעבדוני" – יוצאים ממצרים כדי לעבוד את ה'.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · שלח את עמי – ומה עוד?</div>
+      <h3 class="story-title">🤔 מה פרעה לא הבין</h3>
+      <p>בהמשך הפרשיות נראה ש<mark class="key">פרעה לא הבין</mark> את זה.</p>
+      <p>בעיניו זה נשמע מוזר: מה הם מרוויחים? אם היו יוצאים לחופש – הייתי מבין. אבל <mark class="key">לעבוד את ה'</mark>? מה כל כך נפלא בזה? הרי גם שם עובדים!</p>
+      <p>הוא לא הצליח להבין למה עבודת ה' היא כזה דבר נפלא.</p>
+      <p>אבל זו בדיוק הנקודה.</p>
+      <p>עבדות אצל פרעה היא עבדות שמכבידה. היא שוברת את הגוף ואת הנפש.</p>
+      <p>ו<mark class="key">עבודת ה'</mark> היא עבודה מסוג אחר לגמרי. היא לא מקטינה את האדם – היא מגדלת אותו.</p>
+      <p>למה?</p>
+      <p>כי <mark class="key">זה הדבר שמקרב את האדם לבורא עולם</mark>.</p>
+      <p>אין בעולם דבר נפלא יותר מזה. להיות קרוב לה'. לעשות את רצונו. להרגיש שהוא רוצה בך.</p>
+      <p>ולכן "ויעבדוני" איננה תוספת קטנה בסוף המשפט.</p>
+      <p><mark class="key">היא הלב של החירות.</mark></p>
+      <p class="bold-para">פרעה לא הצליח להבין מה טוב בלצאת לעבוד את ה' – אבל עבודת ה' היא הדבר הנפלא ביותר בעולם, כי היא מקרבת את האדם לבורא.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · צפרדעים בכל מקום</div>
+      <h3 class="story-title">🌊 מיליוני צפרדעים</h3>
+      <p>משה ואהרן באים לפרעה, ואומרים לו: "כה אמר ה', שלח את עמי ויעבדוני".</p>
+      <p><mark class="key">פרעה מסכים?</mark></p>
+      <p>לא. פרעה מסרב.</p>
+      <p>ומה יקרה אם הוא יסרב? על זה כבר אמר ה' למשה מראש:</p>
+      <p>"וְאִם מָאֵן אַתָּה לְשַׁלֵּחַ, הִנֵּה אָנֹכִי <mark class="key">נֹגֵף אֶת כָּל גְּבוּלְךָ בַּצְפַרְדְּעִים</mark>" (שמות ז, כז).</p>
+      <p>את כל הגבול. את כל הארץ.</p>
+      <p>תחשבו על צפרדע אחת. ירוקה, קטנה, מקפצת.</p>
+      <p>עכשיו תחשבו על עשר. על מאה. על אלף.</p>
+      <p>כאן לא מדובר בצפרדע אחת או שתיים. מדובר ב<mark class="key">מיליונים</mark>. כל הגבול כולו מלא צפרדעים.</p>
+      <p>ולא רק ליד היאור, במקום הטבעי שלהן. הפסוק הבא מפרט לאן הן יגיעו.</p>
+      <p>ותראו – <mark class="key">אין מקום אחד שנשאר בטוח</mark>.</p>
+      <p class="bold-para">אם פרעה יסרב, ה' יביא צפרדעים על כל גבולו – לא אחת ולא שתיים, אלא מיליונים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · צפרדעים בכל מקום</div>
+      <h3 class="story-title">🛏️ מתחת לשמיכה</h3>
+      <p>"וְשָׁרַץ הַיְאֹר צְפַרְדְּעִים, וְעָלוּ <mark class="key">וּבָאוּ בְּבֵיתֶךָ</mark>, וּבַחֲדַר מִשְׁכָּבְךָ <mark class="key">וְעַל מִטָּתֶךָ</mark>, וּבְבֵית עֲבָדֶיךָ וּבְעַמֶּךָ, וּבְתַנּוּרֶיךָ וּבְמִשְׁאֲרוֹתֶיךָ" (שמות ז, כח).</p>
+      <p>בואו נעקוב אחרי הצפרדעים.</p>
+      <p>קודם – <mark class="key">הבית</mark>. הן נכנסות פנימה.</p>
+      <p>אחר כך – <mark class="key">חדר המשכב</mark>. החדר שבו ישנים.</p>
+      <p>ואחר כך – <mark class="key">המיטה עצמה</mark>.</p>
+      <p>תארו לעצמכם: לילה. אתם נכנסים למיטה, מכסים את עצמכם בשמיכה. ופתאום, מתחת לשמיכה, אתם מרגישים משהו קר ורטוב שזז.</p>
+      <p>צפרדע. ועוד אחת. ועוד אחת.</p>
+      <p>ולא רק בבית של פרעה. גם <mark class="key">בבית העבדים</mark>. גם <mark class="key">אצל כל העם</mark>.</p>
+      <p>אין מצרי אחד שיכול לומר: אצלי בבית שקט.</p>
+      <p>אבל הפסוק עוד לא נגמר. יש בו עוד שני מקומות – ושם מתחיל הפלא האמיתי.</p>
+      <p class="bold-para">הצפרדעים נכנסו לבית, לחדר השינה ולמיטה עצמה – גם לבתי העבדים ולכל העם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · צפרדעים בכל מקום</div>
+      <h3 class="story-title">🔥 צפרדע בתוך התנור</h3>
+      <p>"<mark class="key">וּבְתַנּוּרֶיךָ</mark>".</p>
+      <p>רגע. בתנורים?</p>
+      <p><mark class="key">ראיתם פעם צפרדע שנכנסת לתנור חם?</mark></p>
+      <p>זה לא יכול להיות. צפרדע שמרגישה חום – בורחת.</p>
+      <p>וזה לא רק צפרדע. <mark class="key">עכבר</mark> שרואה דבר חם – בורח. <mark class="key">חתול</mark> שמרגיש חום – בורח. כל בעל חיים בורח מן האש. זה הטבע שה' נטע בהם, כדי שישמרו על חייהם.</p>
+      <p>אז איך זה יכול להיות שהצפרדעים באו <mark class="key">לתוך התנורים</mark>?</p>
+      <p>התשובה: <mark class="key">נס</mark>. נס מיוחד שבורא עולם עשה.</p>
+      <p>הצפרדעים הלכו <mark class="key">במסירות נפש</mark>. נכנסו לתוך התנור הבוער, לתוך האוכל.</p>
+      <p>תחשבו על זה. יצור קטן, שכל הטבע שלו אומר לו לברוח – והוא נכנס פנימה. כי כך ציווה ה'.</p>
+      <p>כשבורא עולם אומר – גם הטבע נכנע. אפילו אל תוך האש.</p>
+      <p class="bold-para">כל בעל חיים בורח מחום, ואילו הצפרדעים נכנסו לתנורים הבוערים – נס מיוחד, מסירות נפש לקיים את דבר ה'.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · צפרדעים בכל מקום</div>
+      <h3 class="story-title">🥪 ביס אחד בסנדוויץ'</h3>
+      <p>ועכשיו המילה האחרונה בפסוק: "<mark class="key">וּבְמִשְׁאֲרוֹתֶיךָ</mark>".</p>
+      <p>מה זה "משארות"?</p>
+      <p>כבר אמרו את המיטה, ואמרו את התנור. <mark class="key">משארות – זה הבצק</mark>. הבצק שמכינים לפני האפייה, בכלי שבו לשים אותו.</p>
+      <p>את המילה הזאת עוד נפגוש בהמשך הסיפור: "מִשְׁאֲרֹתָם". ככה קוראים לבצק.</p>
+      <p>אז מה קרה במצרים?</p>
+      <p>המצרי מכין בצק. לש אותו. מכניס לתנור. הלחם יוצא חם וריחני.</p>
+      <p>הוא פותח אותו – ו<mark class="key">בתוך הלחם</mark> יש צפרדע.</p>
+      <p>תנסו לדמיין: אתם אוכלים סנדוויץ'. נותנים ביס. ופתאום – משהו זז בפנים.</p>
+      <p>או עוגה. הכינו עוגה, אפו, חתכו – והנה, <mark class="key">בתוך העוגה</mark>.</p>
+      <p>לא היה מקום אחד לברוח אליו. לא במיטה, לא בתנור, לא באוכל.</p>
+      <p><mark class="key">הצפרדעים היו בכל מקום.</mark></p>
+      <p class="bold-para">"ובמשארותיך" – הצפרדעים נכנסו גם לבצק, כך שהיו בתוך הלחם והעוגה עצמם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · צפרדעים בכל מקום</div>
+      <h3 class="story-title">🫵 גם עליך</h3>
+      <p>והפסוק שאחריו מוסיף עוד מקום אחד, הקרוב מכולם:</p>
+      <p>"<mark class="key">וּבְכָה</mark> וּבְעַמְּךָ וּבְכָל עֲבָדֶיךָ יַעֲלוּ הַצְפַרְדְּעִים" (שמות ז, כט).</p>
+      <p>"ובכה" – <mark class="key">בך</mark>. עליך ממש.</p>
+      <p>לא רק בבית שלך. לא רק במיטה שלך. <mark class="key">על הגוף שלך</mark>.</p>
+      <p>כל ארץ מצרים התמלאה. כל האדמה.</p>
+      <p>באמת, אי אפשר לדמיין איך זה היה.</p>
+      <p>הולכים ברחוב – דורכים על צפרדעים. הולכים לישון – צפרדעים. רוצים לאכול – צפרדע בתוך האוכל.</p>
+      <p>אתה שוכב, ופתאום משהו מגרד אותך. אתה מכה בו – ומהצד השני יש עוד חמש.</p>
+      <p>את הפרטים האלה התורה לא כותבת במפורש. אבל מי שקורא "ובכה", "ועל מטתך", "ובתנוריך", <mark class="key">מבין מה זה אומר</mark>.</p>
+      <p>אין מנוחה. <mark class="key">לא לרגע</mark>.</p>
+      <p class="bold-para">"ובכה" – הצפרדעים עלו על גופם של פרעה ועמו ממש, ואי אפשר היה לנוח רגע.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המטה של אהרן</div>
+      <h3 class="story-title">🙏 למה לא משה?</h3>
+      <p>"וַיֹּאמֶר ה' אֶל מֹשֶׁה: <mark class="key">אֱמֹר אֶל אַהֲרֹן</mark>, נְטֵה אֶת יָדְךָ בְּמַטֶּךָ עַל הַנְּהָרֹת עַל הַיְאֹרִים וְעַל הָאֲגַמִּים, וְהַעַל אֶת הַצְפַרְדְּעִים עַל אֶרֶץ מִצְרָיִם" (שמות ח, א).</p>
+      <p><mark class="key">למה אהרן? למה לא משה בעצמו?</mark></p>
+      <p>משה הוא המנהיג. הוא שמדבר עם ה'. למה דווקא כאן הוא מעביר את המטה לאחיו?</p>
+      <p>התשובה נפלאה.</p>
+      <p><mark class="key">משה חייב הכרת הטוב ליאור</mark>.</p>
+      <p>כשהיה תינוק, שמה אותו אמו בתיבה, ביאור. והיאור שמר עליו, עד שבאה בת פרעה ומשתה אותו מן המים.</p>
+      <p>את הסיפור הזה <mark class="key">סיפרה לו בתיה</mark>, בת פרעה שגידלה אותו. והוא זכר אותו.</p>
+      <p>ולכן משה לא מכה את היאור. אף שהיאור הוא רק מים, ואין לו רגש ואין לו דעת.</p>
+      <p>מי שהטיבו איתו – <mark class="key">לא מכה אותו</mark>. גם לא בשליחות של ה'.</p>
+      <p><mark class="key">מי שמכה את היאור? המטה של אהרן.</mark></p>
+      <p class="bold-para">את היאור היכה אהרן ולא משה, כי משה חייב הכרת הטוב ליאור שהציל אותו כשהיה תינוק.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המטה של אהרן</div>
+      <h3 class="story-title">1️⃣ צפרדע אחת</h3>
+      <p>ועכשיו קורה משהו מוזר בלשון הפסוק.</p>
+      <p>"וַיֵּט אַהֲרֹן אֶת יָדוֹ עַל מֵימֵי מִצְרָיִם, <mark class="key">וַתַּעַל הַצְּפַרְדֵּעַ</mark>, וַתְּכַס אֶת אֶרֶץ מִצְרָיִם" (שמות ח, ב).</p>
+      <p>היינו מצפים שייכתב "ותעלינה הצפרדעים". הרי היו מיליונים!</p>
+      <p>אבל <mark class="key">תסתכלו מה כתוב</mark>: "ותעל הצפרדע". בלשון יחיד.</p>
+      <p>ועל זה <mark class="key">דרשו חז"ל במדרש</mark>, ו<mark class="key">רש"י</mark> מביא את הדברים:</p>
+      <p>בהתחלה עלתה <mark class="key">צפרדע אחת</mark>. גדולה.</p>
+      <p>באו המצרים ורצו להרוג אותה. הכו אותה.</p>
+      <p>ומה קרה? <mark class="key">מכל מכה שהכו – יצאו ממנה עוד צפרדעים</mark>.</p>
+      <p>עוד מכה – עוד צפרדעים. ועוד מכה – ועוד.</p>
+      <p>ככל שהכו יותר, נהיו יותר.</p>
+      <p>עד ש"<mark class="key">וַתְּכַס אֶת אֶרֶץ מִצְרָיִם</mark>". כל הארץ כוסתה.</p>
+      <p>המצרים ניסו להילחם בצפרדע בכוח – והכוח שלהם עצמו הוא שמילא את הארץ.</p>
+      <p class="bold-para">"ותעל הצפרדע" בלשון יחיד: לפי המדרש עלתה צפרדע אחת, וכל מכה שהכו אותה הוציאה ממנה עוד צפרדעים.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+          <a href="#story-11">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-11" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · המטה של אהרן</div>
+      <h3 class="story-title">🎩 מה החרטומים לא יכלו</h3>
+      <p>"וַיַּעֲשׂוּ כֵן <mark class="key">הַחַרְטֻמִּים</mark> בְּלָטֵיהֶם, וַיַּעֲלוּ אֶת הַצְפַרְדְּעִים עַל אֶרֶץ מִצְרָיִם" (שמות ח, ג).</p>
+      <p>גם החרטומים, המכשפים של מצרים, <mark class="key">מצליחים להעלות צפרדעים מן המים</mark>.</p>
+      <p>אז מה ההבדל בין הצפרדעים של משה ואהרן לצפרדעים של החרטומים?</p>
+      <p><mark class="key">ההבדל הראשון</mark>: מה שעשו החרטומים היה קטן בהרבה. מעט צפרדעים. מה שעשה ה' על ידי משה ואהרן – גדול לאין ערוך.</p>
+      <p><mark class="key">וההבדל השני, החשוב יותר</mark>:</p>
+      <p>החרטומים יכולים להוסיף. <mark class="key">הם לא יכולים להסיר</mark>.</p>
+      <p>עוד צפרדעים, ועוד צפרדעים, ועוד צפרדעים. זה מה שהם יודעים לעשות.</p>
+      <p>אבל לקחת אותן? להעביר את המכה? לזה אין להם שום כוח.</p>
+      <p><mark class="key">רק ה' יכול גם להביא וגם לקחת</mark>.</p>
+      <p>ואם המצרים רוצים להיפטר מן הצפרדעים – אין להם לאן לפנות. רק אל משה, ואל ה' שהוא מתפלל אליו.</p>
+      <p class="bold-para">החרטומים הצליחו להעלות עוד צפרדעים, אבל לא יכלו להסיר אותן – זה רק ה' יכול.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-10">⟶ הקודם</a>
+          <a href="#story-12">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(11, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-12" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · למה דווקא מחר?</div>
+      <h3 class="story-title">👑 המלך מתחנן</h3>
+      <p>ופרעה? <mark class="key">נגמר לו הכוח</mark>.</p>
+      <p>הוא לא יכול לאכול. הוא לא יכול לישון. הוא לא יכול לעשות שום דבר.</p>
+      <p>איך אפשר לחיות כך?</p>
+      <p>"וַיִּקְרָא פַרְעֹה לְמֹשֶׁה וּלְאַהֲרֹן וַיֹּאמֶר: <mark class="key">הַעְתִּירוּ אֶל ה'</mark>, וְיָסֵר הַצְפַרְדְּעִים מִמֶּנִּי וּמֵעַמִּי, <mark class="key">וַאֲשַׁלְּחָה אֶת הָעָם</mark> וְיִזְבְּחוּ לַה'" (שמות ח, ד).</p>
+      <p>זה לא סתם בקשה. <mark class="key">פרעה מתחנן</mark>.</p>
+      <p>המלך הגאה, שסירב עד עכשיו – מבקש עכשיו ממשה ומאהרן ש<mark class="key">יתפללו אל ה'</mark>.</p>
+      <p>והוא מוכן לכל דבר. כאילו הוא אומר: "אני אשחרר אתכם! לכו חופשי! רק תיקחו את הצפרדעים. אין לי כוח!"</p>
+      <p>כמה מהר נשבר הגאוותן, כשה' שולח אליו את הקטן שבבעלי החיים.</p>
+      <p class="bold-para">פרעה, שלא יכול היה לאכול ולישון, קרא למשה ולאהרן והתחנן שיתפללו אל ה' – והבטיח לשלח את העם.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-11">⟶ הקודם</a>
+          <a href="#story-13">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(12, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-13" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · למה דווקא מחר?</div>
+      <h3 class="story-title">⏰ "מתי אתה רוצה?"</h3>
+      <p>ועכשיו קורה <mark class="key">דבר מדהים</mark>.</p>
+      <p>"וַיֹּאמֶר מֹשֶׁה לְפַרְעֹה: <mark class="key">הִתְפָּאֵר עָלַי</mark>, לְמָתַי אַעְתִּיר לְךָ וְלַעֲבָדֶיךָ וּלְעַמְּךָ, לְהַכְרִית הַצְפַרְדְּעִים מִמְּךָ וּמִבָּתֶּיךָ, רַק בַּיְאֹר תִּשָּׁאַרְנָה" (שמות ח, ה).</p>
+      <p>משה אומר לפרעה: <mark class="key">יש לי שאלה</mark>. מתי אתה רוצה שהצפרדעים ילכו?</p>
+      <p>אתה תחליט. אני נותן לך את הכבוד – <mark class="key">תקבע אתה את הזמן</mark>.</p>
+      <p>חשבו על זה רגע.</p>
+      <p>אדם שמיליוני צפרדעים במיטה שלו, בתנור שלו, באוכל שלו, על הגוף שלו. ושואלים אותו: מתי אתה רוצה שזה ייגמר?</p>
+      <p><mark class="key">מה אדם נורמלי אמור לענות?</mark></p>
+      <p>עכשיו! מיד! הרגע!</p>
+      <p>אבל פרעה לא עונה כך.</p>
+      <p>"וַיֹּאמֶר: <mark class="key">לְמָחָר</mark>" (שמות ח, ו).</p>
+      <p class="bold-para">משה נתן לפרעה לבחור מתי יסתלקו הצפרדעים – ואדם נורמלי היה עונה "עכשיו".</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-12">⟶ הקודם</a>
+          <a href="#story-14">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(13, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-14" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · למה דווקא מחר?</div>
+      <h3 class="story-title">🪤 המלכודת של פרעה</h3>
+      <p><mark class="key">למה מחר? למה לא מיד?</mark></p>
+      <p>הרי עוד לילה שלם עם צפרדעים. בתוך השמיכה, בתוך הפה. הוא לא יוכל לעצום עין!</p>
+      <p><mark class="key">פירוש אחד</mark>: פרעה היה כופר. והוא חשב כך:</p>
+      <p>"אולי משה ראה, באיזו נבואה, או לא יודע איך – אולי בכוכבים – <mark class="key">שהצפרדעים ממילא עומדות ללכת</mark>. ולכן הוא בא אליי ושואל מתי אני רוצה. הוא יודע היטב שאני אגיד 'היום'. והן באמת ילכו היום, מעצמן. וכולם יחשבו שמשה עשה את זה."</p>
+      <p>אז מה עושה פרעה? הוא מנסה <mark class="key">להכשיל את משה</mark>.</p>
+      <p>"אני לא אגיד היום. אני אגיד מחר. את זה הוא לא ציפה."</p>
+      <p>כך הוא חשב.</p>
+      <p>כי פרעה <mark class="key">לא האמין</mark> שמה שמשה עושה הוא דבר ה'. הוא חשב שמשה מחליט, שמשה מנחש.</p>
+      <p>אבל <mark class="key">מאיפה יש למשה הכוח?</mark> הוא מדבר עם ה'. לא הוא שמחליט.</p>
+      <p>ולכן אין לו שום בעיה. היום, מחר – <mark class="key">ה' יכול הכול</mark>.</p>
+      <p>ומשה מקבל את דבריו בשלווה. מחר – יהיה מחר.</p>
+      <p class="bold-para">פרעה ביקש "למחר" כי חשב שמשה רק יודע מתי המכה תיגמר מעצמה, ורצה להכשיל אותו; הוא לא הבין שמשה מדבר עם ה'.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-13">⟶ הקודם</a>
+          <a href="#story-15">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(14, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-15" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · צעקה, ריח ולב כבד</div>
+      <h3 class="story-title">📣 למה משה צעק?</h3>
+      <p>"וַיֵּצֵא מֹשֶׁה וְאַהֲרֹן מֵעִם פַּרְעֹה, <mark class="key">וַיִּצְעַק מֹשֶׁה אֶל ה'</mark> עַל דְּבַר הַצְפַרְדְּעִים אֲשֶׁר שָׂם לְפַרְעֹה" (שמות ח, ח).</p>
+      <p>שימו לב: לא כתוב "ויתפלל". כתוב "<mark class="key">ויצעק</mark>".</p>
+      <p><mark class="key">למה משה צריך לצעוק?</mark> הרי ה' שומע גם לחש.</p>
+      <p>יש על כך <mark class="key">פירוש מעניין מאוד</mark>.</p>
+      <p>כשאדם מתפלל, <mark class="key">הוא צריך לשמוע באוזניו את מה שהוא אומר</mark>.</p>
+      <p>ועכשיו – תחשבו על מיליוני צפרדעים. איך אומרים על מי שמרעיש? "הוא מקרקר כמו צפרדע". צפרדעים עושות <mark class="key">רעש עצום</mark>.</p>
+      <p>משה רבנו לא יכול היה לשמוע את עצמו.</p>
+      <p>ולכן, כדי לשמוע את תפילתו – <mark class="key">הוא צעק</mark>.</p>
+      <p>ומכאן עולה שאלה מעניינת: מה עושה מי שנמצא באולם רועש, ליד רמקולים חזקים, ורוצה לברך "שהכול נהיה בדברו" – האם גם הוא צריך להרים את קולו כדי לשמוע את עצמו?</p>
+      <p><mark class="key">אולי. יכול להיות</mark>. זו שאלה שכדאי לחשוב עליה.</p>
+      <p class="bold-para">משה צעק אל ה' – לפי פירוש אחד, כי המתפלל צריך לשמוע את דבריו, וקרקור הצפרדעים היה כה רועש שהיה צריך להרים קול.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-14">⟶ הקודם</a>
+          <a href="#story-16">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(15, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-16" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · צעקה, ריח ולב כבד</div>
+      <h3 class="story-title">👃 ערמות של ריח רע</h3>
+      <p>"וַיַּעַשׂ ה' <mark class="key">כִּדְבַר מֹשֶׁה</mark>, וַיָּמֻתוּ הַצְפַרְדְּעִים מִן הַבָּתִּים, מִן הַחֲצֵרֹת וּמִן הַשָּׂדֹת" (שמות ח, ט).</p>
+      <p>ה' עשה בדיוק כמו שמשה ביקש. בדיוק בזמן.</p>
+      <p>אבל תראו מה קורה עכשיו:</p>
+      <p>"וַיִּצְבְּרוּ אֹתָם <mark class="key">חֳמָרִם חֳמָרִם</mark>, <mark class="key">וַתִּבְאַשׁ הָאָרֶץ</mark>" (שמות ח, י).</p>
+      <p>"חמרים חמרים" – <mark class="key">ערמות ערמות</mark>. מיליוני צפרדעים מתות, בכל מקום.</p>
+      <p>ו"ותבאש הארץ" – הארץ <mark class="key">הסריחה</mark>. ריח נורא בכל מצרים.</p>
+      <p><mark class="key">למה זה קרה?</mark></p>
+      <p>זוכרים את סוף פרשת שמות? אחרי שפרעה הכביד את העבודה, אמרו שוטרי ישראל למשה ולאהרן:</p>
+      <p>"יֵרֶא ה' עֲלֵיכֶם וְיִשְׁפֹּט, אֲשֶׁר <mark class="key">הִבְאַשְׁתֶּם אֶת רֵיחֵנוּ</mark> בְּעֵינֵי פַרְעֹה וּבְעֵינֵי עֲבָדָיו" (שמות ה, כא).</p>
+      <p>המצרים שנאו את היהודים, והתייחסו אליהם כאל מסריחים.</p>
+      <p>אז מה הם קיבלו? <mark class="key">מידה כנגד מידה</mark>. אמרתם שהיהודי מסריח – עכשיו כל הארץ שלכם מסריחה. כל הבתים, כל החצרות.</p>
+      <p class="bold-para">הצפרדעים מתו ונערמו ערמות והארץ הבאישה – מידה כנגד מידה על כך שהמצרים הבאישו את ריחם של ישראל.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-15">⟶ הקודם</a>
+          <a href="#story-17">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(16, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-17" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · צעקה, ריח ולב כבד</div>
+      <h3 class="story-title">🔇 כשהשקט חוזר</h3>
+      <p>ועכשיו, הסוף.</p>
+      <p>"וַיַּרְא פַּרְעֹה <mark class="key">כִּי הָיְתָה הָרְוָחָה</mark>, וְהַכְבֵּד אֶת לִבּוֹ, וְלֹא שָׁמַע אֲלֵהֶם, <mark class="key">כַּאֲשֶׁר דִּבֶּר ה'</mark>" (שמות ח, יא).</p>
+      <p>"הרווחה" – <mark class="key">רגיעה</mark>. שקט. אף אחד לא מקרקר. אפשר לישון, אפשר לאכול.</p>
+      <p>ומה עושה פרעה?</p>
+      <p>רק לפני רגע התחנן. הבטיח: "ואשלחה את העם".</p>
+      <p>ופתאום – כשנגמרה המכה – <mark class="key">הוא כבר לא רוצה</mark>.</p>
+      <p>הוא מכביד את לבו, ולא שומע להם. "כאשר דיבר ה'" – בדיוק כמו שה' אמר מראש.</p>
+      <p>כך נגמרה מכת צפרדע.</p>
+      <p>ויש כאן לקח לכל אדם. כשקשה – כולם מבטיחים. <mark class="key">הבחינה האמיתית היא ברגע שבא הרווח</mark>. האם זוכרים את מה שהבטיחו? האם זוכרים מי הוציא אותנו מן הצרה?</p>
+      <p>פרעה שכח. <mark class="key">אנחנו צריכים לזכור.</mark></p>
+      <p class="bold-para">ברגע שנעשתה "הרווחה" והקרקור פסק, פרעה הכביד את לבו ולא שילח את העם – כמו שאמר ה'.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-16">⟶ הקודם</a>
+          <a href="#story-18">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(17, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-18" data-chapter="5" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק ה · צעקה, ריח ולב כבד</div>
+      <h3 class="story-title">💚 הפרט הקטן שמשנה הכול</h3>
+      <p>כשמספרים מחדש את סיפור המכות – <mark class="key">מה זוכרים?</mark></p>
+      <p>אפשר לזכור את הדם, את הצפרדעים, את הרעש ואת הריח.</p>
+      <p>אבל דווקא מה שנוגע ללב הוא <mark class="key">הפרט הקטן והאנושי</mark>.</p>
+      <p>ה' שולח את משה אל פרעה. ומשה <mark class="key">קשה פה</mark>, לא יכול לדבר בקלות.</p>
+      <p>לכן נכנס לתמונה <mark class="key">אהרן אחיו</mark>. משה מקבל את הדבר מלמעלה, ואהרן הוא הפה. הוא שעומד מול פרעה ומדבר.</p>
+      <p>כמה הם היו? <mark class="key">משה בן שמונים, ואהרן בן שמונים ושלוש</mark>.</p>
+      <p>וכשמגיע הרגע להכות ביאור – במכת דם, וגם במכת צפרדע – משה עומד מן הצד.</p>
+      <p>לא מפחד. לא מחולשה.</p>
+      <p><mark class="key">מהכרת הטוב</mark>. היאור הציל אותו כשהיה תינוק.</p>
+      <p>זה המסר שנשאר בראש: גם בתוך עשר המכות, גם בשליחות הגדולה ביותר – <mark class="key">לא שוכחים את מי שהיטיב איתנו</mark>.</p>
+      <p>ואם כך כלפי מים, שאין להם דעת – <mark class="key">על אחת כמה וכמה כלפי בורא עולם</mark>, שמיטיב איתנו בכל רגע.</p>
+      <p class="bold-para">מסיפור המכות כולו נשאר בלב דווקא הפרט האנושי: משה, בן שמונים, לא הכה את היאור מתוך הכרת הטוב, ואהרן אחיו, בן שמונים ושלוש, עשה זאת במקומו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-17">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(18, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: שיעור ביוטיוב https://youtu.be/F79JEyNCi4Y · undefined · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"שלח את עמי – ומה עוד?","icon":"📜","color":"#c62b6b","stories":[{"id":1,"title":"המכה השנייה","icon":"🐸"},{"id":2,"title":"המילה שנשמטה מהשטר","icon":"💵"},{"id":3,"title":"מה פרעה לא הבין","icon":"🤔"}]},{"id":2,"name":"צפרדעים בכל מקום","icon":"🐸","color":"#6d28d9","stories":[{"id":4,"title":"מיליוני צפרדעים","icon":"🌊"},{"id":5,"title":"מתחת לשמיכה","icon":"🛏️"},{"id":6,"title":"צפרדע בתוך התנור","icon":"🔥"},{"id":7,"title":"ביס אחד בסנדוויץ'","icon":"🥪"},{"id":8,"title":"גם עליך","icon":"🫵"}]},{"id":3,"name":"המטה של אהרן","icon":"🪄","color":"#e08e00","stories":[{"id":9,"title":"למה לא משה?","icon":"🙏"},{"id":10,"title":"צפרדע אחת","icon":"1️⃣"},{"id":11,"title":"מה החרטומים לא יכלו","icon":"🎩"}]},{"id":4,"name":"למה דווקא מחר?","icon":"⏳","color":"#1e88b8","stories":[{"id":12,"title":"המלך מתחנן","icon":"👑"},{"id":13,"title":"\"מתי אתה רוצה?\"","icon":"⏰"},{"id":14,"title":"המלכודת של פרעה","icon":"🪤"}]},{"id":5,"name":"צעקה, ריח ולב כבד","icon":"📣","color":"#c62b6b","stories":[{"id":15,"title":"למה משה צעק?","icon":"📣"},{"id":16,"title":"ערמות של ריח רע","icon":"👃"},{"id":17,"title":"כשהשקט חוזר","icon":"🔇"},{"id":18,"title":"הפרט הקטן שמשנה הכול","icon":"💚"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
