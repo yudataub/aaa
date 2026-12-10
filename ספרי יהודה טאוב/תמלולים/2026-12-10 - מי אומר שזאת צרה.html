@@ -1,0 +1,381 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 מי אומר שזאת צרה?</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%AA%D7%9E%D7%9C%D7%95%D7%9C%D7%99%D7%9D/">📚 כל השיעורים</a>
+  <a class="edit-link" id="editLink" href="editor/" style="display:none" title="עריכת השיעור (למרצה)">✏️ עריכה</a>
+  <h1>🍭 מי אומר שזאת צרה?</h1>
+  <p>מבט של אמונה על הסבל והקשיים: מה שנראה לנו בלילה כצרה, מתגלה בבוקר כחסד</p>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · למה ללמוד על הצרות</div>
+      <h3 class="story-title">🏰 ועדת החקירה שלא ידעה</h3>
+      <p>נפתח בשאלה: למה בכלל כדאי לנו ללמוד על הנושא הזה, על הצרות ועל הסבל? יש לכך שתי סיבות. הסיבה הראשונה היא שזה נושא שלא קל להבין. הדברים מאוד מאוד לא פשוטים, וסיפור אחד מן התנ"ך ימחיש זאת.</p>
+      <p>בימי אלישע הנביא היה רעב גדול. מלך ישראל נתקל באישה שסבלה מן הרעב, וכעס כעס גדול על אלישע, עד שכמעט רצה להורגו, ושלח אליו את שליחו. ודווקא אז אמר אלישע נבואה: "כה אמר ה', כעת מחר סאה סולת בשקל וסאתיים שעורים בשקל בשער שומרון". מחר בבוקר תהיה התבואה בזיל הזול!</p>
+      <p>השליש של המלך שמע ולגלג: "הנה ה' עושה ארובות בשמים, היהיה הדבר הזה?" אמר לו אלישע הנביא: "הנכה רואה בעיניך, ומשם לא תאכל". אתה עוד תראה את השפע הזה, אבל לא תזכה לאכול ממנו.</p>
+      <p>ובאמת כך היה, והרעב נפסק. זהו סיפורם של ארבעת המצורעים, שגילו שהארמים ברחו. כל העם שעט דרך השער אל השלל ואל האוכל. הם היו רעבים בצורה בלתי רגילה, ובריצתם רמסו את השליש. הוא מת, בדיוק כפי שניבא הנביא.</p>
+      <h3 class="section-heading">מה הייתה הוועדה מחליטה</h3>
+      <p>עכשיו נתאר לעצמנו שהיו מקימים ועדת חקירה של אנשים שאינם יודעים דבר על אלישע ועל נבואתו. מה הייתה הוועדה קובעת? שהשליש נהרג בגלל שהשער היה צר. פתאום הייתה התפרצות המונית, השער לא היה רחב דיו, ולכן קרה מה שקרה. וההחלטה, מן הסתם, הייתה שצריך להרחיב את השער, כדי שאם תהיה עוד פעם התפרצות כזאת, היא לא תגרום למותו של אדם.</p>
+      <p>והם לא יודעים! הם לא יודעים שהכול היה על פי דבר ה', בגלל שהשליש צחק על הנביא. הרי לנו שלגלות את האמת, לדעת מה בדיוק הסיבה, זה בכלל לא פשוט.</p>
+      <p class="bold-para">לגלות את הסיבה האמיתית למה שקורה לנו – זה בכלל לא פשוט.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · למה ללמוד על הצרות</div>
+      <h3 class="story-title">🔦 חייבים לחפש</h3>
+      <p>אפשר היה לומר: אם כל כך קשה לדעת את הסיבה, אולי לא כדאי לחפש כלל. אבל מצד שני, אנחנו לא פטורים.</p>
+      <p>הרמב"ם כותב שכאשר באות צרות, מי שאינו מפשפש ואינו מנסה לחפש למה הן באו – הרי הוא נקרא אכזרי. כך קורא לו הרמב"ם. למה דווקא אכזרי? כי אילו היה בודק למה באות הצרות, והיה מנסה לתקן, לשפר, לעשות משהו – הן היו נפסקות. אבל בגלל שהוא לא עושה כלום, הצרות נשארות.</p>
+      <p>לכן חייבים לחפש. ייתכן בהחלט שתצליח לגלות, והצרות ייצאו ממך. אז כדאי לחפש.</p>
+      <h3 class="section-heading">מבנה הלימוד</h3>
+      <p>בנושא הזה של הסבל בעולם אנחנו רוצים לעיין, והוא מתחלק לפרקים. כבר מראש אפשר לומר איך יהיו הדברים בנויים: תמיד נפתח במקור מחכמינו, בסיפורי הגמרא, שממנו נראה שהמהלך הנאמר כאן צודק ונכון. ואחר כך נביא כמה סיפורים כדי לסבר את האוזן.</p>
+      <p class="bold-para">אף על פי שקשה לגלות את הסיבה לצרות, אנחנו לא פטורים מלחפש אותה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הכול לטובה</div>
+      <h3 class="story-title">🌲 רבי עקיבא בלילה ביער</h3>
+      <p>לפרק הראשון נקרא: "מי אומר שזאת צרה?" אדם קורא למה שקורה לו בכל מיני שמות, וחושב איזו צרה איומה באה עליו. ומי אמר שזאת בכלל צרה? איך זה יכול להיות?</p>
+      <p>נתחיל בסיפור שכולם מכירים: רבי עקיבא והשודדים. רבי עקיבא רצה להיכנס ללון, ולא נתנו לו. סגרו בפניו את השערים.</p>
+      <p>בואו נעצור רגע כאן. מה חשב רבי עקיבא באותו רגע? האם אמר: "אוי, כמה זה גרוע! למה לא נתנו לי ללון, ואיפה אהיה עכשיו?" לא. הוא לא אומר כך. הוא אומר: הכול לטובה.</p>
+      <p>אחר כך הוא הולך ליער, והנר שלו כבה, והחמור נטרף, וגם התרנגול. כל מה שהיה לו – איננו. ומה הוא חושב עכשיו, עוד לפני שהגיע הבוקר?</p>
+      <h3 class="section-heading">מה היה אומר אדם רגיל</h3>
+      <p>אדם רגיל מן השורה היה חושב: "אוי, למה אלוקים עושה לי את זה? הרי בשביל מה אני צריך חמור? ללכת בדרך, להגיע ממקום למקום. ומה עכשיו? אני צריך ללכת ברגל!"</p>
+      <p>וכשהוא חושב על התרנגול, הוא היה אומר: "הרי אני רציתי לקום לתפילת ותיקין! אז למה אלוקים לוקח לי את האפשרות לקום לתפילה?"</p>
+      <p>ומה התברר בבוקר? בבוקר גילה רבי עקיבא שהצרה הזאת בכלל לא הייתה צרה. להפך: הצרה היא שהצילה אותו.</p>
+      <p class="bold-para">אנחנו קוראים למה שקורה לנו צרה, אבל מי אומר שזאת באמת צרה?</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+          <a href="#story-4">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-4" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הכול לטובה</div>
+      <h3 class="story-title">🌄 להגיד בבוקר חסדך</h3>
+      <p>יש המון סיפורים כאלה, על אדם שחשב שבאה עליו צרה, ובסופו של דבר התברר שהכול היה לטובתו. על זה אומר פסוק יפה מאוד: "ואתם חשבתם עלי רעה, אלוקים חשבה לטובה".</p>
+      <p>ומשום כך נבחר הנושא הזה לשיעור. ביקשו ממני לדבר עליו, וחשבתי שהוא מתאים מאוד עכשיו, בתקופה הזאת.</p>
+      <p>ועל זה אומר גם הפסוק: "להגיד בבוקר חסדך ואמונתך בלילות". כשמדברים על אמונה, מדברים על הלילות. מה זה לילות? בלילה אתה לא רואה. אתה לא מבין למה זה קורה, ולכן שם צריכים אמונה.</p>
+      <p>ומתי זוכה אדם שתתחלף לו האמונה בראייה של ממש? בבוקר – "חסדך". כשזורח הבוקר, אתה רואה פתאום שמה שנראה לך בלילה כחושך, זה היה החסד. "להגיד בבוקר חסדך": בבוקר אתה אומר, "וואי, זה חסדך, אלוקים! רק חסד עשית עמדי".</p>
+      <p>כדי להמחיש זאת נביא כמה סיפורים, סיפורים חמודים מאוד, ששווים לכל נפש. שיקח כל אחד מהם מה שייקח.</p>
+      <p class="bold-para">בלילה, כשלא רואים, צריך אמונה; בבוקר מתגלה שמה שראינו כחושך היה חסד.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-3">⟶ הקודם</a>
+          <a href="#story-5">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(4, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-5" data-chapter="2" style="--chap-color:#a78bfa;--chap-color-2:#6d28d9;">
+      <div class="story-kicker">פרק ב · הכול לטובה</div>
+      <h3 class="story-title">🚌 האוטובוס שלא עצר</h3>
+      <p>את הסיפור הזה שמעתי השבוע, ומאוד מאוד אהבתי אותו, ולכן רתמתי אותו לנושא שלנו.</p>
+      <p>יהודי אחד היה נוסע שנים מביתו לשוק מחנה יהודה. בכל בוקר, בשעה שבע וחצי, היה האוטובוס מגיע והוא היה עולה עליו. כל רבע שעה היה עובר שם אוטובוס.</p>
+      <p>באחד הימים, בשעה שבע וחצי, הוא מחכה בתחנה והאוטובוס מגיע מלא עד אפס מקום. הוא מגיע אליו, והדלת נשארת סגורה.</p>
+      <p>האיש התעצבן והתחיל לקלל קללות, השם ירחם. למה? הוא היה סוחר. האוטובוס הבא יגיע רק בעוד רבע שעה, ועד שיגיע לשוק הוא יפסיד רבע שעה של עבודה. אנשים כבר יגיעו וילכו למתחרים! וכך עמד וקילל קללות נוראיות.</p>
+      <p>מה אפשר לעשות? הוא חיכה. הגיע האוטובוס הבא, הוא נסע, הגיע לשוק – ושוטרים לא נותנים לו לעבור.</p>
+      <p>"למה אתם לא נותנים לי לעבור? זאת החנות שלי, פה!"</p>
+      <p>אמרו לו: "היה פיצוץ. היה כאן פיצוץ גדול".</p>
+      <p>"תנו לי לראות, זה שלי!"</p>
+      <p>"תכף ניתן לך לעבור".</p>
+      <p>אחרי זמן נתנו לו לעבור. הוא הגיע לחנות שלו, וראה: הפיצוץ היה ממש ליד החנות. אילו היה שם, בתוך החנות, היה הולך לעולמו. לא היה נשאר ממנו הרבה.</p>
+      <p>זה "להגיד בבוקר חסדך". אבל חצי שעה קודם לכן, כשעמד בתחנה, זה היה "ואמונתך בלילות". רק אחרי זמן רואים פתאום שהכול אחרת.</p>
+      <p class="bold-para">רבע שעה של איחור שהוציאה ממנו קללות – היא שהצילה את חייו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-4">⟶ הקודם</a>
+          <a href="#story-6">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(5, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-6" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · תודה שלא שמעת בקולי</div>
+      <h3 class="story-title">🚗 תקלה אחרי תקלה</h3>
+      <p>סיפור נוסף, שאולי כבר סיפרתי פעם, אבל הוא סיפור יפה מאוד. מי אומר שזאת צרה? את הסיפור הזה אני זוכר עד היום.</p>
+      <p>נסעתי ברכב שלי ברחוב קצנלסון, והרכב נתקע. הייתה לו איזושהי בעיה חשמלית, והוא נעצר. מה עושים עכשיו, באמצע הדרך?</p>
+      <p>היה לי, ברוך ה', חבר שהיה מוסכניק. התקשרתי אליו ואמרתי לו: "בוא תציל אותי, אני תקוע, תעזור לי!" הוא הגיע, ברוך ה', חבר טוב. חיפש שם בקרביים של הרכב ועשה לי תיקון, תיקון זמני. אמר לי: "כבר מחר בבוקר אתה הולך למוסך שמטפל בתקלות חשמליות".</p>
+      <p>בבוקר אני הולך למוסך, והם חופרים וחופרים ברכב, הרבה זמן, שעה-שעתיים. ברוך ה', אמרו לי: "זהו, סיימנו". וכמובן שילמתי להם, טבין ותקילין, על כל העבודה שהם עשו. מצוין, ברוך ה', אני נוסע.</p>
+      <p>באותו יום הרכב עוד שימש לנסיעה מחוץ לעיר. אחר כך חזר אליי, ונסעתי בו בתוך העיר. ומאתיים מטר מהבית – בום! הרכב שוב נעצר. שוב תקלה חשמלית.</p>
+      <p>מה אני עושה? עוד פעם אני בבעיה. קראתי שוב לחבר שלי, והחבר שוב הגיע, ושוב יוצא שמחר צריך ללכת למוסך לטיפול בבעיות חשמל.</p>
+      <h3 class="section-heading">"ורווח תשימו"</h3>
+      <p>ועד היום אני זוכר איזו תפילה פלטתי באותו יום. אמרתי: "ריבונו של עולם, אתה רוצה להביא תקלות? מה שאתה עושה, הכול טוב. אבל איך כתוב בתורה? 'ורווח תשימו בין עדר ובין עדר'. יום אחרי יום זה קשה! צריך ללכת לעבודה, לבית הספר. תקלות צריך לקבל, אני מקבל. אבל אם אפשר קצת רווח, קצת מנוחה ביניהן – זה עדיף".</p>
+      <p>כך התפללתי. אבל לא שאלו אותי, והתקלה הגיעה יום אחרי יום.</p>
+      <p class="bold-para">ביקשתי מהקדוש ברוך הוא רק דבר אחד: קצת רווח בין תקלה לתקלה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-5">⟶ הקודם</a>
+          <a href="#story-7">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(6, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-7" data-chapter="3" style="--chap-color:#ffd166;--chap-color-2:#e08e00;">
+      <div class="story-kicker">פרק ג · תודה שלא שמעת בקולי</div>
+      <h3 class="story-title">🙏 תודה שלא שמעת בקולי</h3>
+      <p>היה קשה ללכת ולבזבז עוד בוקר של טיפולים. אבל כמו שאמרנו, לא שאלו אותי. למחרת אני נוסע שוב לחשמלאי ההוא, והוא שוב חופר ברכב. הפעם זה לקח פחות זמן, ואחרי זמן מסוים תיקנו את התקלה.</p>
+      <p>שאלתי אותם: "כמה לשלם?" תיקון כזה עולה באמת הרבה. והם אומרים: "אתה לא צריך לשלם כלום".</p>
+      <p>התפלאתי. הם לא חברים שלי, למה שיעשו לי תיקון בחינם?</p>
+      <p>והם הסבירו: "אתמול, כשתיקנו לך את התקלה, חשבנו שתיקנו טוב. עכשיו גילינו שהתיקון של אתמול לא היה מספיק טוב. אז לכן אנחנו לא גובים ממך עוד פעם תשלום, כי כבר שילמת".</p>
+      <h3 class="section-heading">הלקח לחיים</h3>
+      <p>ועד היום אני זוכר מה אמרתי בדרך חזרה, כשנסעתי ברכב. עברו מאז שנים, אבל אני זוכר טוב את המשפטים האלה, כי בעיניי זה היה אחד הלקחים לחיים. אדם מפיק לקחים מאירועים.</p>
+      <p>אמרתי כך: "ריבונו של עולם, תודה רבה שלא שמעת בקולי, והבאת לי את התקלה יום אחרי יום".</p>
+      <p>אתם שומעים מה אמרתי? אני הרי התפללתי שיהיה רווח בין עדר לעדר, ועכשיו אני מודה: תודה רבה שהבאת לי את התקלה מיד אחרי אתמול, ולא שמעת בקולי!</p>
+      <p>למה? כי בזכות זה שהתקלה באה מיד, הם הבינו שהם לא תיקנו כראוי. אילו קרתה התקלה כעבור שבוע, הם היו אומרים: "זאת תקלה חדשה. הרי כבר נסעת שבוע". יוצא שריחמת עליי כשלא שמעת בקולי, וזה היה לטובה.</p>
+      <p>כל כך התפעמתי מזה שהקדוש ברוך הוא לא שמע בקולי, וזה עלה לטובה. זה דבר מעניין מאוד: שאדם יודע להגיד תודה על כך שלא שמעו בקולו.</p>
+      <p class="bold-para">לפעמים צריך לומר תודה דווקא על התפילה שלא נענתה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-6">⟶ הקודם</a>
+          <a href="#story-8">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(7, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-8" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מאחורי הקלעים</div>
+      <h3 class="story-title">👶 הילד שנמסר דרך החלון</h3>
+      <p>השבוע שמעתי סיפור, סיפור מרתק. אף פעם אתה לא יודע אילו אירועים מתרחשים מאחורי הקלעים.</p>
+      <p>מעשה היה ביהודי, בחור צעיר, שסר מן הדרך. המשפחה שלו שמרה מצוות כראוי, אבל הוא כבר בילה במקומות מפוקפקים, הלך בלילות למקומות שיש בהם כל מיני דברים. והיה היום, והוא הזדמן לאזור תל אביב, לאחד המקומות הלא מוצלחים, מקומות שיהודי שומר מצוות לא צריך להיות בהם.</p>
+      <p>פתאום הוא רואה משאית. המשאית נוסעת ונכנסת באנשים, עושה רוורס, נכנסת פה ונכנסת שם. ברגע הראשון הוא לא הבין מה קורה. חשב שזו תאונה קטנה. אבל היא חזרה עוד פעם ועוד פעם, והוא הבין: זה פיגוע. והוא החליט להתקרב למקום, אולי יוכל לעזור במשהו.</p>
+      <p>ואז הוא רואה שהמשאית מתחילה לפנות לכיוון מכונית פרטית. הוא רץ לשם וראה שיש במכונית אישה. בדרך פגעה המשאית בעוד משהו ונעצרה קלות, והוא הבין שתכף היא ממשיכה לכיוון הרכב הזה.</p>
+      <p>הוא לא הבין: למה האישה לא פותחת את הדלת ויוצאת? הסתכל טוב, וראה: יש לה ילד מאחור, חגור במושב. היא מנסה לשחרר אותו ולא כל כך מצליחה, הכול מסתבך.</p>
+      <p>בסופו של דבר הצליחה לשחרר אותו, אבל הבינה שהיא כבר לא תספיק לצאת. היא הוציאה את הילד דרך החלון ואמרה לבחור: "קח, קח!"</p>
+      <p>הוא מיהר ולקח את הילד. ובום – המשאית נכנסה ברכב, והאישה נהרגה במקום. לא כל דבר מסתיים טוב.</p>
+      <p class="bold-para">ברגע האחרון מסרה האם את בנה דרך חלון הרכב לבחור שעבר במקום.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-7">⟶ הקודם</a>
+          <a href="#story-9">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(8, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-9" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מאחורי הקלעים</div>
+      <h3 class="story-title">🤝 "אני רוצה לגדל אותו"</h3>
+      <p>הבחור החזיק את הילד. השוטרים הגיעו, ובסוף הרגו את המחבל. אבל הבחור נשאר עם הילד, ואף אחד לא בא לחפש אותו.</p>
+      <p>הוא הגיע עם הילד למשטרה, ומה הוא רוצה? הוא רוצה אותו לעצמו. הוא רוצה לגדל אותו! אמרו לו: "איך? אתה בחור בן עשרים, אפילו לא נשוי. לגדל ילד? מה, השתגעת? נפלת על השכל?" אמר להם: "אני רוצה. תרשמו: אם לא תמצאו את ההורים, אני רוצה לאמץ אותו". הוא היה מאוד קשור לילד הזה, כי הוא הציל אותו, ולא רצה לתת אותו לאחרים.</p>
+      <p>נפתחה חקירה, והתברר שהאם באה מרוסיה, וכל מה שיש לה כאן בארץ זו סבתא זקנה. נתנו את הילד לסבתא. אבל הבחור, שהיה מאוד מקושר ומחובר לילד, הלך לבקר אותו, לראות מה קורה איתו.</p>
+      <p>הוא מגיע לשם, והנה הוא רואה שהסבתא לא רוצה לטפל בילד. גם אין לה כוח, היא מבוגרת מאוד, והיא לבד. "לא מתאים לי", אמרה, "לטפל בילד קטנטן".</p>
+      <p>הוא ניגש לרווחה וביקש לטפל בילד. אמרו לו: "אתה לבד לא יכול לטפל בילד. בשום פנים ואופן לא ניתן לך אותו. אבל אם ההורים שלך יסכימו, ניתן לך לאמץ את הילד".</p>
+      <h3 class="section-heading">ההבטחה</h3>
+      <p>הלך לאמא שלו ואמר: "אמא, אני מבקש, תסכימי, ונאמץ את הילד". אמרה לו: "לאמץ ילד? אבל אתה מטייל כל היום ברחובות, אין לך שום אחריות. איך אתה רוצה שנחזיק את הילד הזה? זה לא שייך בכלל!"</p>
+      <p>אמר לה: "אמא, אם את מסכימה לקבל את הילד – אני מאוד קשור לילד הזה שהצלתי את החיים שלו – אני מסכים מהיום והלאה להיכנס לישיבה וללמוד תורה. אני אהפוך להיות בן אדם מן היישוב, ואת כל מה שהייתי עושה אני מפסיק".</p>
+      <p>אמרה לו: "טוב. אם אתה מתחייב שזה מה שאתה עושה, אני חותמת". היא חתמה, והוא קיבל את הילד לאימוץ.</p>
+      <p class="bold-para">כדי לזכות לגדל את הילד שהציל, קיבל עליו הבחור לשנות את כל חייו.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-8">⟶ הקודם</a>
+          <a href="#story-10">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(9, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-10" data-chapter="4" style="--chap-color:#60d3ff;--chap-color-2:#1e88b8;">
+      <div class="story-kicker">פרק ד · מאחורי הקלעים</div>
+      <h3 class="story-title">🧩 האם אתה רואה את כל התמונה?</h3>
+      <p>הבחור הגיע לגיל שידוכים. הכיר בחורה, רצה להתחתן איתה, וגם היא רצתה להתחתן איתו. ואז הוא מגלה לה: "אני מוכרח להגיד לך, יש לי ילד".</p>
+      <p>"ילד? מה, אתה גרוש? לא ידעתי שאתה גרוש, לא אמרו לי!"</p>
+      <p>"לא, אני לא גרוש, אני בהחלט רווק". וסיפר לה את הסיפור. אבל היא בכלל לא התלהבה. בחורה צעירה מתחתנת, וצריכה להכניס עוד ילד לחייה? זה ממש לא התאים לה, והיא עזבה אותו.</p>
+      <p>כך היה עוד פעם ועוד פעם. כמה פעמים, כשנודע למיועדת שיש לו ילד, היא עזבה אותו. עד שיום בהיר אחד הצליח למצוא אישה ששמעה את הסיפור והתלהבה. אמרה: "טוב, מצוין, אני מסכימה!" הם התחתנו, הקימו בית בישראל ונולדו להם ילדים, וברוך ה' הוא לומד תורה עד היום. הבחור הזה, ביום אחד, שינה את דרכיו.</p>
+      <h3 class="section-heading">מי יודע מה מסתתר</h3>
+      <p>אני לא אומר שאנחנו יודעים הכול. היה פיגוע. אבל אתה רואה את הצרה, ומה מסתתר מאחורי הקלעים? מי בכלל יודע את כל הסיפור הזה? במקרה סיפר אותו אדם שהוא חבר של המשפחה, ולכן ידע לספר. אבל אדם רגיל מן השורה קורא בעיתון: היה פיגוע. מה מסתתר מאחוריו? מי ניצל בזכות זה? כמה אנשים ניצלו? את זה אף אחד לא יודע.</p>
+      <p>וזה בדיוק מה שאנחנו אומרים. אתה רואה את הצרה, אתה רואה נקודה מסוימת. האם אתה רואה את כל מה שמסביב? האם אתה רואה תמונה שלמה? את זה אתה לא רואה.</p>
+      <p class="bold-para">אתה רואה את הצרה, נקודה אחת בלבד; את התמונה השלמה אתה לא רואה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-9">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(10, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: 046.wav · 2026-12-10 · נערך לספר: Claude</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"למה ללמוד על הצרות","icon":"🔍","color":"#c62b6b","stories":[{"id":1,"title":"ועדת החקירה שלא ידעה","icon":"🏰"},{"id":2,"title":"חייבים לחפש","icon":"🔦"}]},{"id":2,"name":"הכול לטובה","icon":"🕯️","color":"#6d28d9","stories":[{"id":3,"title":"רבי עקיבא בלילה ביער","icon":"🌲"},{"id":4,"title":"להגיד בבוקר חסדך","icon":"🌄"},{"id":5,"title":"האוטובוס שלא עצר","icon":"🚌"}]},{"id":3,"name":"תודה שלא שמעת בקולי","icon":"🚗","color":"#e08e00","stories":[{"id":6,"title":"תקלה אחרי תקלה","icon":"🚗"},{"id":7,"title":"תודה שלא שמעת בקולי","icon":"🙏"}]},{"id":4,"name":"מאחורי הקלעים","icon":"🧩","color":"#1e88b8","stories":[{"id":8,"title":"הילד שנמסר דרך החלון","icon":"👶"},{"id":9,"title":"\"אני רוצה לגדל אותו\"","icon":"🤝"},{"id":10,"title":"האם אתה רואה את כל התמונה?","icon":"🧩"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
