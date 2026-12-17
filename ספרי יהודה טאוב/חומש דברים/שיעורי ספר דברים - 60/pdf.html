@@ -22,6 +22,25 @@
     box-shadow: 0 3px 14px rgba(0,0,0,.45); border-radius: 4px; }
   @media (max-width: 520px) { #title { display: none; } #bar { justify-content: space-between; } }
   #msg { text-align: center; padding: 40px 16px; font-size: 1.1em; }
+  /* slide mode (17.12.2026): one slide fills the screen; buttons, arrow keys, a tap on the slide or a swipe move on */
+  #prev, #next, #mode { display: none; }
+  body.ready #mode { display: inline-block; }
+  body.slides #prev, body.slides #next { display: inline-block; }
+  body.slides { overflow: hidden; }
+  body.slides #pages { height: calc(100vh - var(--bar, 50px)); height: calc(100dvh - var(--bar, 50px));
+    display: flex; align-items: center; justify-content: center; padding: 8px; }
+  body.slides .pg { display: none; margin: 0; max-width: none; cursor: pointer; }
+  body.slides .pg.cur { display: block; }
+  body.fs #bar { display: none; }
+  body.fs #pages { height: 100vh; padding: 0; }
+  body.slides .kt-archive { display: none; }
+  .side { display: none; position: fixed; top: 50%; transform: translateY(-50%); z-index: 6; width: 46px; height: 70px;
+    border: 0; border-radius: 10px; background: rgba(0,0,0,.28); color: #fff; font-size: 26px; cursor: pointer; opacity: .35; }
+  .side:hover { opacity: .9; }
+  body.slides .side { display: block; }
+  #sideNext { left: 6px; } #sidePrev { right: 6px; }
+  @media (max-width: 520px) { #bar { gap: 5px; padding: 8px 6px; } #bar a, #bar button { padding: 7px 10px; } .t { display: none; } .side { display: none !important; } }
+  #bar { overflow: hidden; }
   #msg a { color: #f3d9b8; }
 </style>
 <!-- share preview: C:\sfarim-og -->
@@ -41,13 +60,18 @@
 </head>
 <body>
 <div id="bar">
-  <a id="back" href="./" title="חזרה לאינדקס השיעורים">→ לכל השיעורים</a>
+  <a id="back" href="./" title="חזרה לאינדקס השיעורים">→<span class="t"> לכל השיעורים</span></a>
   <span id="title"></span>
-  <span id="count"></span>
+  <button id="prev" type="button" title="השקופית הקודמת (חץ ימינה)">→<span class="t"> הקודמת</span></button>
+  <span id="count" dir="ltr"></span>
+  <button id="next" type="button" title="השקופית הבאה (חץ שמאלה או רווח)"><span class="t">הבאה </span>←</button>
+  <button id="mode" type="button" title="מעבר בין שקופית אחת בכל מסך לבין גלילה של כל השקופיות"></button>
   <button id="full" type="button" title="מסך מלא">⛶</button>
-  <a id="dl" href="#" download title="הורדת הקובץ">⬇️ הורדה</a>
+  <a id="dl" href="#" download title="הורדת הקובץ">⬇️<span class="t"> הורדה</span></a>
 </div>
 <div id="pages"></div>
+<button class="side" id="sidePrev" type="button" title="הקודמת">›</button>
+<button class="side" id="sideNext" type="button" title="הבאה">‹</button>
 <div id="msg">טוען את המצגת…</div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script>
@@ -72,11 +96,13 @@
     count.textContent = pdf.numPages + " שקופיות";
     function draw(i) {   // a page is drawn when it comes near the screen, at the width it is shown in
       var c = canvases[i - 1];
-      if (c.dataset.w == c.clientWidth) return;
-      c.dataset.w = c.clientWidth;
+      if (!c) return;
+      var w = c.clientWidth || parseFloat(c.style.width) || 0;
+      if (!w || c.dataset.w == w) return;
+      c.dataset.w = w;
       pdf.getPage(i).then(function (page) {
         var v1 = page.getViewport({ scale: 1 }), dpr = window.devicePixelRatio || 1;
-        var v = page.getViewport({ scale: c.clientWidth / v1.width * dpr });
+        var v = page.getViewport({ scale: w / v1.width * dpr });
         c.width = v.width; c.height = v.height;
         page.render({ canvasContext: c.getContext("2d"), viewport: v });
       });
@@ -92,17 +118,88 @@
       io.observe(c);
     }
     // the right height before drawing (16:9 is the usual slide), so scrolling does not jump
+    var N = pdf.numPages, cur = Math.min(N, Math.max(1, parseInt(location.hash.slice(1), 10) || 1));
+    var ratio = 16 / 9, bar = document.getElementById("bar"), body = document.body;
+    var slides = true;
+    try { slides = localStorage.getItem("pdfMode") !== "scroll"; } catch (e) {}
+    var modeBtn = document.getElementById("mode");
+    function fit() {   // slide mode: the largest size that fits the screen whole
+      if (!slides) return;
+      body.style.setProperty("--bar", (body.classList.contains("fs") ? 0 : bar.offsetHeight) + "px");
+      var pad = body.classList.contains("fs") ? 0 : 16;
+      var W = innerWidth - pad, H = innerHeight - (body.classList.contains("fs") ? 0 : bar.offsetHeight) - pad;
+      var w = Math.floor(Math.min(W, H * ratio));
+      canvases.forEach(function (c) { c.style.width = w + "px"; });
+      draw(cur); draw(cur + 1); draw(cur - 1);
+    }
+    function show(n) {
+      cur = Math.min(N, Math.max(1, n));
+      canvases.forEach(function (c, k) { c.classList.toggle("cur", k + 1 === cur); });
+      count.textContent = cur + " / " + N;
+      try { history.replaceState(null, "", "#" + cur); } catch (e) {}
+      draw(cur); draw(cur + 1); draw(cur - 1);
+    }
+    function setMode(s) {
+      slides = s;
+      try { localStorage.setItem("pdfMode", s ? "slides" : "scroll"); } catch (e) {}
+      body.classList.toggle("slides", s);
+      modeBtn.innerHTML = s ? '☰<span class="t"> גלילה</span>' : '▭<span class="t"> שקופיות</span>';
+      if (s) { fit(); show(cur); }
+      else {
+        canvases.forEach(function (c) { c.style.width = ""; });
+        var t = canvases[cur - 1]; if (t) t.scrollIntoView();
+        count.textContent = cur + " / " + N;
+      }
+    }
+    function go(d) { if (slides) show(cur + d); }
+    document.getElementById("next").onclick = function () { go(1); };
+    document.getElementById("prev").onclick = function () { go(-1); };
+    document.getElementById("sideNext").onclick = function () { go(1); };
+    document.getElementById("sidePrev").onclick = function () { go(-1); };
+    modeBtn.onclick = function () { setMode(!slides); };
+    // a tap on the slide: its left side = next, its right side = back (a Hebrew book turns leftwards)
+    pagesEl.addEventListener("click", function (e) {
+      if (!slides || e.target.tagName !== "CANVAS") return;
+      var r = e.target.getBoundingClientRect();
+      go(e.clientX - r.left < r.width / 2 ? 1 : -1);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (!slides || e.ctrlKey || e.altKey || e.metaKey) return;
+      var k = e.key, d = 0;
+      if (k === "ArrowLeft" || k === "ArrowDown" || k === "PageDown" || k === " " || k === "Enter") d = 1;
+      else if (k === "ArrowRight" || k === "ArrowUp" || k === "PageUp" || k === "Backspace") d = -1;
+      else if (k === "Home") { e.preventDefault(); show(1); return; }
+      else if (k === "End") { e.preventDefault(); show(N); return; }
+      if (d) { e.preventDefault(); go(d); }
+    });
+    var tx = null, ty = 0;   // swipe on a phone: finger to the right = next (Hebrew direction)
+    pagesEl.addEventListener("touchstart", function (e) { if (e.touches.length === 1) { tx = e.touches[0].clientX; ty = e.touches[0].clientY; } }, { passive: true });
+    pagesEl.addEventListener("touchend", function (e) {
+      if (tx === null || !slides) return;
+      var dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null;
+      if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy)) go(dx > 0 ? 1 : -1);
+    }, { passive: true });
+    document.addEventListener("fullscreenchange", function () {
+      body.classList.toggle("fs", !!document.fullscreenElement && slides);
+      fit();
+    });
     pdf.getPage(1).then(function (p) {
       var v = p.getViewport({ scale: 1 });
+      ratio = v.width / v.height;
       canvases.forEach(function (c) { c.style.aspectRatio = v.width + " / " + v.height; });
+      body.classList.add("ready");
+      setMode(slides);
     });
     window.addEventListener("resize", function () {
+      if (slides) { fit(); return; }
       canvases.forEach(function (c, k) { var r = c.getBoundingClientRect(); if (r.bottom > -800 && r.top < innerHeight + 800) draw(k + 1); });
     });
     window.addEventListener("scroll", function () {
+      if (slides) return;
       var mid = innerHeight / 2, n = 1;
       canvases.forEach(function (c, k) { if (c.getBoundingClientRect().top < mid) n = k + 1; });
-      count.textContent = n + " / " + pdf.numPages;
+      cur = n;
+      count.textContent = n + " / " + N;
     }, { passive: true });
   }).catch(function () {
     msg.innerHTML = 'לא הצלחנו להציג את המצגת. <a href="' + url + '">פתיחת הקובץ עצמו</a>';
