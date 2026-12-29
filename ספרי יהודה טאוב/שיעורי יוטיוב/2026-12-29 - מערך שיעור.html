@@ -1,0 +1,228 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🍭 מערך שיעור</title>
+<style>
+:root{--pink-1:#ff6b9d;--pink-2:#c62b6b;--purple-1:#a78bfa;--purple-2:#6d28d9;--blue-1:#60d3ff;--blue-2:#1e88b8;--amber-1:#ffd166;--amber-2:#e08e00;--bg:#fff7fb;--card-bg:#ffffff;--ink:#3a2545;--ink-soft:#6b5a76;--shadow:0 10px 30px rgba(198,43,107,.14);}
+*{box-sizing:border-box;}
+html,body{margin:0;padding:0;}
+body{font-family:"Varela Round","Segoe UI",Arial,sans-serif;background:radial-gradient(circle at 8% 0%,#ffe3ef 0,transparent 45%),radial-gradient(circle at 100% 10%,#e3f4ff 0,transparent 40%),var(--bg);color:var(--ink);min-height:100vh;}
+a{color:inherit;}
+header.hero{padding:38px 20px 28px;text-align:center;background:linear-gradient(135deg,var(--pink-1),var(--purple-1) 55%,var(--blue-1));color:#fff;box-shadow:var(--shadow);position:relative;overflow:hidden;}
+header.hero::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(135deg,rgba(255,255,255,.08) 0 18px,transparent 18px 36px);pointer-events:none;}
+header.hero h1{margin:0 0 8px;font-size:clamp(1.5rem,4vw,2.3rem);font-weight:800;text-shadow:0 3px 12px rgba(0,0,0,.15);}
+header.hero p{margin:0;font-size:1.05rem;opacity:.95;}
+.layout{display:flex;gap:22px;max-width:1180px;margin:0 auto;padding:26px 18px 70px;align-items:flex-start;}
+nav.toc{flex:0 0 270px;position:sticky;top:18px;background:var(--card-bg);border-radius:20px;box-shadow:var(--shadow);padding:16px 14px;max-height:calc(100vh - 36px);overflow-y:auto;}
+nav.toc h2{font-size:.95rem;margin:2px 4px 10px;color:var(--pink-2);letter-spacing:.02em;}
+#search{width:100%;padding:10px 14px;border-radius:999px;border:2px solid #ffd7e6;font-family:inherit;font-size:.92rem;margin-bottom:12px;outline:none;background:#fff8fb;}
+#search:focus{border-color:var(--pink-1);}
+.toc-chapter{margin-bottom:6px;}
+.toc-chapter-title{display:flex;align-items:center;gap:8px;font-weight:700;font-size:.88rem;padding:8px 8px;border-radius:12px;color:var(--ink);}
+.toc-story{display:block;padding:7px 10px 7px 30px;margin:2px 0;border-radius:10px;font-size:.85rem;color:var(--ink-soft);text-decoration:none;transition:.15s;}
+.toc-story:hover,.toc-story.active{background:#ffeef5;color:var(--pink-2);font-weight:700;}
+.no-results{font-size:.85rem;color:var(--ink-soft);padding:10px;display:none;}
+main{flex:1;min-width:0;}
+.story-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:26px 28px 22px;margin-bottom:26px;scroll-margin-top:18px;border-top:8px solid var(--chap-color,var(--pink-1));}
+.story-kicker{font-size:.78rem;font-weight:700;letter-spacing:.03em;color:var(--chap-color-2,var(--pink-2));text-transform:uppercase;margin-bottom:4px;}
+.story-card h3.story-title{margin:0 0 12px;font-size:1.45rem;display:flex;align-items:center;gap:10px;}
+.story-card p{line-height:1.85;font-size:1.05rem;margin:0 0 14px;color:var(--ink);}
+.story-card h3.section-heading{margin:18px 0 8px;font-size:1.05rem;color:var(--purple-2);}
+ul.story-list{margin:0 0 14px;padding-inline-start:22px;line-height:1.8;}
+blockquote.story-quote{margin:0 0 14px;padding:10px 16px;border-inline-start:4px solid var(--purple-1);background:#f7f3ff;border-radius:12px;line-height:1.85;font-size:1.05rem;}
+p.bold-para{font-weight:800;background:#fff2f8;border-radius:14px;padding:12px 16px;border-inline-start:5px solid var(--pink-1);}
+.story-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;padding-top:12px;border-top:1px dashed #f0d7e4;flex-wrap:wrap;gap:8px;}
+.copy-link-btn{background:linear-gradient(135deg,var(--pink-1),var(--purple-1));color:#fff;border:none;padding:8px 18px;border-radius:999px;font-size:.85rem;cursor:pointer;font-weight:700;box-shadow:0 4px 12px rgba(198,43,107,.25);}
+.copy-link-btn:active{transform:translateY(1px);}
+.copy-toast{font-size:.8rem;color:var(--purple-2);font-weight:700;opacity:0;transition:.25s;}
+.copy-toast.show{opacity:1;}
+.nav-links{display:flex;gap:10px;font-size:.85rem;}
+.nav-links a{text-decoration:none;color:var(--ink-soft);font-weight:700;}
+.nav-links a:hover{color:var(--pink-2);}
+footer.book-footer{text-align:center;color:var(--ink-soft);font-size:.85rem;padding:20px 16px 40px;}
+.book-meta{font-size:.75rem;opacity:.8;margin-top:6px;}
+a.back-link{position:absolute;top:14px;inset-inline-start:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.back-link:hover{background:rgba(255,255,255,.35);}
+a.edit-link{position:absolute;top:14px;inset-inline-end:16px;z-index:1;background:rgba(255,255,255,.22);color:#fff;text-decoration:none;font-weight:700;font-size:.85rem;padding:6px 14px;border-radius:999px;border:1px solid rgba(255,255,255,.45);}
+a.edit-link:hover{background:rgba(255,255,255,.35);}
+@media (max-width:520px){header.hero{padding-top:54px;}}
+@media (max-width:820px){.layout{flex-direction:column;}nav.toc{position:static;width:100%;max-height:none;}}
+.video-card{background:var(--card-bg);border-radius:22px;box-shadow:var(--shadow);padding:14px;margin-bottom:26px;border-top:8px solid #ff0033;}.video-frame{position:relative;width:100%;aspect-ratio:16/9;border-radius:14px;overflow:hidden;background:#000;}.video-frame button{all:unset;cursor:pointer;position:absolute;inset:0;display:block;}.video-frame img{width:100%;height:100%;object-fit:cover;display:block;}.video-frame .play{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:76px;height:54px;border-radius:14px;background:#ff0033;box-shadow:0 6px 20px rgba(0,0,0,.35);transition:transform .15s;}.video-frame .play::after{content:'';position:absolute;top:50%;left:54%;transform:translate(-50%,-50%);border-style:solid;border-width:12px 0 12px 20px;border-color:transparent transparent transparent #fff;}.video-frame button:hover .play,.video-frame button:focus-visible .play{transform:translate(-50%,-50%) scale(1.1);}.video-frame iframe{position:absolute;inset:0;width:100%;height:100%;border:0;}.video-link{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-top:10px;font-weight:700;color:var(--ink-soft);}.video-link a{color:#c4002b;text-decoration:none;}.video-link a:hover{text-decoration:underline;}@media print{.video-frame{display:none;}}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <a class="back-link" href="https://yudataub.github.io/aaa/%D7%A1%D7%A4%D7%A8%D7%99%20%D7%99%D7%94%D7%95%D7%93%D7%94%20%D7%98%D7%90%D7%95%D7%91/%D7%A9%D7%99%D7%A2%D7%95%D7%A8%D7%99%20%D7%99%D7%95%D7%98%D7%99%D7%95%D7%91/">📚 כל השיעורים</a>
+  <h1>🍭 מערך שיעור</h1>
+</header>
+
+<div class="layout">
+
+  <nav class="toc" id="toc">
+    <h2>📖 תוכן העניינים</h2>
+    <input type="text" id="search" placeholder="חיפוש בספר...">
+    <div class="no-results" id="noResults">לא נמצאו תוצאות 🔍</div>
+    <div id="tocList"></div>
+  </nav>
+
+  <main id="main">
+    <section class="video-card" id="video">
+      <div class="video-frame"><button type="button" aria-label="▶ מערך שיעור" onclick="var f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/hBsMzf1XHv8?autoplay=1&amp;rel=0';f.allow='autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;f.title=this.getAttribute('aria-label');this.replaceWith(f);"><img src="https://i.ytimg.com/vi/hBsMzf1XHv8/hqdefault.jpg" alt="מערך שיעור" loading="lazy"><span class="play"></span></button></div>
+      <div class="video-link"><span>📺 השיעור המלא בווידאו</span><a href="https://www.youtube.com/watch?v=hBsMzf1XHv8" target="_blank" rel="noopener">צפייה ביוטיוב ↗</a></div>
+    </section>
+
+
+    <section class="story-card" id="story-1" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · השיעור</div>
+      <h3 class="story-title">📜 שלום, אנחנו יהודה, מריה ואורי</h3>
+      <p>שלום, אנחנו יהודה, מריה ואורי. בנינו שיעור לכיתות ג'-ד' על רבי חנינא בן דוסא, שמצא תרנגולות ליד ביתו. הוא היה עני, אבל לא נגע בביצים. התרנגולות התרבו, הוא מכר אותן וקנה עיזים. כשהבעלים חזר ונתן סימן, הוא קיבל את העיזים בחזרה.</p>
+      <p>התאמנו את השיעור לאסטרטגיה של הוראה ולמידה מונחות ערכים ומידות, מתוך החוברת הטבין הוראה משמעותית. השיעור בנוי בצורה כזאתי: שלב פתיחה – ארנק שנמצא בחצר ותרגיל למדות עמדות. אה, הסיפור: מספרים את הסיפור, עושים דילמה, אחרגיעו מדילמה, שלב ישיר, שלבצתי – מה עשה רבי חנינא? ואנחנו דנים: זה חובה? זה מידת חסידות? מה זה? ואז אנחנו דנים כולם ביחד: האם אדם טוב הוא פראייר? מתי זה נקרא אדם טוב, מתי זה פראייר? ובסיום מסכמים, עושים סיכום ונותנים לילדים לנסות לסכם את הדברים.</p>
+      <p>איפה יש לנו בשיעור את כל המטרות האופרטיביות מותאמות לרמות החשיבה השונות? נסביר:<br>יצירה – אנחנו ננסה לתת לילד לחבר סיפור לילד שעומד בניסיון דומה.<br>הערכה – הילד ינקוט עמדה האם זה אדם טוב או פראייר, על כל מיני מקרים.<br>יישום וניתוח – הוא ימיין חמישה מעשים והוא יזהה האם זה שייך לחסד, זה שייך לחובה, איפה הערכים, לאיפה כל דבר שייך.<br>הבנה – הוא יסביר את ההבדל בין חובה למידת חסידות.<br>זכירה – הוא יגדיר מהי השבת אבידה, מהי חובה, מהי חסידות; הוא יזכור את הדברים מהסיפור.</p>
+      <p>אה, המטרה הייתה גם שהתלמידים לא רק יזכרו את הסיפור, אלא... אה, רצינו שיישארו עם הרבה מאוד דברים שייקחו איתם. לכן, בהגדרה של השבת אבידה המשכנו להסבר, למיון וגם לנקיטת עמדה ולכתיבת סיפור. בעיניי רואים את הקשר בין הרמות בשאלת הפראייר. תלמיד שלא הבין מהי מידת חסידות יתקשה בסופו של דבר להסביר למה רבי חנינא ויתר מתוך בחירה. כן, גם חשוב לשים לב שהשיעור לא מסודר לפי איזה סדר סולם. אה, נגיד רואים שהדילמה באה לפני ההגדרות כדי שלתלמידים יהיה איזה צורך במושגים. ואנחנו בודקים כל מטרה בדף, במיון ובמשפט.</p>
+      <p>עכשיו נעבור לראות כיצד השאלות שנשאלו בשיעור מהוות שאלות פוריות, בהתאם למגוון סוגי השאלות הפוריות שאמרנו בקורס מאחור שם. נעבור ונראה על כמה שאלות איך הן מהוות שאלות פוריות. למשל, נתחיל לעבור על שאלות: האם רבי חנינא צריך להתאמץ בשביל אדם זר או לדאוג קודם לביתו? שאלה שאין לה תשובה ברורה. אה, נו, שאלה גם: האם רבי חנינא היה אדם טוב או פראייר? זו גם שאלה פורייה – מי שמנצלים אותו לבין מי שבוחר לוותר. אממ, יש פה עוד שאלות, כמו: איזה מעשה הכי קשה לכם היה למיין ולמה? כל הדברים האלה הם שאלות שאין להן תשובה ברורה, לילד בעצמו לחשוב ולנסות, אה, לעצמו, אה, להחליט.</p>
+      <p>כן, אה... השאלה שבעיניי כאילו הכי פורייה היא: האם אדם טוב או אדם פראייר? זו שאלה שהיא בעצם מעוררת, כי יש ילדים שהם רגילים לחשוב שמי שמוותר כביכול הוא מפסיד – זו החשיבה של הילד. אה, זו שאלה טעונה, יש בה שאלה מוסרית, וזו שאלה שהיא פתוחה – כל אחד צריך לנמק. אה, אם נחזור מקודם לשאלה, אני אהבתי את השאלה של הארנק, שזה באמת דילמה שמתנגשת לכל ילד בחיים, שאם מצאתי ארנק, מה אני יכול לעשות, וזה בסוף מה הכי</p>
+      <p>קל לנו לעשות. הקושי האמיתי הוא עולה, וזה לא רק, אה, זה לא רק התשובה היפה, כי יש פה באמת, באמת, באמת קושי מסוים. אני דווקא הייתי חושב דווקא לגבי זה ש... אה, רוב הילדים שעובדים על השבת אבידה, זה להם קל שאתה רמה דווקא ברור שצדה. אבל יש הרבה מקרים שהם באמת, הם באמת שאלות לא קלות.</p>
+      <p>אה, למשל, אה, אחרי שרבי חנינא מוכר את התרנגולים, האם הוא היה צריך לקנות את העיזים, או יכל להשאיר כסף? זה שאלה שהיא אין לה תשובה בכלל, כאילו, היא שאלה מאוד מאוד קשה, כאילו, כי גם לנו בתור הבוגרים אין תשובה ברורה לשאלת זה מה קורה על פי הלכה שרף. למה צריך כל כך הרבה להתאמץ? כאילו, למה צריך להשתגע בשביל אדם זר שאולי יבוא, אולי לא יבוא? זה שאלה אפילו, איך נסביר לילדים? למה, אם הילדים ישאלו למה הוא עשה כאלה מאמצים, לא יודע מה הייתי אומר להם. כאילו, זה דבר שהוא בכלל לא קשור ל... הרבה מהמניים. אה, זה לפת היית נותן לילדים שאלה למה מתו עשה ככה, כמה אתם צריך היית מצביך בשביל כן דבר.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(1, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-2" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · השיעור</div>
+      <h3 class="story-title">📜 טוב, אנחנו עוברים חלק</h3>
+      <p>טוב, אנחנו עוברים חלק. אה, טוב, אני אקח מפה. אה, אנחנו בעצם בחרנו, כאילו, בשאלה: אה, מה הופך, אה, בעיניכם, בעינינו, לדרך המתאימה ביותר להשגת המטרות השיעור. בסדר? כיצד אסטרטגיה שנבחרה מיושמת במערך.</p>
+      <p>אנחנו חילקנו את השיעור אני לדילמה. כאילו, בעצם, אה, שבלב השיעור זה צד אחד זה האחריות לרכוש הזולת, בעצם לרכוש עצמו, ומול לדאגה למשפחה. ובתכלס, תכלס, אנחנו מדברים כאילו איך זה נראה בשיעור. אז, אה, יש נגיד אפשר לעשות את התרגיל, אה, תרגיל עמדות מאחד עד חמש, לא משנה, מ"מסכים מאוד" ל"מתנגד מאוד", ואז משם ממשיכים לדילמה. כל אחד כותב את זה קודם כל לבד, אחר כך מדברים את זה בקבוצות קטנות, ואז בסוף אפשר לדבר את זה כיתתי.</p>
+      <p>והתפקיד שלנו באיך נראה השיעור זה בסוף, כאילו, אה, לא להחליט "טוב, התלמיד הזה צודק והתלמיד הזה לא צודק", אלא לשאול כל אחד: "מה, למה אתה מתכוון? איפה ראית את זה?", כדי שלא נכריע מההתחלה, כאילו, חבר'ה, מי צודק ומי לא. ועצרנו את הסיפור לפני שמתברר מה רבי חנינא החליט, כי בסוף רצינו להגיע לדילמה. ככה התלמידים מתלבטים באמת, ולא מנחשים מה המורה יגיד או מה המורה רוצה לשמוע. אה, אחר כך הם משווים את ההחלטה שלהם להחלטה שלו.</p>
+      <p>אני להגיד שבהרבה מקרים אין תשובה ברורה. אני שואל: האם הוא צריך, אמ, האם הוא צריך למכור, אחרי שהוא מוכר תרנגולים, האם הוא צריך לקנות עיזים או לא? יש פה, כמו שראינו מכונה, יש פה מצד אחד אחריות לרכוש הזולת, מצד אחד יש לו משפחה. דרכזיני פתאום תופס הרבה מאוד מהזמן שלו, מהבית שלו והכל. ויה שיאומר ככה, ילד שיאמר ככה. ככה המטרה היא שכל אחד יקשיב לשני ויבין שיש פה באמת הרבה דרכים, לא ממהשן דרך אחת.</p>
+      <p>כן, כן, אני חושב שהיה פה סוג של גם של אתגר מסוים, כי בחוברת כתוב שהדרכים האלה הם, כאילו, זו סוג של דרכים שמתאימות לחטיבת הביניים, תיכון. אה, לכן קיצרנו פה את כל השלבים והוספנו תנועה ופתחי משפטים, ונתנו לכל ילד תפקיד מסוים בקבוצה. כן, איך, את האמת שאני מאוד מסתפק הרבה מאוד בשביל להוריד ילד יסודי, זה לא פשוט, כאילו, זה דילמות שבאמת ביניים רק</p>
+      <p>בשביל זה לתת לילד מאוד מאוד משהו ספציפי בשביל שיצליח. ילד יסודי, אה, לנסות להבין מתי אדם, מתי זה פראייר, מתי זה חסידות — באמת צריך, אה, להוריד, לתת לו משהו, תפקיד מסוים שיבי...</p>
+      <p>אבל אני, אני מוסיף שדווקא בנכון, שזה מה שקראנו בחוברת, אבל דווקא בגיל הזה אנחנו מבססים אצל הילד את הדבר הזה של מה טוב, מה הפראייר — אבל כאילו בדרך ההפוכה, בדרך שזה שעשית טוב, זה לא אומר שאתה פראייר. ודווקא בגילאים האלה זה ממש חשוב להטמיע את זה.</p>
+      <p>אני גם מוסיף, אני גם אוסיף משהו. אני אחזק את הדברים של אורי, כי ברגע שאנחנו בעצם מנחילים לילד מגיל מסוים, מגיל ממש... מגיל קטן נגיד, ותמיד מטפטפים לו את זה בטפטופים, כל פעם: "תשמע, אתה לא... זה לא משהו שהוא הופך אותך לפראייר, זה משהו שהופך אותך למצווה. אתה עושה איזה משהו טוב לאחר, אתה יוזם איזה משהו", לעשות לו את זה בדרך שהיא יותר יצירתית, כאילו שהוא יבין שהוא לא יצא מהסיפור הזה פראייר, או שכאילו כל החברים יגידו: "אה, אתה פראייר, אה, ככה מתנהגים, מישהו שהוא פראייר". ולא עושים את זה, פשוט צריך להנחיל לו את זה מגיל חינוך, מגיל קטן יותר, שמה שהוא עושה זה ממש חשוב, זה ממש ערכי, זה מוסרי, וככה צריך את זה.</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-1">⟶ הקודם</a>
+          <a href="#story-3">הבא ⟵</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(2, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+    <section class="story-card" id="story-3" data-chapter="1" style="--chap-color:#ff6b9d;--chap-color-2:#c62b6b;">
+      <div class="story-kicker">פרק א · השיעור</div>
+      <h3 class="story-title">📜 כן, לגמרי</h3>
+      <p>כן, לגמרי. אה, בוא נתחיל לעשות סיכום. איפה לקחתי מהעבודה — מאוד אהבתי. תעשה שיש את הסגנון ששאלות האלה שתמ הרבה פעמים גם אחר כך כאילו להכין שאלות הרבה פעמים לילדים אחר כך, חוץ מכם ולא אליו, כל מיני דילמות מתוך הסיפור. ומאוד יפה, אני הכנתי אחר כך הרבה סיפורים כאלה, עוד כאלה בסגנון הזה, וכדאי לדעתי לקחת את זה גם אחר כך להרבה דברים אחר כך, את הרעיון הזה, ליצור לילדים: לא נגמר הסיפור, אלא בוא נחשוב מכאן ואילך לעוד דברים מעניינים בתוך הסיפור.</p>
+      <p>אך להגיד סיכום? אה, כן, אני יכול להגיד שאני, בעזרת השם שאני אלמד את השיעור הזה, חשוב לי באמת, כמו שאמרתי מקודם, להטמיע את הדבר הזה שזה שאתה עושה טוב, זה לא אומר שאתה פראייר. אתה בפנים ואתה מבין את החשיבות הזאת, וכן, גם אם זה כיתות ג', ד', ה' והלאה — הבסיס, שיהיה בסיס חזק ויבינו מה הערך הזה. אנחנו מדברים ספציפית על רבי חנינא בן דוסא, על מצוות השבת אבידה — זה יכול לפגוש אותנו מכל דבר בחיים, ולי זה מאוד חשוב שבעזרת השם שאני אעביר את השיעור הזה, זה מה שייקלט בעיקר לתלמידים.</p>
+      <p>אה, אני אישית אצלי, השאלה שהייתי לוקח איתי כאילו לכל השיעור היא איפה התלמיד בעצם פוגש כביכול את הבחירה האמיתית שלו בתוך הסוגיה עצמה, איך הוא מנמק את העמדה שלו מבלי שלא יהיה לו איזה סוג של פחד לטעות. או, כי שם הוא בעצם מתחיל, מתחיל כל עיקר החינוך לפי דעתי — שזה בעצם מה שנוגע לחיים עצמם של הילד, ולא רק לידע הכללי שלו. כאילו זה ההנחלה שלו, זה מה שמוביל אותו להמשך כל החיים. זה שלי.</p>
+      <p>כן, המעניין זה, אני חושב שאפילו לנו כמבוגרים, אנחנו קוראים את הסיפור ולא תים אפילו עומדים על השאלות האלה — מה שדהים לו! אפילו אני יכול לעשות את הסיפור המון פעמים ולא לחשוב שנייה אחת: תגיד, אבל למה הוא התנהג ככה, או איך יקרה אצלי במקרה כזה?</p>
+      <p>איך אני אתנהג ככה? כאילו, אפילו לנו ביותר מבוגרים, השאלות האלה יכולות להוות אתגר מעניין – לשים לב, לקחת סיפור ולנתח אותו, לשים לב מה כתוב כאן ולמה הוא התנהג בצורה כזאתי, ולא רק לספר סיפור ולא כאילו מרגיש... נעביר את זה אולי לחיים הפרטיים, פתאום נשים לב שהסיפור פה הוא מאוד מעניין, הוא מאוד מוכר. זה אפילו בשביל לאכול אתגר לגמרי.</p>
+      <p>אפשר, אפשר לסכם בזה שכמו שרבי חנינא בחר לעשות, אה, מעבר לחובה שלו, אז אנחנו גם – המטרה שלנו שאנחנו רוצים שהתלמידים שלנו ידעו באמת לבחור, וידעו גם, אה, ידעו להסביר למה כן. בסדר?</p>
+      <div class="story-footer">
+        <div class="nav-links">
+          <a href="#story-2">⟶ הקודם</a>
+        </div>
+        <button class="copy-link-btn" onclick="copyStoryLink(3, this)">🔗 העתק קישור</button>
+        <span class="copy-toast">הקישור הועתק!</span>
+      </div>
+    </section>
+
+  </main>
+</div>
+
+<div style="max-width:760px;margin:24px auto 8px;background:linear-gradient(135deg,#fff7fb,#f3edff);border:2px solid #ffd7e6;border-radius:16px;padding:14px 18px;text-align:center;line-height:1.8;">📚 עוד חומרי לימוד – חינם, במאגר הקול החמישי: <a href="https://www.kol-toda.co.il/search/" style="color:#c62b6b;font-weight:bold;">חיפוש במאגר</a><br>המאגר המלא: <a href="https://www.kol-toda.co.il/" style="color:#c62b6b;font-weight:bold;">www.kol-toda.co.il</a></div>
+<footer class="book-footer">🍭 קול תודה — לומדים ורואים גאולה<div class="book-meta">תומלל אוטומטית מתוך: שיעור ביוטיוב https://youtu.be/hBsMzf1XHv8 · 2026-12-29</div></footer>
+
+<script>
+(function(){
+  var CHAPTERS = [{"id":1,"name":"השיעור","icon":"📖","color":"#c62b6b","stories":[{"id":1,"title":"שלום, אנחנו יהודה, מריה ואורי","icon":"📜"},{"id":2,"title":"טוב, אנחנו עוברים חלק","icon":"📜"},{"id":3,"title":"כן, לגמרי","icon":"📜"}]}];
+  var tocList = document.getElementById('tocList');
+  tocList.innerHTML = '';
+  Array.prototype.forEach.call(document.querySelectorAll('.story-card'), function(c){ c.style.display = ''; });
+  Array.prototype.forEach.call(document.querySelectorAll('.copy-toast.show'), function(t){ t.classList.remove('show'); });
+  document.getElementById('search').value = '';
+  var editLink = document.getElementById('editLink');
+  if (editLink) {
+    var inFrame = true; try { inFrame = window.top !== window.self; } catch(e) {}
+    var file = ''; try { file = decodeURIComponent(location.pathname.split('/').pop() || ''); } catch(e) {}
+    var show = /^https?:$/.test(location.protocol) && !inFrame && /[.]html$/.test(file);
+    if (show) editLink.href = 'editor/?file=' + encodeURIComponent(file);
+    editLink.style.display = show ? '' : 'none';
+  }
+  CHAPTERS.forEach(function(ch){
+    var chDiv = document.createElement('div'); chDiv.className = 'toc-chapter';
+    var chTitle = document.createElement('div'); chTitle.className = 'toc-chapter-title'; chTitle.style.color = ch.color;
+    chTitle.textContent = ch.icon + ' ' + ch.name; chDiv.appendChild(chTitle);
+    ch.stories.forEach(function(st){
+      var a = document.createElement('a'); a.href = '#story-' + st.id; a.className = 'toc-story';
+      a.textContent = st.icon + ' ' + st.title; chDiv.appendChild(a);
+    });
+    tocList.appendChild(chDiv);
+  });
+  var searchInput = document.getElementById('search'), noResults = document.getElementById('noResults');
+  var storyCards = Array.prototype.slice.call(document.querySelectorAll('.story-card'));
+  var tocStories = Array.prototype.slice.call(document.querySelectorAll('.toc-story'));
+  function norm(s){ return (s || '').toLowerCase().trim(); }
+  searchInput.addEventListener('input', function(){
+    var q = norm(searchInput.value), anyVisible = false, visibleIds = {};
+    storyCards.forEach(function(card){
+      var match = !q || norm(card.textContent).indexOf(q) !== -1;
+      card.style.display = match ? '' : 'none';
+      if (match) visibleIds['#' + card.id] = true;
+    });
+    tocStories.forEach(function(a){
+      var match = !q || visibleIds[a.getAttribute('href')];
+      a.style.display = match ? '' : 'none';
+      if (match) anyVisible = true;
+    });
+    document.querySelectorAll('.toc-chapter').forEach(function(chDiv){
+      chDiv.style.display = chDiv.querySelectorAll('.toc-story:not([style*="display: none"])').length ? '' : 'none';
+    });
+    noResults.style.display = (q && !anyVisible) ? 'block' : 'none';
+  });
+  window.copyStoryLink = function(storyId, btn){
+    var base;
+    try { base = (window.top !== window.self && document.referrer) ? document.referrer : location.href; }
+    catch(e) { base = document.referrer || location.href; }
+    var link = base.split('#')[0] + '#story-' + storyId;
+    function showToast(){ var t = btn.nextElementSibling; if (t) { t.classList.add('show'); setTimeout(function(){ t.classList.remove('show'); }, 1600); } }
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(link).then(showToast, function(){ fallbackCopy(link, showToast); });
+    else fallbackCopy(link, showToast);
+  };
+  function fallbackCopy(text, cb){
+    try {
+      var ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.focus(); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+    } catch(e) { window.prompt('העתק את הקישור:', text); }
+  }
+  function landOnHash(){
+    if (!location.hash) return;
+    var el = document.querySelector(location.hash); if (!el) return;
+    var htmlEl = document.documentElement, prev = htmlEl.style.scrollBehavior, tries = 0;
+    htmlEl.style.scrollBehavior = 'auto';
+    function settle(){ el.scrollIntoView({block:'start'}); if (++tries < 6) requestAnimationFrame(settle); else htmlEl.style.scrollBehavior = prev || ''; }
+    requestAnimationFrame(settle);
+  }
+  window.addEventListener('load', landOnHash);
+  window.addEventListener('hashchange', landOnHash);
+  if ('IntersectionObserver' in window) {
+    var observer = new IntersectionObserver(function(entries){
+      entries.forEach(function(entry){
+        var link = document.querySelector('.toc-story[href="#' + entry.target.id + '"]');
+        if (link && entry.isIntersecting) { tocStories.forEach(function(a){ a.classList.remove('active'); }); link.classList.add('active'); }
+      });
+    }, { rootMargin: '-20% 0px -70% 0px' });
+    storyCards.forEach(function(card){ observer.observe(card); });
+  }
+})();
+</script>
+
+</body>
+</html>
